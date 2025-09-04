@@ -472,9 +472,32 @@ body {
 /* Auth Footer */
 .auth-footer {
     text-align: center;
-    margin-top: 32px;
-    color: #6c6c80;
-    font-size: 14px;
+    padding: 2rem 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.admin-access {
+    margin-bottom: 1rem;
+}
+
+.admin-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent-color);
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--accent-color);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.admin-link:hover {
+    background: var(--accent-color);
+    color: var(--bg-primary);
+    transform: translateY(-2px);
 }
 
 /* Success Overlay */
