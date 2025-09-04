@@ -824,6 +824,9 @@ function initializeSectionFeatures(sectionName) {
         case 'seo':
             loadSeoData();
             break;
+        case 'packages':
+            loadPackagesData();
+            break;
         default:
             console.log(`📄 ${sectionName} için özel yükleyici yok`);
     }
@@ -1926,6 +1929,387 @@ function rejectMember(memberId) {
             showAlert(error.message || 'Üye reddedilirken bir hata oluştu.', 'error');
         });
     }
+}
+
+// Packages Data Functions
+function loadPackagesData() {
+    console.log('📦 Paket verileri yükleniyor...');
+
+    const packagesGrid = document.getElementById('packagesGrid');
+    if (!packagesGrid) return;
+
+    // Default packages
+    const defaultPackages = [
+        {
+            id: 1,
+            count: 5,
+            price: 40,
+            discount: 0,
+            popular: false,
+            active: true
+        },
+        {
+            id: 2,
+            count: 10,
+            price: 80,
+            discount: 0,
+            popular: false,
+            active: true
+        },
+        {
+            id: 3,
+            count: 15,
+            price: 114,
+            originalPrice: 120,
+            discount: 5,
+            popular: true,
+            active: true
+        },
+        {
+            id: 4,
+            count: 20,
+            price: 160,
+            discount: 0,
+            popular: false,
+            active: true
+        },
+        {
+            id: 5,
+            count: 25,
+            price: 180,
+            originalPrice: 200,
+            discount: 10,
+            popular: false,
+            active: true
+        },
+        {
+            id: 6,
+            count: 30,
+            price: 204,
+            originalPrice: 240,
+            discount: 15,
+            popular: false,
+            active: true
+        }
+    ];
+
+    // Load saved packages or use defaults
+    const savedPackages = localStorage.getItem('admin-packages-data');
+    const packages = savedPackages ? JSON.parse(savedPackages) : defaultPackages;
+
+    displayPackages(packages);
+}
+
+function displayPackages(packages) {
+    const packagesGrid = document.getElementById('packagesGrid');
+    if (!packagesGrid) return;
+
+    packagesGrid.innerHTML = '';
+
+    packages.forEach(pkg => {
+        const packageCard = document.createElement('div');
+        packageCard.className = `package-card ${pkg.popular ? 'popular' : ''}`;
+        packageCard.setAttribute('data-package-id', pkg.id);
+
+        let discountHtml = '';
+        if (pkg.discount > 0) {
+            discountHtml = `
+                <div class="package-discount">
+                    <div class="package-discount-text">%${pkg.discount} İndirim</div>
+                </div>
+            `;
+        }
+
+        let priceDisplay = `$${pkg.price}`;
+        if (pkg.originalPrice && pkg.originalPrice > pkg.price) {
+            priceDisplay = `<span style="text-decoration: line-through; color: #a0a0a0;">$${pkg.originalPrice}</span> $${pkg.price}`;
+        }
+
+        packageCard.innerHTML = `
+            ${pkg.popular ? '<div class="package-badge">En Popüler</div>' : ''}
+            
+            <div class="package-header">
+                <div class="package-title">${pkg.count} Yorum</div>
+                <div class="package-count">${pkg.count}</div>
+                <div class="package-price">${priceDisplay}</div>
+            </div>
+
+            ${discountHtml}
+
+            <div class="package-details">
+                <div style="color: #a0a0a0; text-align: center; margin-bottom: 1rem;">
+                    Her yorum $${(pkg.originalPrice || pkg.price) / pkg.count}
+                    ${pkg.discount > 0 ? ` → $${pkg.price / pkg.count}` : ''}
+                </div>
+            </div>
+
+            <div class="package-actions">
+                <button class="btn btn-outline btn-small" onclick="editPackage(${pkg.id})">
+                    <i class="fas fa-edit"></i>
+                    Düzenle
+                </button>
+                <button class="btn btn-${pkg.popular ? 'outline' : 'primary'} btn-small" onclick="togglePopular(${pkg.id})">
+                    <i class="fas fa-star"></i>
+                    ${pkg.popular ? 'Popülerliği Kaldır' : 'Popüler Yap'}
+                </button>
+                <button class="btn btn-${pkg.active ? 'danger' : 'success'} btn-small" onclick="togglePackageStatus(${pkg.id})">
+                    <i class="fas fa-${pkg.active ? 'eye-slash' : 'eye'}"></i>
+                    ${pkg.active ? 'Devre Dışı' : 'Aktif Et'}
+                </button>
+            </div>
+
+            <div class="package-edit-form" id="editForm${pkg.id}">
+                <div class="package-form-row">
+                    <div class="package-form-group">
+                        <label>Yorum Sayısı</label>
+                        <input type="number" id="editCount${pkg.id}" value="${pkg.count}" min="1">
+                    </div>
+                    <div class="package-form-group">
+                        <label>Fiyat ($)</label>
+                        <input type="number" id="editPrice${pkg.id}" value="${pkg.price}" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="package-form-row">
+                    <div class="package-form-group">
+                        <label>Orijinal Fiyat ($)</label>
+                        <input type="number" id="editOriginalPrice${pkg.id}" value="${pkg.originalPrice || ''}" min="0" step="0.01" placeholder="İndirim için">
+                    </div>
+                    <div class="package-form-group">
+                        <label>İndirim (%)</label>
+                        <input type="number" id="editDiscount${pkg.id}" value="${pkg.discount}" min="0" max="100">
+                    </div>
+                </div>
+                <div class="package-form-actions">
+                    <button class="btn btn-outline btn-small" onclick="cancelEditPackage(${pkg.id})">İptal</button>
+                    <button class="btn btn-success btn-small" onclick="savePackageChanges(${pkg.id})">Kaydet</button>
+                </div>
+            </div>
+        `;
+
+        packagesGrid.appendChild(packageCard);
+    });
+}
+
+function editPackage(packageId) {
+    const editForm = document.getElementById(`editForm${packageId}`);
+    if (editForm) {
+        editForm.classList.toggle('active');
+    }
+}
+
+function cancelEditPackage(packageId) {
+    const editForm = document.getElementById(`editForm${packageId}`);
+    if (editForm) {
+        editForm.classList.remove('active');
+    }
+}
+
+function savePackageChanges(packageId) {
+    const count = parseInt(document.getElementById(`editCount${packageId}`).value);
+    const price = parseFloat(document.getElementById(`editPrice${packageId}`).value);
+    const originalPrice = parseFloat(document.getElementById(`editOriginalPrice${packageId}`).value) || null;
+    const discount = parseInt(document.getElementById(`editDiscount${packageId}`).value);
+
+    if (!count || !price) {
+        showAlert('Lütfen geçerli değerler girin!', 'error');
+        return;
+    }
+
+    // Load current packages
+    const savedPackages = localStorage.getItem('admin-packages-data');
+    const packages = savedPackages ? JSON.parse(savedPackages) : [];
+
+    // Find and update package
+    const packageIndex = packages.findIndex(pkg => pkg.id === packageId);
+    if (packageIndex !== -1) {
+        packages[packageIndex] = {
+            ...packages[packageIndex],
+            count,
+            price,
+            originalPrice,
+            discount
+        };
+
+        // Save packages
+        localStorage.setItem('admin-packages-data', JSON.stringify(packages));
+
+        // Update dashboard options
+        updateDashboardPackages(packages);
+
+        // Reload display
+        displayPackages(packages);
+
+        showAlert('Paket başarıyla güncellendi!', 'success');
+    }
+}
+
+function togglePopular(packageId) {
+    const savedPackages = localStorage.getItem('admin-packages-data');
+    const packages = savedPackages ? JSON.parse(savedPackages) : [];
+
+    // Remove popular from all packages first
+    packages.forEach(pkg => pkg.popular = false);
+
+    // Find and toggle package
+    const packageIndex = packages.findIndex(pkg => pkg.id === packageId);
+    if (packageIndex !== -1) {
+        packages[packageIndex].popular = true;
+
+        // Save packages
+        localStorage.setItem('admin-packages-data', JSON.stringify(packages));
+
+        // Update dashboard options
+        updateDashboardPackages(packages);
+
+        // Reload display
+        displayPackages(packages);
+
+        showAlert('Popüler paket güncellendi!', 'success');
+    }
+}
+
+function togglePackageStatus(packageId) {
+    const savedPackages = localStorage.getItem('admin-packages-data');
+    const packages = savedPackages ? JSON.parse(savedPackages) : [];
+
+    // Find and toggle package
+    const packageIndex = packages.findIndex(pkg => pkg.id === packageId);
+    if (packageIndex !== -1) {
+        packages[packageIndex].active = !packages[packageIndex].active;
+
+        // Save packages
+        localStorage.setItem('admin-packages-data', JSON.stringify(packages));
+
+        // Update dashboard options
+        updateDashboardPackages(packages);
+
+        // Reload display
+        displayPackages(packages);
+
+        const status = packages[packageIndex].active ? 'aktif edildi' : 'devre dışı bırakıldı';
+        showAlert(`Paket ${status}!`, 'success');
+    }
+}
+
+function addNewPackage() {
+    const modalHTML = `
+        <div class="new-package-modal" id="newPackageModal">
+            <div class="new-package-modal-content">
+                <div class="new-package-modal-header">
+                    <h3>Yeni Paket Ekle</h3>
+                    <button onclick="closeNewPackageModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="new-package-modal-body">
+                    <div class="package-form-row">
+                        <div class="package-form-group">
+                            <label>Yorum Sayısı</label>
+                            <input type="number" id="newPackageCount" min="1" placeholder="Örn: 50">
+                        </div>
+                        <div class="package-form-group">
+                            <label>Fiyat ($)</label>
+                            <input type="number" id="newPackagePrice" min="0" step="0.01" placeholder="Örn: 300">
+                        </div>
+                    </div>
+                    <div class="package-form-row">
+                        <div class="package-form-group">
+                            <label>Orijinal Fiyat ($) - İsteğe Bağlı</label>
+                            <input type="number" id="newPackageOriginalPrice" min="0" step="0.01" placeholder="İndirim göstermek için">
+                        </div>
+                        <div class="package-form-group">
+                            <label>İndirim (%)</label>
+                            <input type="number" id="newPackageDiscount" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                    <div class="package-form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="newPackagePopular">
+                            Popüler paket olarak işaretle
+                        </label>
+                    </div>
+                </div>
+                <div class="new-package-modal-footer">
+                    <button class="btn btn-outline" onclick="closeNewPackageModal()">İptal</button>
+                    <button class="btn btn-primary" onclick="saveNewPackage()">Paketi Ekle</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function closeNewPackageModal() {
+    const modal = document.getElementById('newPackageModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function saveNewPackage() {
+    const count = parseInt(document.getElementById('newPackageCount').value);
+    const price = parseFloat(document.getElementById('newPackagePrice').value);
+    const originalPrice = parseFloat(document.getElementById('newPackageOriginalPrice').value) || null;
+    const discount = parseInt(document.getElementById('newPackageDiscount').value) || 0;
+    const popular = document.getElementById('newPackagePopular').checked;
+
+    if (!count || !price) {
+        showAlert('Lütfen yorum sayısı ve fiyat girin!', 'error');
+        return;
+    }
+
+    // Load current packages
+    const savedPackages = localStorage.getItem('admin-packages-data');
+    const packages = savedPackages ? JSON.parse(savedPackages) : [];
+
+    // If this will be popular, remove popular from others
+    if (popular) {
+        packages.forEach(pkg => pkg.popular = false);
+    }
+
+    // Generate new ID
+    const newId = packages.length > 0 ? Math.max(...packages.map(pkg => pkg.id)) + 1 : 1;
+
+    // Add new package
+    const newPackage = {
+        id: newId,
+        count,
+        price,
+        originalPrice,
+        discount,
+        popular,
+        active: true
+    };
+
+    packages.push(newPackage);
+
+    // Save packages
+    localStorage.setItem('admin-packages-data', JSON.stringify(packages));
+
+    // Update dashboard options
+    updateDashboardPackages(packages);
+
+    // Reload display
+    displayPackages(packages);
+
+    // Close modal
+    closeNewPackageModal();
+
+    showAlert('Yeni paket başarıyla eklendi!', 'success');
+}
+
+function updateDashboardPackages(packages) {
+    // Update dashboard.html comment count select options
+    // This will sync packages to the frontend user dashboard
+    
+    console.log('📦 Dashboard paketleri güncelleniyor...', packages.length, 'paket');
+    
+    // Store packages for dashboard.js to use
+    localStorage.setItem('dashboard-packages', JSON.stringify(packages.filter(pkg => pkg.active)));
+    
+    // Trigger update event for dashboard if it's open
+    window.dispatchEvent(new CustomEvent('packagesUpdated', { detail: packages }));
 }
 
 // SEO Data Functions

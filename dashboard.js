@@ -314,7 +314,7 @@ function initializeRatingMaker() {
     initializeRatingSelector();
     initializePhotoUpload();
     initializeDeliveryOptions();
-    initializePriceCalculator();
+    setupPriceCalculator();
     initializeSubmitButton();
     initializeProductFetcher();
 }
@@ -674,10 +674,14 @@ function initializeDeliveryOptions() {
     });
 }
 
-function initializePriceCalculator() {
+// Package price calculation and UI update
+function setupPriceCalculator() {
     const commentCountSelect = document.getElementById('commentCount');
 
     if (commentCountSelect) {
+        // Load packages from admin settings
+        loadPackageOptions();
+
         commentCountSelect.addEventListener('change', function() {
             updatePrice();
         });
@@ -686,35 +690,94 @@ function initializePriceCalculator() {
     updatePrice();
 }
 
-function updatePrice() {
-    const commentCount = document.getElementById('commentCount')?.value || 5;
-    let basePrice = parseInt(commentCount) * 8;
+function loadPackageOptions() {
+    const commentCountSelect = document.getElementById('commentCount');
+    if (!commentCountSelect) return;
 
-    let discountPercent = 0;
+    // Get packages from admin panel
+    const adminPackages = localStorage.getItem('admin-packages-data');
+    const dashboardPackages = localStorage.getItem('dashboard-packages');
+
+    let packages = [];
+
+    if (dashboardPackages) {
+        packages = JSON.parse(dashboardPackages);
+    } else if (adminPackages) {
+        // Fallback to admin packages if dashboard packages not set
+        const allPackages = JSON.parse(adminPackages);
+        packages = allPackages.filter(pkg => pkg.active);
+    } else {
+        // Default packages if none exist
+        packages = [
+            { id: 1, count: 5, price: 40, discount: 0 },
+            { id: 2, count: 10, price: 80, discount: 0 },
+            { id: 3, count: 15, price: 114, originalPrice: 120, discount: 5 },
+            { id: 4, count: 20, price: 160, discount: 0 },
+            { id: 5, count: 25, price: 180, originalPrice: 200, discount: 10 },
+            { id: 6, count: 30, price: 204, originalPrice: 240, discount: 15 }
+        ];
+    }
+
+    // Clear existing options
+    commentCountSelect.innerHTML = '';
+
+    // Add options from packages
+    packages.forEach((pkg, index) => {
+        const option = document.createElement('option');
+        option.value = pkg.count;
+        option.setAttribute('data-price', pkg.price);
+        option.setAttribute('data-original-price', pkg.originalPrice || pkg.price);
+        option.setAttribute('data-discount', pkg.discount);
+
+        let optionText = `${pkg.count} Yorum - $${pkg.price}`;
+
+        if (pkg.discount > 0) {
+            optionText += ` (%${pkg.discount} İndirim: $${pkg.originalPrice})`;
+        }
+
+        option.textContent = optionText;
+
+        // Select first option by default
+        if (index === 0) {
+            option.selected = true;
+        }
+
+        commentCountSelect.appendChild(option);
+    });
+
+    console.log('📦 Dashboard paket seçenekleri güncellendi:', packages.length, 'paket yüklendi');
+}
+
+// Listen for package updates from admin panel
+window.addEventListener('packagesUpdated', function(event) {
+    console.log('📦 Admin panelden paket güncellemesi alındı');
+    loadPackageOptions();
+    updatePrice();
+});
+
+
+function updatePrice() {
+    const commentCountSelect = document.getElementById('commentCount');
+    if (!commentCountSelect) return;
+
+    const selectedOption = commentCountSelect.options[commentCountSelect.selectedIndex];
+    if (!selectedOption) return;
+
+    const commentCount = parseInt(selectedOption.value);
+    const packagePrice = parseFloat(selectedOption.getAttribute('data-price'));
+    const originalPrice = parseFloat(selectedOption.getAttribute('data-original-price'));
+    const discountPercent = parseInt(selectedOption.getAttribute('data-discount')) || 0;
+
+    let basePrice = packagePrice;
     let discountAmount = 0;
 
-    if (parseInt(commentCount) >= 30) {
-        discountPercent = 15;
-    } else if (parseInt(commentCount) >= 25) {
-        discountPercent = 10;
-    } else if (parseInt(commentCount) >= 15) {
-        discountPercent = 5;
+    if (discountPercent > 0 && originalPrice > packagePrice) {
+        discountAmount = originalPrice - packagePrice;
     }
 
-    if (discountPercent > 0) {
-        discountAmount = Math.round((basePrice * discountPercent) / 100);
-        basePrice = basePrice - discountAmount;
-    }
-
-    let deliveryPrice = 0;
-    switch(selectedDelivery) {
-        case '24h':
-            deliveryPrice = 20;
-            break;
-        case '3days':
-            deliveryPrice = 0;
-            break;
-    }
+    const deliveryRadios = document.querySelectorAll('input[name="delivery"]:checked');
+    const selectedDelivery = deliveryRadios[0]?.value || '3days';
+    let deliveryPrice = selectedDelivery === '24h' ? 20 : 0;
 
     const totalPrice = basePrice + deliveryPrice;
 
@@ -722,30 +785,32 @@ function updatePrice() {
     const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
     const discountElement = document.getElementById('discountPrice');
+    const discountRowElement = document.getElementById('discountRow');
 
     if (basePriceElement) {
-        if (discountPercent > 0) {
-            const originalPrice = parseInt(commentCount) * 8;
+        if (discountPercent > 0 && originalPrice > packagePrice) {
             basePriceElement.innerHTML = `<span style="text-decoration: line-through; color: #a0a0a0;">$${originalPrice}</span> $${basePrice}`;
         } else {
-            basePriceElement.textContent = `$${basePrice}`;
+            basePriceElement.textContent = `Yorum Ücreti (${commentCount} yorum × $${(basePrice / commentCount).toFixed(2)}) - $${basePrice}`;
         }
     }
 
-    const discountRowElement = document.getElementById('discountRow');
-    if (discountElement) {
-        if (discountPercent > 0) {
+    if (discountElement && discountRowElement) {
+        if (discountPercent > 0 && discountAmount > 0) {
             discountElement.textContent = `-$${discountAmount} (%${discountPercent} indirim)`;
-            if (discountRowElement) discountRowElement.style.display = 'flex';
+            discountRowElement.style.display = 'flex';
         } else {
-            if (discountRowElement) discountRowElement.style.display = 'none';
+            discountRowElement.style.display = 'none';
         }
     }
 
     if (deliveryPriceElement) {
-        deliveryPriceElement.textContent = deliveryPrice >= 0 ? `$${deliveryPrice}` : `-$${Math.abs(deliveryPrice)}`;
+        deliveryPriceElement.textContent = `$${deliveryPrice}`;
     }
-    if (totalPriceElement) totalPriceElement.textContent = `$${totalPrice}`;
+
+    if (totalPriceElement) {
+        totalPriceElement.textContent = `$${totalPrice}`;
+    }
 }
 
 function initializeSubmitButton() {
@@ -2147,23 +2212,22 @@ function getShippingStatusClass(status) {
 }
 
 function updatePriceFromProduct(productPrice) {
-    const commentCount = parseInt(document.getElementById('commentCount')?.value || 5);
-    let basePrice = commentCount * 8;
+    const commentCountSelect = document.getElementById('commentCount');
+    if (!commentCountSelect) return;
 
-    let discountPercent = 0;
+    const selectedOption = commentCountSelect.options[commentCountSelect.selectedIndex];
+    if (!selectedOption) return;
+
+    const commentCount = parseInt(selectedOption.value);
+    const packagePrice = parseFloat(selectedOption.getAttribute('data-price'));
+    const originalPrice = parseFloat(selectedOption.getAttribute('data-original-price'));
+    const discountPercent = parseInt(selectedOption.getAttribute('data-discount')) || 0;
+
+    let basePrice = packagePrice;
     let discountAmount = 0;
 
-    if (parseInt(commentCount) >= 30) {
-        discountPercent = 15;
-    } else if (parseInt(commentCount) >= 25) {
-        discountPercent = 10;
-    } else if (parseInt(commentCount) >= 15) {
-        discountPercent = 5;
-    }
-
-    if (discountPercent > 0) {
-        discountAmount = Math.round((basePrice * discountPercent) / 100);
-        basePrice = basePrice - discountAmount;
+    if (discountPercent > 0 && originalPrice > packagePrice) {
+        discountAmount = originalPrice - packagePrice;
     }
 
     const deliveryRadios = document.querySelectorAll('input[name="delivery"]:checked');
@@ -2179,16 +2243,15 @@ function updatePriceFromProduct(productPrice) {
     const discountRowElement = document.getElementById('discountRow');
 
     if (basePriceElement) {
-        if (discountPercent > 0) {
-            const originalPrice = parseInt(commentCount) * 8;
+        if (discountPercent > 0 && originalPrice > packagePrice) {
             basePriceElement.innerHTML = `<span style="text-decoration: line-through; color: #a0a0a0;">$${originalPrice}</span> $${basePrice}`;
         } else {
-            basePriceElement.textContent = `$${basePrice}`;
+            basePriceElement.textContent = `Yorum Ücreti (${commentCount} yorum × $${(basePrice / commentCount).toFixed(2)}) - $${basePrice}`;
         }
     }
 
     if (discountElement && discountRowElement) {
-        if (discountPercent > 0) {
+        if (discountPercent > 0 && discountAmount > 0) {
             discountElement.textContent = `-$${discountAmount} (%${discountPercent} indirim)`;
             discountRowElement.style.display = 'flex';
         } else {
@@ -2199,7 +2262,10 @@ function updatePriceFromProduct(productPrice) {
     if (deliveryPriceElement) {
         deliveryPriceElement.textContent = `$${deliveryPrice}`;
     }
-    if (totalPriceElement) totalPriceElement.textContent = `$${totalPrice}`;
+
+    if (totalPriceElement) {
+        totalPriceElement.textContent = `$${totalPrice}`;
+    }
 }
 
 window.addEventListener('resize', function() {

@@ -94,6 +94,11 @@
                         <i class="fas fa-edit"></i>
                         <span>İçerik Yönetimi</span>
                     </a>
+
+                    <a href="#" class="nav-item" data-section="packages">
+                        <i class="fas fa-box"></i>
+                        <span>Paket Yönetimi</span>
+                    </a>
                 </div>
 
                 <div class="nav-section">
@@ -539,6 +544,26 @@
                                     <input type="tel" id="contact-phone" class="form-control" value="+90 XXX XXX XX XX">
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Packages Section -->
+                <div id="packages" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Paket Yönetimi</h2>
+                            <p class="section-subtitle">Yorum paketleri ve fiyatlandırma ayarları</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="addNewPackage()">
+                            <i class="fas fa-plus"></i>
+                            Yeni Paket Ekle
+                        </button>
+                    </div>
+
+                    <div class="packages-container">
+                        <div class="packages-grid" id="packagesGrid">
+                            <!-- Packages will be loaded here -->
                         </div>
                     </div>
                 </div>
