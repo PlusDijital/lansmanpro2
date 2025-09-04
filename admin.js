@@ -2001,6 +2001,12 @@ function loadPackagesData() {
     const savedPackages = localStorage.getItem('admin-packages-data');
     const packages = savedPackages ? JSON.parse(savedPackages) : defaultPackages;
 
+    // Save defaults if no saved data
+    if (!savedPackages) {
+        localStorage.setItem('admin-packages-data', JSON.stringify(defaultPackages));
+        updateDashboardPackages(defaultPackages);
+    }
+
     displayPackages(packages);
 }
 
@@ -2095,9 +2101,29 @@ function displayPackages(packages) {
 }
 
 function editPackage(packageId) {
+    console.log('✏️ Paket düzenleniyor:', packageId);
     const editForm = document.getElementById(`editForm${packageId}`);
     if (editForm) {
         editForm.classList.toggle('active');
+        
+        // Eğer form açılıyorsa, mevcut değerleri inputlara yükle
+        if (editForm.classList.contains('active')) {
+            const savedPackages = localStorage.getItem('admin-packages-data');
+            const packages = savedPackages ? JSON.parse(savedPackages) : [];
+            const packageData = packages.find(pkg => pkg.id === packageId);
+            
+            if (packageData) {
+                const countInput = document.getElementById(`editCount${packageId}`);
+                const priceInput = document.getElementById(`editPrice${packageId}`);
+                const originalPriceInput = document.getElementById(`editOriginalPrice${packageId}`);
+                const discountInput = document.getElementById(`editDiscount${packageId}`);
+                
+                if (countInput) countInput.value = packageData.count;
+                if (priceInput) priceInput.value = packageData.price;
+                if (originalPriceInput) originalPriceInput.value = packageData.originalPrice || '';
+                if (discountInput) discountInput.value = packageData.discount || 0;
+            }
+        }
     }
 }
 
@@ -2109,13 +2135,25 @@ function cancelEditPackage(packageId) {
 }
 
 function savePackageChanges(packageId) {
-    const count = parseInt(document.getElementById(`editCount${packageId}`).value);
-    const price = parseFloat(document.getElementById(`editPrice${packageId}`).value);
-    const originalPrice = parseFloat(document.getElementById(`editOriginalPrice${packageId}`).value) || null;
-    const discount = parseInt(document.getElementById(`editDiscount${packageId}`).value);
+    console.log('💾 Paket değişiklikleri kaydediliyor:', packageId);
+    
+    const countInput = document.getElementById(`editCount${packageId}`);
+    const priceInput = document.getElementById(`editPrice${packageId}`);
+    const originalPriceInput = document.getElementById(`editOriginalPrice${packageId}`);
+    const discountInput = document.getElementById(`editDiscount${packageId}`);
 
-    if (!count || !price) {
-        showAlert('Lütfen geçerli değerler girin!', 'error');
+    if (!countInput || !priceInput) {
+        showAlert('Form elemanları bulunamadı!', 'error');
+        return;
+    }
+
+    const count = parseInt(countInput.value);
+    const price = parseFloat(priceInput.value);
+    const originalPrice = originalPriceInput ? parseFloat(originalPriceInput.value) || null : null;
+    const discount = discountInput ? parseInt(discountInput.value) || 0 : 0;
+
+    if (!count || count <= 0 || !price || price <= 0) {
+        showAlert('Lütfen geçerli yorum sayısı ve fiyat girin!', 'error');
         return;
     }
 
@@ -2143,43 +2181,66 @@ function savePackageChanges(packageId) {
         // Reload display
         displayPackages(packages);
 
-        showAlert('Paket başarıyla güncellendi!', 'success');
+        // Close edit form
+        cancelEditPackage(packageId);
+
+        showAlert('Paket başarıyla güncellendi! Dashboard\'a yansıtıldı.', 'success');
+        console.log('✅ Paket güncellendi ve dashboard\'a senkronize edildi');
+    } else {
+        showAlert('Paket bulunamadı!', 'error');
     }
 }
 
 function togglePopular(packageId) {
+    console.log('⭐ Popüler paket değiştiriliyor:', packageId);
+    
     const savedPackages = localStorage.getItem('admin-packages-data');
     const packages = savedPackages ? JSON.parse(savedPackages) : [];
 
-    // Remove popular from all packages first
-    packages.forEach(pkg => pkg.popular = false);
-
-    // Find and toggle package
+    // Find current package
     const packageIndex = packages.findIndex(pkg => pkg.id === packageId);
-    if (packageIndex !== -1) {
-        packages[packageIndex].popular = true;
-
-        // Save packages
-        localStorage.setItem('admin-packages-data', JSON.stringify(packages));
-
-        // Update dashboard options
-        updateDashboardPackages(packages);
-
-        // Reload display
-        displayPackages(packages);
-
-        showAlert('Popüler paket güncellendi!', 'success');
+    if (packageIndex === -1) {
+        showAlert('Paket bulunamadı!', 'error');
+        return;
     }
+
+    const wasPopular = packages[packageIndex].popular;
+
+    if (wasPopular) {
+        // Remove popular status
+        packages[packageIndex].popular = false;
+        showAlert('Paket popülerlikten çıkarıldı!', 'success');
+    } else {
+        // Remove popular from all packages first
+        packages.forEach(pkg => pkg.popular = false);
+        // Set this package as popular
+        packages[packageIndex].popular = true;
+        showAlert('Paket popüler olarak işaretlendi!', 'success');
+    }
+
+    // Save packages
+    localStorage.setItem('admin-packages-data', JSON.stringify(packages));
+
+    // Update dashboard options
+    updateDashboardPackages(packages);
+
+    // Reload display
+    displayPackages(packages);
+
+    console.log('✅ Popüler paket güncellendi ve dashboard\'a senkronize edildi');
 }
 
 function togglePackageStatus(packageId) {
+    console.log('🔄 Paket durumu değiştiriliyor:', packageId);
+    
     const savedPackages = localStorage.getItem('admin-packages-data');
     const packages = savedPackages ? JSON.parse(savedPackages) : [];
 
     // Find and toggle package
     const packageIndex = packages.findIndex(pkg => pkg.id === packageId);
     if (packageIndex !== -1) {
-        packages[packageIndex].active = !packages[packageIndex].active;
+        const wasActive = packages[packageIndex].active;
+        packages[packageIndex].active = !wasActive;
 
         // Save packages
         localStorage.setItem('admin-packages-data', JSON.stringify(packages));
@@ -2191,7 +2252,11 @@ function togglePackageStatus(packageId) {
         displayPackages(packages);
 
         const status = packages[packageIndex].active ? 'aktif edildi' : 'devre dışı bırakıldı';
-        showAlert(`Paket ${status}!`, 'success');
+        showAlert(`Paket ${status}! Dashboard\'a yansıtıldı.`, 'success');
+        
+        console.log(`✅ Paket ${status} ve dashboard\'a senkronize edildi`);
+    } else {
+        showAlert('Paket bulunamadı!', 'error');
     }
 }
 
@@ -2310,10 +2375,21 @@ function updateDashboardPackages(packages) {
     console.log('📦 Dashboard paketleri güncelleniyor...', packages.length, 'paket');
 
     // Store packages for dashboard.js to use
-    localStorage.setItem('dashboard-packages', JSON.stringify(packages.filter(pkg => pkg.active)));
+    const activePackages = packages.filter(pkg => pkg.active);
+    localStorage.setItem('dashboard-packages', JSON.stringify(activePackages));
 
-    // Trigger update event for dashboard if it's open
-    window.dispatchEvent(new CustomEvent('packagesUpdated', { detail: packages }));
+    // Also update main packages data
+    localStorage.setItem('admin-packages-data', JSON.stringify(packages));
+
+    // Trigger multiple update events for different scenarios
+    window.dispatchEvent(new CustomEvent('packagesUpdated', { 
+        detail: { packages: packages, activePackages: activePackages } 
+    }));
+
+    // Set a flag for dashboard to reload packages
+    localStorage.setItem('packages-updated-flag', Date.now().toString());
+
+    console.log('✅ Dashboard paketleri güncellendi:', activePackages.length, 'aktif paket');
 }
 
 function displayDeliveryOptions(deliveryOptions) {
