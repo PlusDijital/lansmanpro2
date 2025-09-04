@@ -3687,7 +3687,7 @@ function migrateExistingOrders() {
 }
 
 // Function to view order details
-function viewOrderDetails(orderId) {
+async function viewOrderDetails(orderId) {
     console.log(`🔍 Sipariş detayları görüntüleniyor, ID: ${orderId}`);
 
     try {
