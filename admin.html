@@ -610,26 +610,54 @@
                     <div class="live-support-cards">
                         <div class="live-support-card">
                             <div class="card-header">
-                                <h3>Canlı Destek Durumu</h3>
+                                <h3><i class="fas fa-comments"></i> Canlı Destek Durumu</h3>
                             </div>
                             <div class="card-body">
-                                <div class="form-group">
-                                    <label class="toggle-label">
-                                        <input type="checkbox" id="liveSupportEnabled" class="toggle-checkbox">
-                                        <span class="toggle-slider"></span>
-                                        Canlı Destek Aktif
-                                    </label>
-                                    <p class="help-text">Bu seçenek kapatıldığında dashboard'daki canlı destek butonu pasif olacak</p>
+                                <!-- Ana Toggle - Büyük ve Görünür -->
+                                <div class="main-toggle-container">
+                                    <div class="main-toggle-header">
+                                        <h4>Dashboard Canlı Destek</h4>
+                                        <div class="status-indicator" id="liveSupportStatusIndicator">
+                                            <span class="status-dot offline"></span>
+                                            <span class="status-text">Pasif</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="main-toggle-wrapper">
+                                        <label class="main-toggle-label">
+                                            <input type="checkbox" id="liveSupportEnabled" class="main-toggle-checkbox">
+                                            <span class="main-toggle-slider"></span>
+                                        </label>
+                                        <div class="toggle-description">
+                                            <p><strong>Dashboard'da Canlı Destek Butonunu Göster/Gizle</strong></p>
+                                            <p class="help-text">Bu seçenek kapatıldığında dashboard'daki canlı destek butonu tamamen gizlenecek</p>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="liveSupportMessage">Destek Durumu Mesajı</label>
-                                    <input type="text" id="liveSupportMessage" class="form-control" placeholder="Örn: Şu anda çevrimiçiyiz">
+                                <!-- Ayarlar -->
+                                <div class="support-settings" id="supportSettings" style="display: none;">
+                                    <div class="form-group">
+                                        <label for="liveSupportMessage">Aktif Durum Mesajı</label>
+                                        <input type="text" id="liveSupportMessage" class="form-control" placeholder="Örn: Şu anda çevrimiçiyiz" value="Şu anda çevrimiçiyiz! Size nasıl yardımcı olabiliriz?">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="liveSupportOfflineMessage">Pasif Durum Mesajı</label>
+                                        <textarea id="liveSupportOfflineMessage" class="form-control" rows="3" placeholder="Canlı destek şu anda çevrimdışı. Lütfen ticket oluşturun.">Canlı destek şu anda çevrimdışı. Lütfen destek talebi oluşturun veya e-posta gönderin.</textarea>
+                                    </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="liveSupportOfflineMessage">Çevrimdışı Mesajı</label>
-                                    <textarea id="liveSupportOfflineMessage" class="form-control" rows="3" placeholder="Canlı destek şu anda çevrimdışı. Lütfen ticket oluşturun."></textarea>
+                                <!-- Anlık Önizleme -->
+                                <div class="preview-section">
+                                    <h5><i class="fas fa-eye"></i> Dashboard Önizleme</h5>
+                                    <div class="preview-box" id="liveSupportPreview">
+                                        <div class="preview-chat-button disabled">
+                                            <i class="fas fa-comments"></i>
+                                            <span>Canlı Destek (GİZLİ)</span>
+                                        </div>
+                                        <p class="preview-note">Canlı destek şu anda dashboard'da görünmüyor</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>

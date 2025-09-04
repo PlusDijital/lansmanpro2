@@ -96,6 +96,19 @@ document.addEventListener('DOMContentLoaded', function() {
         updateLiveSupportUI(event.detail);
     });
 
+    // Storage event listener for cross-tab communication
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'live-support-status-change') {
+            try {
+                const statusData = JSON.parse(e.newValue);
+                updateLiveSupportUI(statusData);
+                console.log('📡 Admin panelden canlı destek durumu güncellendi:', statusData.enabled);
+            } catch (error) {
+                console.error('Live support status parse error:', error);
+            }
+        }
+    });
+
     // Load initial live support settings
     loadLiveSupportSettings();
 });
@@ -2192,6 +2205,66 @@ function initializeAdminSync() {
     });
 
     console.log('✅ Admin senkronizasyon aktif');
+}
+
+function loadLiveSupportSettings() {
+    const settings = JSON.parse(localStorage.getItem('live-support-settings') || '{}');
+    const isEnabled = settings.enabled || false;
+    
+    console.log('💬 Dashboard canlı destek ayarları yüklendi:', isEnabled);
+    
+    updateLiveSupportUI({ enabled: isEnabled });
+}
+
+function updateLiveSupportUI(settings) {
+    const liveChatWidget = document.getElementById('liveChatWidget');
+    const chatButton = document.querySelector('.chat-button');
+    
+    console.log('🎛️ Canlı destek UI güncelleniyor:', settings.enabled);
+    
+    if (liveChatWidget) {
+        if (settings.enabled) {
+            // Canlı destek aktif - göster
+            liveChatWidget.style.display = 'block';
+            liveChatWidget.style.visibility = 'visible';
+            liveChatWidget.style.opacity = '1';
+            
+            // Chat button'a aktif stil ekle
+            if (chatButton) {
+                chatButton.style.animation = 'pulse 2s infinite';
+                chatButton.title = 'Canlı Destek - Aktif';
+            }
+            
+            console.log('✅ Canlı destek butonu aktif ve görünür');
+        } else {
+            // Canlı destek pasif - tamamen gizle
+            liveChatWidget.style.display = 'none';
+            liveChatWidget.style.visibility = 'hidden';
+            liveChatWidget.style.opacity = '0';
+            
+            // Chat window'u da kapat
+            const chatWindow = document.getElementById('chatWindow');
+            if (chatWindow && chatWindow.classList.contains('active')) {
+                chatWindow.classList.remove('active');
+            }
+            
+            console.log('❌ Canlı destek butonu gizlendi');
+        }
+    }
+    
+    // Footer'daki canlı destek linklerini de kontrol et
+    const liveSupportLinks = document.querySelectorAll('[onclick="startLiveChat()"], [onclick="openSupportModal()"]');
+    liveSupportLinks.forEach(link => {
+        if (settings.enabled) {
+            link.style.display = '';
+            link.style.pointerEvents = 'auto';
+            link.style.opacity = '1';
+        } else {
+            link.style.display = 'none';
+            link.style.pointerEvents = 'none';
+            link.style.opacity = '0';
+        }
+    });
 }
 
 function displayProductInfo(product) {
