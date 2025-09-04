@@ -229,7 +229,8 @@ function initializeNavigation() {
 
     // Hızlı işlem butonları
     quickActionBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
             const sectionName = this.getAttribute('data-section');
             if (sectionName) {
                 showSection(sectionName);
@@ -246,6 +247,21 @@ function initializeNavigation() {
                     updateActiveNavItem(targetMobileNavItem, mobileNavItems);
                 }
             }
+        });
+    });
+
+    // "Yeni Sipariş Ver" butonları için özel event listener
+    const newOrderButtons = document.querySelectorAll('button[data-section="rating-maker"]');
+    newOrderButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            showSection('rating-maker');
+            
+            // Navigasyon güncelle
+            updateActiveNavItem(document.querySelector('.nav-item[data-section="rating-maker"]'), navItems);
+            updateActiveNavItem(document.querySelector('.mobile-nav-item[data-section="rating-maker"]'), mobileNavItems);
+            
+            console.log('✅ Yeni sipariş bölümüne yönlendirildi');
         });
     });
 }
@@ -1376,6 +1392,45 @@ function addDashboardStats(stats) {
 function loadOrdersData() {
     console.log('📦 Sipariş verileri yükleniyor...');
     updateOrdersDisplay();
+    
+    // "Yeni Sipariş Ver" butonlarını yeniden bağla
+    setTimeout(() => {
+        const newOrderButtons = document.querySelectorAll('button[data-section="rating-maker"]');
+        newOrderButtons.forEach(btn => {
+            // Önceki event listener'ları temizle
+            btn.removeEventListener('click', handleNewOrderClick);
+            btn.addEventListener('click', handleNewOrderClick);
+        });
+    }, 100);
+}
+
+function handleNewOrderClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    console.log('🆕 Yeni sipariş butonu tıklandı');
+    
+    // Rating maker bölümüne geç
+    showSection('rating-maker');
+    
+    // Navigasyonu güncelle
+    const navItems = document.querySelectorAll('.nav-item');
+    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+    
+    navItems.forEach(item => item.classList.remove('active'));
+    mobileNavItems.forEach(item => item.classList.remove('active'));
+    
+    const ratingMakerNav = document.querySelector('.nav-item[data-section="rating-maker"]');
+    const ratingMakerMobileNav = document.querySelector('.mobile-nav-item[data-section="rating-maker"]');
+    
+    if (ratingMakerNav) ratingMakerNav.classList.add('active');
+    if (ratingMakerMobileNav) ratingMakerMobileNav.classList.add('active');
+    
+    // Sayfa başlığını güncelle
+    const pageTitle = document.querySelector('.page-title');
+    if (pageTitle) pageTitle.textContent = 'Yorum & Rating Yap';
+    
+    console.log('✅ Rating maker bölümüne başarıyla yönlendirildi');
 }
 
 function updateOrdersDisplay() {
