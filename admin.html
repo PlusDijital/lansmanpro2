@@ -99,6 +99,11 @@
                         <i class="fas fa-box"></i>
                         <span>Paket Yönetimi</span>
                     </a>
+
+                    <a href="#" class="nav-item" data-section="delivery">
+                        <i class="fas fa-shipping-fast"></i>
+                        <span>Teslimat Ayarları</span>
+                    </a>
                 </div>
 
                 <div class="nav-section">
@@ -564,6 +569,26 @@
                     <div class="packages-container">
                         <div class="packages-grid" id="packagesGrid">
                             <!-- Packages will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Management Section -->
+                <div id="delivery" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Teslimat Süreleri Yönetimi</h2>
+                            <p class="section-subtitle">Teslimat sürelerini ve fiyatlarını yönetin</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="addNewDeliveryOption()">
+                            <i class="fas fa-plus"></i>
+                            Yeni Teslimat Seçeneği
+                        </button>
+                    </div>
+
+                    <div class="delivery-options-container">
+                        <div class="delivery-options-grid" id="deliveryOptionsGrid">
+                            <!-- Delivery options will be loaded here -->
                         </div>
                     </div>
                 </div>

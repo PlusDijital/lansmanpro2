@@ -200,6 +200,12 @@ function initializeNavigation() {
                 showSection(sectionName);
                 updateActiveNavItem(this, navItems);
 
+                // Sidebar navigasyonunu da güncelle
+                const targetMobileNavItem = document.querySelector(`.mobile-nav-item[data-section="${sectionName}"]`);
+                if (targetMobileNavItem) {
+                    updateActiveNavItem(targetMobileNavItem, mobileNavItems);
+                }
+
                 // Mobil sidebar'ı kapat
                 const sidebar = document.querySelector('.sidebar');
                 if (sidebar && window.innerWidth <= 1024) {
@@ -777,7 +783,21 @@ function updatePrice() {
 
     const deliveryRadios = document.querySelectorAll('input[name="delivery"]:checked');
     const selectedDelivery = deliveryRadios[0]?.value || '3days';
-    let deliveryPrice = selectedDelivery === '24h' ? 20 : 0;
+
+    // Get delivery price from admin settings
+    let deliveryPrice = 0;
+    const adminDeliveryOptions = localStorage.getItem('admin-delivery-data');
+    if (adminDeliveryOptions) {
+        const deliveryOptions = JSON.parse(adminDeliveryOptions);
+        const selectedDeliveryOption = deliveryOptions.find(opt => {
+            const optionValue = opt.duration.toLowerCase().includes('24') || opt.duration.toLowerCase().includes('saat') ? '24h' : '3days';
+            return optionValue === selectedDelivery && opt.active;
+        });
+        deliveryPrice = selectedDeliveryOption ? selectedDeliveryOption.price : 0;
+    } else {
+        // Fallback to default pricing
+        deliveryPrice = selectedDelivery === '24h' ? 20 : 0;
+    }
 
     const totalPrice = basePrice + deliveryPrice;
 
@@ -2232,7 +2252,21 @@ function updatePriceFromProduct(productPrice) {
 
     const deliveryRadios = document.querySelectorAll('input[name="delivery"]:checked');
     const selectedDelivery = deliveryRadios[0]?.value || '3days';
-    let deliveryPrice = selectedDelivery === '24h' ? 20 : 0;
+
+    // Get delivery price from admin settings
+    let deliveryPrice = 0;
+    const adminDeliveryOptions = localStorage.getItem('admin-delivery-data');
+    if (adminDeliveryOptions) {
+        const deliveryOptions = JSON.parse(adminDeliveryOptions);
+        const selectedDeliveryOption = deliveryOptions.find(opt => {
+            const optionValue = opt.duration.toLowerCase().includes('24') || opt.duration.toLowerCase().includes('saat') ? '24h' : '3days';
+            return optionValue === selectedDelivery && opt.active;
+        });
+        deliveryPrice = selectedDeliveryOption ? selectedDeliveryOption.price : 0;
+    } else {
+        // Fallback to default pricing
+        deliveryPrice = selectedDelivery === '24h' ? 20 : 0;
+    }
 
     const totalPrice = basePrice + deliveryPrice;
 

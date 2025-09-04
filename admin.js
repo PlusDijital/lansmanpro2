@@ -552,7 +552,8 @@ function showSection(sectionName) {
                 'live-chat': 'Canlı Destek',
                 'tickets': 'Destek Talepleri',
                 'settings': 'Site Ayarları',
-                'seo': 'SEO Ayarları'
+                'seo': 'SEO Ayarları',
+                'delivery': 'Teslimat Yönetimi'
             };
             pageTitle.textContent = titleMap[sectionName] || 'Admin Panel';
         }
@@ -824,8 +825,8 @@ function initializeSectionFeatures(sectionName) {
         case 'seo':
             loadSeoData();
             break;
-        case 'packages':
-            loadPackagesData();
+        case 'delivery':
+            loadDeliveryData();
             break;
         default:
             console.log(`📄 ${sectionName} için özel yükleyici yok`);
@@ -2027,7 +2028,7 @@ function displayPackages(packages) {
 
         packageCard.innerHTML = `
             ${pkg.popular ? '<div class="package-badge">En Popüler</div>' : ''}
-            
+
             <div class="package-header">
                 <div class="package-title">${pkg.count} Yorum</div>
                 <div class="package-count">${pkg.count}</div>
@@ -2302,12 +2303,12 @@ function saveNewPackage() {
 function updateDashboardPackages(packages) {
     // Update dashboard.html comment count select options
     // This will sync packages to the frontend user dashboard
-    
+
     console.log('📦 Dashboard paketleri güncelleniyor...', packages.length, 'paket');
-    
+
     // Store packages for dashboard.js to use
     localStorage.setItem('dashboard-packages', JSON.stringify(packages.filter(pkg => pkg.active)));
-    
+
     // Trigger update event for dashboard if it's open
     window.dispatchEvent(new CustomEvent('packagesUpdated', { detail: packages }));
 }
@@ -2323,6 +2324,20 @@ function loadSeoData() {
         setValue('meta-title', data.metaTitle || 'Revumesh - E-ticaret Başarısı');
         setValue('meta-description', data.metaDescription || 'Etsy, eBay ve Fiverr\'da satışlarınızı artırın!');
     }
+}
+
+// Delivery Data Functions (Placeholder)
+function loadDeliveryData() {
+    console.log('🚚 Teslimat yönetimi verileri yükleniyor...');
+    // TODO: Teslimat süreleri ve ayarlarını yüklemek için API çağrıları yapılacak
+    // Örnek:
+    // fetch('/api/admin/delivery-settings')
+    //   .then(res => res.json())
+    //   .then(data => {
+    //     console.log('Teslimat ayarları:', data);
+    //     // UI'yi güncelle
+    //   })
+    //   .catch(error => console.error('Teslimat ayarları yükleme hatası:', error));
 }
 
 // Save Function
@@ -3095,7 +3110,7 @@ function generateCommentDetailsHTML(commentCount) {
                             id="shippingNotes_${i}" 
                             placeholder="Kargo ile ilgili notlar..."
                             rows="2"
-                            style="background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); color: #ffffff; padding: 0.75rem; border-radius: 6px; width: 100%; resize: vertical;"
+                            style="background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 6px; color: #ffffff; padding: 0.75rem; width: 100%; resize: vertical;"
                         ></textarea>
                     </div>
                 </div>
@@ -3285,7 +3300,7 @@ function showOrderDetailsModal(order) {
                                 <i class="fas fa-shopping-cart"></i> Sipariş Detayları
                             </h4>
                             <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
-                                <div style="display: grid; gap: 1rem;">
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
                                     ${order.product_url ? `
                                     <div>
                                         <strong style="color: var(--text-secondary);">Ürün URL:</strong>
@@ -3394,7 +3409,7 @@ function showOrderDetailsModal(order) {
 
                 <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color);">
                     <!-- Manual Order Info Section -->
-                    <div class="manual-order-info" style="background: linear-gradient(135deg, rgba(0, 212, 170, 0.05), rgba(0, 184, 148, 0.08)); border: 2px solid rgba(0, 212, 170, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <div class="manual-order-info" style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
                         <h4 style="color: #00d4aa; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; font-size: 1.2rem; font-weight: 700;">
                             <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;">
                                 <i class="fas fa-edit"></i>
@@ -3504,7 +3519,7 @@ function showOrderDetailsModal(order) {
                                         <div>
                                             <label style="display: block; color: #a0a0a0; margin-bottom: 0.75rem; font-weight: 600; font-size: 0.95rem;">
                                                 <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
-                                                    <div style="width: 30px; height: 30px; background: linear-gradient(135deg, #ffc107, #e0a800); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                                    <div style="width: 30px; height: 30px; background: linear-gradient(135deg, #6c757d, #5a6268); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
                                                         <i class="fas fa-shipping-fast" style="color: white; font-size: 0.8rem;"></i>
                                                     </div>
                                                     <span style="color: #ffffff; font-weight: 700;">Kargo Durumu</span>

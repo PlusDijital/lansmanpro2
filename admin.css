@@ -1842,6 +1842,182 @@ select:focus {
     justify-content: flex-end;
 }
 
+/* Delivery Options Management */
+.delivery-options-container {
+    margin-top: 2rem;
+}
+
+.delivery-options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.delivery-option-card {
+    background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
+    border: 1px solid rgba(51, 51, 68, 0.4);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.delivery-option-card:hover {
+    border-color: rgba(0, 212, 170, 0.5);
+    transform: translateY(-2px);
+}
+
+.delivery-option-card.default {
+    border-color: #00d4aa;
+    box-shadow: 0 0 30px rgba(0, 212, 170, 0.2);
+}
+
+.delivery-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #00d4aa;
+    color: #0a0b1e;
+    padding: 4px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.delivery-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.delivery-title {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: #ffffff;
+}
+
+.delivery-duration {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #00d4aa;
+    margin-bottom: 0.5rem;
+}
+
+.delivery-price {
+    font-size: 1.2rem;
+    color: #a0a0a0;
+}
+
+.delivery-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.delivery-edit-form {
+    display: none;
+    background: rgba(51, 51, 68, 0.3);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+.delivery-edit-form.active {
+    display: block;
+}
+
+.delivery-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.delivery-form-group {
+    margin-bottom: 1rem;
+}
+
+.delivery-form-group label {
+    display: block;
+    color: #a0a0a0;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.delivery-form-group input,
+.delivery-form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    background: rgba(51, 51, 68, 0.4);
+    border: 1px solid rgba(51, 51, 68, 0.6);
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 1rem;
+}
+
+.delivery-form-group input:focus,
+.delivery-form-group textarea:focus {
+    outline: none;
+    border-color: #00d4aa;
+    box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.1);
+}
+
+.delivery-form-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+
+/* New Delivery Option Modal */
+.new-delivery-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.new-delivery-modal-content {
+    background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
+    border: 2px solid #00d4aa;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.new-delivery-modal-header {
+    padding: 2rem;
+    border-bottom: 1px solid rgba(51, 51, 68, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.new-delivery-modal-header h3 {
+    color: #ffffff;
+    margin: 0;
+}
+
+.new-delivery-modal-body {
+    padding: 2rem;
+}
+
+.new-delivery-modal-footer {
+    padding: 1.5rem 2rem;
+    border-top: 1px solid rgba(51, 51, 68, 0.4);
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
 /* Notifications */
 .notification-panel {
     background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
