@@ -770,6 +770,82 @@ router.post('/orders/manual-info-multiple', async (req, res) => {
   }
 });
 
+// Manuel sipariş bilgilerini çoklu yorum için güncelleme
+router.post('/orders/manual-info-multiple', async (req, res) => {
+  try {
+    const { orderId, commentDetails } = req.body;
+
+    console.log(`📝 Çoklu yorum manuel bilgileri güncelleniyor - Sipariş ID: ${orderId}`);
+    console.log(`📝 Yorum sayısı: ${commentDetails.length}`);
+
+    const db = await getDatabase();
+
+    // Önce sipariş için comment_details tablosunu oluştur (eğer yoksa)
+    await db.run(`
+      CREATE TABLE IF NOT EXISTS order_comment_details (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        comment_index INTEGER NOT NULL,
+        order_number TEXT,
+        tracking_number TEXT,
+        shipping_status TEXT DEFAULT 'not_shipped',
+        shipping_notes TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (order_id) REFERENCES orders (id),
+        UNIQUE(order_id, comment_index)
+      )
+    `);
+
+    // Mevcut kayıtları sil
+    await db.run('DELETE FROM order_comment_details WHERE order_id = ?', [orderId]);
+
+    let savedCount = 0;
+    // Her yorum için bilgileri kaydet
+    for (const detail of commentDetails) {
+      if (detail.orderNumber || detail.trackingNumber) {
+        await db.run(
+          `INSERT INTO order_comment_details (order_id, comment_index, order_number, tracking_number, shipping_status, shipping_notes)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [
+            orderId,
+            detail.commentIndex,
+            detail.orderNumber || null,
+            detail.trackingNumber || null,
+            detail.shippingStatus || 'not_shipped',
+            detail.shippingNotes || null
+          ]
+        );
+        savedCount++;
+        console.log(`✅ ${detail.commentIndex}. yorum bilgileri kaydedildi: ${detail.orderNumber || 'Order yok'} / ${detail.trackingNumber || 'Takip yok'}`);
+      }
+    }
+
+    // Ana siparişi güncelle - son güncelleme tarihi
+    await db.run(
+      'UPDATE orders SET updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [orderId]
+    );
+
+    console.log(`✅ Sipariş ${orderId} - ${savedCount}/${commentDetails.length} yorum için manuel bilgiler kaydedildi`);
+
+    res.json({
+      success: true,
+      message: `${savedCount} yorum için bilgiler başarıyla kaydedildi! 📝`,
+      savedCount,
+      totalComments: commentDetails.length
+    });
+
+  } catch (error) {
+    console.error('Multiple manual info update error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Çoklu manuel bilgiler güncellenirken hata oluştu',
+      details: error.message 
+    });
+  }
+});
+
 // Payment system endpoints
 router.post('/payments/create-invoice', async (req, res) => {
   try {
