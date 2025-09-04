@@ -1,213 +1,4 @@
 
-// Support tickets API routes
-app.post('/api/support/tickets', async (req, res) => {
-  try {
-    const { id, subject, category, priority, message, user_email, user_name, status = 'open' } = req.body;
-
-    console.log('🎫 Yeni ticket oluşturma isteği:', { id, subject, user_email });
-
-    // Validation
-    if (!id || !subject || !message) {
-      return res.status(400).json({
-        success: false,
-        error: 'ID, konu ve mesaj alanları gerekli'
-      });
-    }
-
-    const db = await getDatabase();
-
-    // Create tickets table if not exists
-    await db.run(`
-      CREATE TABLE IF NOT EXISTS support_tickets (
-        id TEXT PRIMARY KEY,
-        subject TEXT NOT NULL,
-        category TEXT DEFAULT 'genel',
-        priority TEXT DEFAULT 'medium',
-        message TEXT NOT NULL,
-        user_email TEXT,
-        user_name TEXT,
-        status TEXT DEFAULT 'open',
-        admin_response TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        resolved_at DATETIME
-      )
-    `);
-
-    // Insert ticket
-    await db.run(`
-      INSERT INTO support_tickets (id, subject, category, priority, message, user_email, user_name, status, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-    `, [id, subject, category, priority, message, user_email, user_name, status]);
-
-    console.log('✅ Ticket başarıyla oluşturuldu:', id);
-
-    res.json({
-      success: true,
-      message: 'Ticket başarıyla oluşturuldu',
-      ticketId: id
-    });
-
-  } catch (error) {
-    console.error('❌ Ticket oluşturma hatası:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Ticket oluşturulurken hata oluştu'
-    });
-  }
-});
-
-// Get all tickets (admin)
-app.get('/api/support/tickets', async (req, res) => {
-  try {
-    console.log('🎫 Tickets API çağrıldı');
-    const db = await getDatabase();
-
-    const tickets = await db.all(`
-      SELECT * FROM support_tickets 
-      ORDER BY created_at DESC
-    `);
-
-    console.log(`📊 ${tickets.length} ticket bulundu`);
-
-    res.json({
-      success: true,
-      tickets: tickets,
-      count: tickets.length
-    });
-
-  } catch (error) {
-    console.error('❌ Tickets fetch error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Tickets alınırken hata oluştu'
-    });
-  }
-});
-
-// Get single ticket
-app.get('/api/support/tickets/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const db = await getDatabase();
-
-    const ticket = await db.get(`
-      SELECT * FROM support_tickets WHERE id = ?
-    `, [id]);
-
-    if (!ticket) {
-      return res.status(404).json({
-        success: false,
-        error: 'Ticket bulunamadı'
-      });
-    }
-
-    res.json({
-      success: true,
-      ticket: ticket
-    });
-
-  } catch (error) {
-    console.error('❌ Single ticket fetch error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Ticket alınırken hata oluştu'
-    });
-  }
-});
-
-// Respond to ticket
-app.post('/api/support/tickets/respond', async (req, res) => {
-  try {
-    const { ticketId, response, status = 'resolved' } = req.body;
-
-    console.log('🎫 Ticket yanıtı:', { ticketId, status });
-
-    if (!ticketId || !response) {
-      return res.status(400).json({
-        success: false,
-        error: 'Ticket ID ve yanıt gerekli'
-      });
-    }
-
-    const db = await getDatabase();
-
-    // Update ticket
-    const result = await db.run(`
-      UPDATE support_tickets 
-      SET admin_response = ?, status = ?, resolved_at = CURRENT_TIMESTAMP 
-      WHERE id = ?
-    `, [response, status, ticketId]);
-
-    if (result.changes === 0) {
-      return res.status(404).json({
-        success: false,
-        error: 'Ticket bulunamadı'
-      });
-    }
-
-    console.log('✅ Ticket yanıtı başarıyla kaydedildi');
-
-    res.json({
-      success: true,
-      message: 'Yanıt başarıyla gönderildi'
-    });
-
-  } catch (error) {
-    console.error('❌ Ticket respond error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Yanıt gönderilirken hata oluştu'
-    });
-  }
-});
-
-// Update ticket status
-app.put('/api/support/tickets/status', async (req, res) => {
-  try {
-    const { ticketId, status } = req.body;
-
-    console.log('🎫 Ticket durum güncelleme:', { ticketId, status });
-
-    if (!ticketId || !status) {
-      return res.status(400).json({
-        success: false,
-        error: 'Ticket ID ve durum gerekli'
-      });
-    }
-
-    const db = await getDatabase();
-
-    // Update ticket status
-    const result = await db.run(`
-      UPDATE support_tickets 
-      SET status = ? 
-      WHERE id = ?
-    `, [status, ticketId]);
-
-    if (result.changes === 0) {
-      return res.status(404).json({
-        success: false,
-        error: 'Ticket bulunamadı'
-      });
-    }
-
-    console.log('✅ Ticket durumu başarıyla güncellendi');
-
-    res.json({
-      success: true,
-      message: 'Durum başarıyla güncellendi'
-    });
-
-  } catch (error) {
-    console.error('❌ Ticket status update error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Durum güncellenirken hata oluştu'
-    });
-  }
-});
-
-
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -299,6 +90,219 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/products', require('./routes/products'));
 app.use('/api/payments', require('./routes/payments'));
+
+// Support tickets API routes
+app.post('/api/support/tickets', async (req, res) => {
+  try {
+    const { id, subject, category, priority, message, user_email, user_name, status = 'open' } = req.body;
+
+    console.log('🎫 Yeni ticket oluşturma isteği:', { id, subject, user_email });
+
+    // Validation
+    if (!id || !subject || !message) {
+      return res.status(400).json({
+        success: false,
+        error: 'ID, konu ve mesaj alanları gerekli'
+      });
+    }
+
+    const { getDatabase } = require('./config/database');
+    const db = await getDatabase();
+
+    // Create tickets table if not exists
+    await db.run(`
+      CREATE TABLE IF NOT EXISTS support_tickets (
+        id TEXT PRIMARY KEY,
+        subject TEXT NOT NULL,
+        category TEXT DEFAULT 'genel',
+        priority TEXT DEFAULT 'medium',
+        message TEXT NOT NULL,
+        user_email TEXT,
+        user_name TEXT,
+        status TEXT DEFAULT 'open',
+        admin_response TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        resolved_at DATETIME
+      )
+    `);
+
+    // Insert ticket
+    await db.run(`
+      INSERT INTO support_tickets (id, subject, category, priority, message, user_email, user_name, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    `, [id, subject, category, priority, message, user_email, user_name, status]);
+
+    console.log('✅ Ticket başarıyla oluşturuldu:', id);
+
+    res.json({
+      success: true,
+      message: 'Ticket başarıyla oluşturuldu',
+      ticketId: id
+    });
+
+  } catch (error) {
+    console.error('❌ Ticket oluşturma hatası:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Ticket oluşturulurken hata oluştu'
+    });
+  }
+});
+
+// Get all tickets (admin)
+app.get('/api/support/tickets', async (req, res) => {
+  try {
+    console.log('🎫 Tickets API çağrıldı');
+    const { getDatabase } = require('./config/database');
+    const db = await getDatabase();
+
+    const tickets = await db.all(`
+      SELECT * FROM support_tickets 
+      ORDER BY created_at DESC
+    `);
+
+    console.log(`📊 ${tickets.length} ticket bulundu`);
+
+    res.json({
+      success: true,
+      tickets: tickets,
+      count: tickets.length
+    });
+
+  } catch (error) {
+    console.error('❌ Tickets fetch error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Tickets alınırken hata oluştu'
+    });
+  }
+});
+
+// Get single ticket
+app.get('/api/support/tickets/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { getDatabase } = require('./config/database');
+    const db = await getDatabase();
+
+    const ticket = await db.get(`
+      SELECT * FROM support_tickets WHERE id = ?
+    `, [id]);
+
+    if (!ticket) {
+      return res.status(404).json({
+        success: false,
+        error: 'Ticket bulunamadı'
+      });
+    }
+
+    res.json({
+      success: true,
+      ticket: ticket
+    });
+
+  } catch (error) {
+    console.error('❌ Single ticket fetch error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Ticket alınırken hata oluştu'
+    });
+  }
+});
+
+// Respond to ticket
+app.post('/api/support/tickets/respond', async (req, res) => {
+  try {
+    const { ticketId, response, status = 'resolved' } = req.body;
+
+    console.log('🎫 Ticket yanıtı:', { ticketId, status });
+
+    if (!ticketId || !response) {
+      return res.status(400).json({
+        success: false,
+        error: 'Ticket ID ve yanıt gerekli'
+      });
+    }
+
+    const { getDatabase } = require('./config/database');
+    const db = await getDatabase();
+
+    // Update ticket
+    const result = await db.run(`
+      UPDATE support_tickets 
+      SET admin_response = ?, status = ?, resolved_at = CURRENT_TIMESTAMP 
+      WHERE id = ?
+    `, [response, status, ticketId]);
+
+    if (result.changes === 0) {
+      return res.status(404).json({
+        success: false,
+        error: 'Ticket bulunamadı'
+      });
+    }
+
+    console.log('✅ Ticket yanıtı başarıyla kaydedildi');
+
+    res.json({
+      success: true,
+      message: 'Yanıt başarıyla gönderildi'
+    });
+
+  } catch (error) {
+    console.error('❌ Ticket respond error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Yanıt gönderilirken hata oluştu'
+    });
+  }
+});
+
+// Update ticket status
+app.put('/api/support/tickets/status', async (req, res) => {
+  try {
+    const { ticketId, status } = req.body;
+
+    console.log('🎫 Ticket durum güncelleme:', { ticketId, status });
+
+    if (!ticketId || !status) {
+      return res.status(400).json({
+        success: false,
+        error: 'Ticket ID ve durum gerekli'
+      });
+    }
+
+    const { getDatabase } = require('./config/database');
+    const db = await getDatabase();
+
+    // Update ticket status
+    const result = await db.run(`
+      UPDATE support_tickets 
+      SET status = ? 
+      WHERE id = ?
+    `, [status, ticketId]);
+
+    if (result.changes === 0) {
+      return res.status(404).json({
+        success: false,
+        error: 'Ticket bulunamadı'
+      });
+    }
+
+    console.log('✅ Ticket durumu başarıyla güncellendi');
+
+    res.json({
+      success: true,
+      message: 'Durum başarıyla güncellendi'
+    });
+
+  } catch (error) {
+    console.error('❌ Ticket status update error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Durum güncellenirken hata oluştu'
+    });
+  }
+});
 
 // Health check
 app.get('/api/health', (req, res) => {
