@@ -828,6 +828,9 @@ function initializeSectionFeatures(sectionName) {
         case 'delivery':
             loadDeliveryData();
             break;
+        case 'packages':
+            loadPackagesData();
+            break;
         default:
             console.log(`📄 ${sectionName} için özel yükleyici yok`);
     }
