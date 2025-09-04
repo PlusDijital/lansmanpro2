@@ -2313,6 +2313,289 @@ function updateDashboardPackages(packages) {
     window.dispatchEvent(new CustomEvent('packagesUpdated', { detail: packages }));
 }
 
+function displayDeliveryOptions(deliveryOptions) {
+    const deliveryOptionsGrid = document.getElementById('deliveryOptionsGrid');
+    if (!deliveryOptionsGrid) return;
+
+    deliveryOptionsGrid.innerHTML = '';
+
+    deliveryOptions.forEach(option => {
+        const optionCard = document.createElement('div');
+        optionCard.className = `delivery-option-card ${option.isDefault ? 'default' : ''}`;
+        optionCard.setAttribute('data-delivery-id', option.id);
+
+        let priceDisplay = option.price > 0 ? `$${option.price}` : 'Ücretsiz';
+
+        optionCard.innerHTML = `
+            ${option.isDefault ? '<div class="delivery-badge">Varsayılan</div>' : ''}
+
+            <div class="delivery-header">
+                <div class="delivery-title">${option.duration}</div>
+                <div class="delivery-duration">${option.duration}</div>
+                <div class="delivery-price">${priceDisplay}</div>
+            </div>
+
+            <div class="delivery-details">
+                <div style="color: #a0a0a0; text-align: center; margin-bottom: 1rem;">
+                    ${option.description}
+                </div>
+            </div>
+
+            <div class="delivery-actions">
+                <button class="btn btn-outline btn-small" onclick="editDeliveryOption(${option.id})">
+                    <i class="fas fa-edit"></i>
+                    Düzenle
+                </button>
+                <button class="btn btn-${option.isDefault ? 'outline' : 'primary'} btn-small" onclick="toggleDefaultDelivery(${option.id})">
+                    <i class="fas fa-star"></i>
+                    ${option.isDefault ? 'Varsayılanlığı Kaldır' : 'Varsayılan Yap'}
+                </button>
+                <button class="btn btn-${option.active ? 'danger' : 'success'} btn-small" onclick="toggleDeliveryStatus(${option.id})">
+                    <i class="fas fa-${option.active ? 'eye-slash' : 'eye'}"></i>
+                    ${option.active ? 'Devre Dışı' : 'Aktif Et'}
+                </button>
+            </div>
+
+            <div class="delivery-edit-form" id="editDeliveryForm${option.id}">
+                <div class="delivery-form-row">
+                    <div class="delivery-form-group">
+                        <label>Teslimat Süresi</label>
+                        <input type="text" id="editDuration${option.id}" value="${option.duration}">
+                    </div>
+                    <div class="delivery-form-group">
+                        <label>Fiyat ($)</label>
+                        <input type="number" id="editPrice${option.id}" value="${option.price}" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="delivery-form-row">
+                    <div class="delivery-form-group">
+                        <label>Açıklama</label>
+                        <textarea id="editDescription${option.id}" rows="2">${option.description}</textarea>
+                    </div>
+                </div>
+                <div class="delivery-form-actions">
+                    <button class="btn btn-outline btn-small" onclick="cancelEditDeliveryOption(${option.id})">İptal</button>
+                    <button class="btn btn-success btn-small" onclick="saveDeliveryOptionChanges(${option.id})">Kaydet</button>
+                </div>
+            </div>
+        `;
+
+        deliveryOptionsGrid.appendChild(optionCard);
+    });
+}
+
+function editDeliveryOption(optionId) {
+    const editForm = document.getElementById(`editDeliveryForm${optionId}`);
+    if (editForm) {
+        editForm.classList.toggle('active');
+    }
+}
+
+function cancelEditDeliveryOption(optionId) {
+    const editForm = document.getElementById(`editDeliveryForm${optionId}`);
+    if (editForm) {
+        editForm.classList.remove('active');
+    }
+}
+
+function saveDeliveryOptionChanges(optionId) {
+    const duration = document.getElementById(`editDuration${optionId}`).value.trim();
+    const price = parseFloat(document.getElementById(`editPrice${optionId}`).value);
+    const description = document.getElementById(`editDescription${optionId}`).value.trim();
+
+    if (!duration || price < 0) {
+        showAlert('Lütfen geçerli değerler girin!', 'error');
+        return;
+    }
+
+    // Load current delivery options
+    const savedDeliveryOptions = localStorage.getItem('admin-delivery-data');
+    const deliveryOptions = savedDeliveryOptions ? JSON.parse(savedDeliveryOptions) : [];
+
+    // Find and update option
+    const optionIndex = deliveryOptions.findIndex(opt => opt.id === optionId);
+    if (optionIndex !== -1) {
+        deliveryOptions[optionIndex] = {
+            ...deliveryOptions[optionIndex],
+            duration,
+            price,
+            description
+        };
+
+        // Save delivery options
+        localStorage.setItem('admin-delivery-data', JSON.stringify(deliveryOptions));
+
+        // Update dashboard options
+        updateDashboardDeliveryOptions(deliveryOptions);
+
+        // Reload display
+        displayDeliveryOptions(deliveryOptions);
+
+        showAlert('Teslimat seçeneği başarıyla güncellendi!', 'success');
+    }
+}
+
+function toggleDefaultDelivery(optionId) {
+    const savedDeliveryOptions = localStorage.getItem('admin-delivery-data');
+    const deliveryOptions = savedDeliveryOptions ? JSON.parse(savedDeliveryOptions) : [];
+
+    // Remove default from all options first
+    deliveryOptions.forEach(opt => opt.isDefault = false);
+
+    // Find and set as default
+    const optionIndex = deliveryOptions.findIndex(opt => opt.id === optionId);
+    if (optionIndex !== -1) {
+        deliveryOptions[optionIndex].isDefault = true;
+
+        // Save delivery options
+        localStorage.setItem('admin-delivery-data', JSON.stringify(deliveryOptions));
+
+        // Update dashboard options
+        updateDashboardDeliveryOptions(deliveryOptions);
+
+        // Reload display
+        displayDeliveryOptions(deliveryOptions);
+
+        showAlert('Varsayılan teslimat seçeneği güncellendi!', 'success');
+    }
+}
+
+function toggleDeliveryStatus(optionId) {
+    const savedDeliveryOptions = localStorage.getItem('admin-delivery-data');
+    const deliveryOptions = savedDeliveryOptions ? JSON.parse(savedDeliveryOptions) : [];
+
+    // Find and toggle option
+    const optionIndex = deliveryOptions.findIndex(opt => opt.id === optionId);
+    if (optionIndex !== -1) {
+        deliveryOptions[optionIndex].active = !deliveryOptions[optionIndex].active;
+
+        // Save delivery options
+        localStorage.setItem('admin-delivery-data', JSON.stringify(deliveryOptions));
+
+        // Update dashboard options
+        updateDashboardDeliveryOptions(deliveryOptions);
+
+        // Reload display
+        displayDeliveryOptions(deliveryOptions);
+
+        const status = deliveryOptions[optionIndex].active ? 'aktif edildi' : 'devre dışı bırakıldı';
+        showAlert(`Teslimat seçeneği ${status}!`, 'success');
+    }
+}
+
+function addNewDeliveryOption() {
+    const modalHTML = `
+        <div class="new-delivery-modal" id="newDeliveryModal">
+            <div class="new-delivery-modal-content">
+                <div class="new-delivery-modal-header">
+                    <h3>Yeni Teslimat Seçeneği Ekle</h3>
+                    <button onclick="closeNewDeliveryModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="new-delivery-modal-body">
+                    <div class="delivery-form-row">
+                        <div class="delivery-form-group">
+                            <label>Teslimat Süresi</label>
+                            <input type="text" id="newDeliveryDuration" placeholder="Örn: 5 Gün">
+                        </div>
+                        <div class="delivery-form-group">
+                            <label>Fiyat ($)</label>
+                            <input type="number" id="newDeliveryPrice" min="0" step="0.01" placeholder="Örn: 15">
+                        </div>
+                    </div>
+                    <div class="delivery-form-row">
+                        <div class="delivery-form-group">
+                            <label>Açıklama</label>
+                            <textarea id="newDeliveryDescription" rows="2" placeholder="Teslimat açıklaması"></textarea>
+                        </div>
+                    </div>
+                    <div class="delivery-form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="newDeliveryDefault">
+                            Varsayılan teslimat seçeneği olarak işaretle
+                        </label>
+                    </div>
+                </div>
+                <div class="new-delivery-modal-footer">
+                    <button class="btn btn-outline" onclick="closeNewDeliveryModal()">İptal</button>
+                    <button class="btn btn-primary" onclick="saveNewDeliveryOption()">Teslimat Seçeneği Ekle</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function closeNewDeliveryModal() {
+    const modal = document.getElementById('newDeliveryModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function saveNewDeliveryOption() {
+    const duration = document.getElementById('newDeliveryDuration').value.trim();
+    const price = parseFloat(document.getElementById('newDeliveryPrice').value) || 0;
+    const description = document.getElementById('newDeliveryDescription').value.trim();
+    const isDefault = document.getElementById('newDeliveryDefault').checked;
+
+    if (!duration) {
+        showAlert('Lütfen teslimat süresi girin!', 'error');
+        return;
+    }
+
+    // Load current delivery options
+    const savedDeliveryOptions = localStorage.getItem('admin-delivery-data');
+    const deliveryOptions = savedDeliveryOptions ? JSON.parse(savedDeliveryOptions) : [];
+
+    // If this will be default, remove default from others
+    if (isDefault) {
+        deliveryOptions.forEach(opt => opt.isDefault = false);
+    }
+
+    // Generate new ID
+    const newId = deliveryOptions.length > 0 ? Math.max(...deliveryOptions.map(opt => opt.id)) + 1 : 1;
+
+    // Add new delivery option
+    const newDeliveryOption = {
+        id: newId,
+        duration,
+        price,
+        description: description || `${duration} teslimat`,
+        isDefault,
+        active: true
+    };
+
+    deliveryOptions.push(newDeliveryOption);
+
+    // Save delivery options
+    localStorage.setItem('admin-delivery-data', JSON.stringify(deliveryOptions));
+
+    // Update dashboard options
+    updateDashboardDeliveryOptions(deliveryOptions);
+
+    // Reload display
+    displayDeliveryOptions(deliveryOptions);
+
+    // Close modal
+    closeNewDeliveryModal();
+
+    showAlert('Yeni teslimat seçeneği başarıyla eklendi!', 'success');
+}
+
+function updateDashboardDeliveryOptions(deliveryOptions) {
+    // Update dashboard.html delivery options
+    console.log('🚚 Dashboard teslimat seçenekleri güncelleniyor...', deliveryOptions.length, 'seçenek');
+
+    // Store delivery options for dashboard.js to use
+    localStorage.setItem('dashboard-delivery-options', JSON.stringify(deliveryOptions.filter(opt => opt.active)));
+
+    // Trigger update event for dashboard if it's open
+    window.dispatchEvent(new CustomEvent('deliveryOptionsUpdated', { detail: deliveryOptions }));
+}
+
 // SEO Data Functions
 function loadSeoData() {
     console.log('🔍 SEO verileri yükleniyor...');
@@ -2326,18 +2609,43 @@ function loadSeoData() {
     }
 }
 
-// Delivery Data Functions (Placeholder)
+// Delivery Data Functions
 function loadDeliveryData() {
     console.log('🚚 Teslimat yönetimi verileri yükleniyor...');
-    // TODO: Teslimat süreleri ve ayarlarını yüklemek için API çağrıları yapılacak
-    // Örnek:
-    // fetch('/api/admin/delivery-settings')
-    //   .then(res => res.json())
-    //   .then(data => {
-    //     console.log('Teslimat ayarları:', data);
-    //     // UI'yi güncelle
-    //   })
-    //   .catch(error => console.error('Teslimat ayarları yükleme hatası:', error));
+
+    const deliveryOptionsGrid = document.getElementById('deliveryOptionsGrid');
+    if (!deliveryOptionsGrid) return;
+
+    // Default delivery options
+    const defaultDeliveryOptions = [
+        {
+            id: 1,
+            duration: '24 Saat',
+            price: 20,
+            description: 'Express teslimat',
+            isDefault: false,
+            active: true
+        },
+        {
+            id: 2,
+            duration: '3 Gün',
+            price: 0,
+            description: 'Standart teslimat',
+            isDefault: true,
+            active: true
+        }
+    ];
+
+    // Load saved delivery options or use defaults
+    const savedDeliveryOptions = localStorage.getItem('admin-delivery-data');
+    const deliveryOptions = savedDeliveryOptions ? JSON.parse(savedDeliveryOptions) : defaultDeliveryOptions;
+
+    // Save defaults if no saved data
+    if (!savedDeliveryOptions) {
+        localStorage.setItem('admin-delivery-data', JSON.stringify(defaultDeliveryOptions));
+    }
+
+    displayDeliveryOptions(deliveryOptions);
 }
 
 // Save Function

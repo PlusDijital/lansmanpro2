@@ -670,6 +670,9 @@ function removePhoto(photoId) {
 }
 
 function initializeDeliveryOptions() {
+    // Load delivery options from admin settings
+    loadDeliveryOptions();
+
     const deliveryOptions = document.querySelectorAll('input[name="delivery"]');
 
     deliveryOptions.forEach(option => {
@@ -678,6 +681,59 @@ function initializeDeliveryOptions() {
             updatePrice();
         });
     });
+}
+
+function loadDeliveryOptions() {
+    const deliveryContainer = document.querySelector('.delivery-options');
+    if (!deliveryContainer) return;
+
+    // Get delivery options from admin panel
+    const adminDeliveryOptions = localStorage.getItem('admin-delivery-data');
+    const dashboardDeliveryOptions = localStorage.getItem('dashboard-delivery-options');
+
+    let deliveryOptions = [];
+
+    if (dashboardDeliveryOptions) {
+        deliveryOptions = JSON.parse(dashboardDeliveryOptions);
+    } else if (adminDeliveryOptions) {
+        // Fallback to admin delivery options if dashboard options not set
+        const allOptions = JSON.parse(adminDeliveryOptions);
+        deliveryOptions = allOptions.filter(opt => opt.active);
+    } else {
+        // Default delivery options if none exist
+        deliveryOptions = [
+            { id: 1, duration: '24 Saat', price: 20, description: 'Express teslimat', isDefault: false, active: true },
+            { id: 2, duration: '3 Gün', price: 0, description: 'Standart teslimat', isDefault: true, active: true }
+        ];
+    }
+
+    // Clear existing options
+    deliveryContainer.innerHTML = '';
+
+    // Add options from delivery settings
+    deliveryOptions.forEach((option, index) => {
+        const deliveryDiv = document.createElement('div');
+        deliveryDiv.className = 'delivery-option';
+
+        const optionValue = option.duration.toLowerCase().includes('24') || option.duration.toLowerCase().includes('saat') ? '24h' : '3days';
+        const isChecked = option.isDefault || (index === 0 && !deliveryOptions.some(opt => opt.isDefault));
+
+        const priceText = option.price > 0 ? `+$${option.price}` : option.description;
+
+        deliveryDiv.innerHTML = `
+            <input type="radio" name="delivery" value="${optionValue}" id="delivery${option.id}" ${isChecked ? 'checked' : ''}>
+            <label for="delivery${option.id}">${option.duration}</label>
+            <span class="delivery-price">${priceText}</span>
+        `;
+
+        deliveryContainer.appendChild(deliveryDiv);
+
+        if (isChecked) {
+            selectedDelivery = optionValue;
+        }
+    });
+
+    console.log('🚚 Dashboard teslimat seçenekleri güncellendi:', deliveryOptions.length, 'seçenek yüklendi');
 }
 
 // Package price calculation and UI update
@@ -758,6 +814,13 @@ function loadPackageOptions() {
 window.addEventListener('packagesUpdated', function(event) {
     console.log('📦 Admin panelden paket güncellemesi alındı');
     loadPackageOptions();
+    updatePrice();
+});
+
+// Listen for delivery options updates from admin panel
+window.addEventListener('deliveryOptionsUpdated', function(event) {
+    console.log('🚚 Admin panelden teslimat seçenekleri güncellemesi alındı');
+    loadDeliveryOptions();
     updatePrice();
 });
 
