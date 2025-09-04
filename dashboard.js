@@ -1647,7 +1647,230 @@ function loadProfileData() {
 
 function loadSupportData() {
     console.log('🎧 Destek verileri yükleniyor...');
-    showAlert('Destek sistemi yakında aktif olacak!', 'info');
+    initializeSupportFunctions();
+}
+
+// Destek merkezi fonksiyonları
+function openSupportModal() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.add('active');
+    }
+}
+
+function closeSupportModal() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'none';
+        modal.classList.remove('active');
+        
+        // Formu temizle
+        const form = document.getElementById('supportForm');
+        if (form) {
+            form.reset();
+        }
+    }
+}
+
+function startLiveChat() {
+    const chatWidget = document.getElementById('liveChatWidget');
+    if (chatWidget) {
+        chatWidget.classList.add('active');
+        toggleChat();
+        showAlert('🎧 Canlı destek başlatıldı!', 'success');
+    }
+}
+
+function openFAQ() {
+    const faqSection = document.getElementById('faqSection');
+    if (faqSection) {
+        faqSection.style.display = 'block';
+        faqSection.scrollIntoView({ behavior: 'smooth' });
+        showAlert('📖 Sık sorulan sorular bölümü açıldı', 'info');
+    }
+}
+
+function openVideoGuides() {
+    showAlert('🎥 Video rehberler yakında eklenecek!', 'info');
+}
+
+function openWhatsApp() {
+    const phoneNumber = "905444328433";
+    const message = "Merhaba! TrustReviewz hakkında destek almak istiyorum.";
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+    showAlert('📱 WhatsApp desteğe yönlendiriliyorsunuz...', 'success');
+}
+
+function toggleChat() {
+    const chatWindow = document.getElementById('chatWindow');
+    const chatButton = document.querySelector('.chat-button');
+    
+    if (chatWindow && chatButton) {
+        if (chatWindow.classList.contains('active')) {
+            chatWindow.classList.remove('active');
+            chatButton.innerHTML = '<i class="fas fa-comments"></i>';
+        } else {
+            chatWindow.classList.add('active');
+            chatButton.innerHTML = '<i class="fas fa-times"></i>';
+        }
+    }
+}
+
+function sendChatMessage() {
+    const chatInput = document.getElementById('chatInput');
+    const chatMessages = document.getElementById('chatMessages');
+    
+    if (chatInput && chatMessages) {
+        const message = chatInput.value.trim();
+        if (message) {
+            // Kullanıcı mesajını ekle
+            const userMessage = document.createElement('div');
+            userMessage.className = 'chat-message user';
+            userMessage.textContent = message;
+            chatMessages.appendChild(userMessage);
+            
+            // Input'u temizle
+            chatInput.value = '';
+            
+            // Otomatik cevap
+            setTimeout(() => {
+                const supportMessage = document.createElement('div');
+                supportMessage.className = 'chat-message support';
+                supportMessage.textContent = 'Mesajınız alındı! En kısa sürede size geri dönüş yapacağız. 📞';
+                chatMessages.appendChild(supportMessage);
+                
+                // Mesajları en alta kaydır
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+            
+            // Mesajları en alta kaydır
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    }
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        sendChatMessage();
+    }
+}
+
+function submitSupportTicket() {
+    const form = document.getElementById('supportForm');
+    if (form) {
+        const formData = new FormData(form);
+        const subject = document.getElementById('supportSubject').value;
+        const category = document.getElementById('supportCategory').value;
+        const priority = document.getElementById('supportPriority').value;
+        const message = document.getElementById('supportMessage').value;
+        
+        if (!subject || !category || !message) {
+            showAlert('Lütfen tüm gerekli alanları doldurun!', 'error');
+            return;
+        }
+        
+        // Simüle edilmiş ticket oluşturma
+        const ticketId = 'TRZ-' + Date.now();
+        
+        showAlert(`✅ Destek talebiniz oluşturuldu! Ticket ID: ${ticketId}`, 'success');
+        closeSupportModal();
+        
+        // Ticket listesini güncelle
+        addTicketToList({
+            id: ticketId,
+            subject: subject,
+            category: category,
+            priority: priority,
+            message: message,
+            status: 'open',
+            created_at: new Date().toLocaleDateString('tr-TR')
+        });
+    }
+}
+
+function addTicketToList(ticket) {
+    const ticketsContainer = document.querySelector('.tickets-container');
+    const emptyTickets = document.querySelector('.empty-tickets');
+    
+    if (ticketsContainer && emptyTickets) {
+        if (emptyTickets.style.display !== 'none') {
+            emptyTickets.style.display = 'none';
+        }
+        
+        const ticketElement = document.createElement('div');
+        ticketElement.className = 'ticket-item';
+        ticketElement.innerHTML = `
+            <div class="ticket-header">
+                <h4>${ticket.subject}</h4>
+                <span class="ticket-status ${ticket.status}">${ticket.status === 'open' ? 'Açık' : 'Kapalı'}</span>
+            </div>
+            <div class="ticket-details">
+                <span class="ticket-id">ID: ${ticket.id}</span>
+                <span class="ticket-category">${ticket.category}</span>
+                <span class="ticket-date">${ticket.created_at}</span>
+            </div>
+            <div class="ticket-message">
+                ${ticket.message.substring(0, 100)}${ticket.message.length > 100 ? '...' : ''}
+            </div>
+        `;
+        
+        ticketsContainer.insertBefore(ticketElement, emptyTickets);
+    }
+}
+
+function toggleFAQ(element) {
+    const answer = element.nextElementSibling;
+    const icon = element.querySelector('i');
+    
+    if (answer) {
+        if (answer.classList.contains('active')) {
+            answer.classList.remove('active');
+            element.classList.remove('active');
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            // Diğer açık FAQ'ları kapat
+            document.querySelectorAll('.faq-answer.active').forEach(ans => {
+                ans.classList.remove('active');
+                ans.previousElementSibling.classList.remove('active');
+                ans.previousElementSibling.querySelector('i').style.transform = 'rotate(0deg)';
+            });
+            
+            answer.classList.add('active');
+            element.classList.add('active');
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+}
+
+function initializeSupportFunctions() {
+    // Modal kapatma event listener'ları
+    document.addEventListener('click', function(e) {
+        const modal = document.getElementById('supportModal');
+        if (modal && e.target === modal) {
+            closeSupportModal();
+        }
+    });
+    
+    // Escape tuşu ile modal kapatma
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeSupportModal();
+        }
+    });
+    
+    // Form submit event listener
+    const supportForm = document.getElementById('supportForm');
+    if (supportForm) {
+        supportForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitSupportTicket();
+        });
+    }
+    
+    console.log('✅ Destek merkezi fonksiyonları aktive edildi');
 }
 
 function initializeLiveChat() {

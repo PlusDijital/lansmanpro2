@@ -3066,6 +3066,86 @@ td {
     color: #28a745;
 }
 
+/* Support Tickets */
+.ticket-item {
+    background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
+    border: 1px solid rgba(51, 51, 68, 0.4);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.ticket-item:hover {
+    border-color: rgba(0, 212, 170, 0.5);
+    transform: translateY(-2px);
+}
+
+.ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.ticket-header h4 {
+    color: #ffffff;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.ticket-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.ticket-status.open {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+}
+
+.ticket-status.closed {
+    background: rgba(108, 117, 125, 0.2);
+    color: #6c757d;
+}
+
+.ticket-details {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #a0a0a0;
+}
+
+.ticket-id {
+    font-family: monospace;
+    color: #00d4aa;
+}
+
+.ticket-message {
+    color: #ffffff;
+    line-height: 1.5;
+    background: rgba(51, 51, 68, 0.3);
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 3px solid #00d4aa;
+}
+
+/* FAQ Animations */
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.faq-answer.active {
+    max-height: 200px;
+    padding: 1rem;
+}
+
 /* Animations */
 @keyframes slideDown {
     from {

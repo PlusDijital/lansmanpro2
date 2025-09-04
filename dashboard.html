@@ -228,7 +228,7 @@
                                 </button>
                             </div>
                             <small class="form-hint">Platform seçtikten sonra o platforma uygun URL formatını girebilirsiniz</small>
-                            
+
                             <!-- Product Info Preview -->
                             <div class="product-info-preview" id="productInfoPreview" style="display: none;">
                                 <!-- Ürün bilgileri buraya yüklenecek -->
@@ -244,7 +244,7 @@
                             <small class="form-hint">Bu yorum örnek alınarak benzer yorumlar oluşturulacaktır</small>
                         </div>
 
-                        
+
 
                         <!-- Rating Selection -->
                         <div class="form-group">
@@ -328,7 +328,7 @@
                         </button>
                     </div>
 
-                    
+
                 </div>
             </section>
 
@@ -678,7 +678,7 @@
                         <h2>Destek Merkezi</h2>
                         <p class="section-subtitle">Size yardımcı olmak için buradayız</p>
                     </div>
-                    <button class="btn btn-primary" onclick="openNewTicket()">
+                    <button class="btn btn-primary" onclick="openSupportModal()">
                         <i class="fas fa-plus"></i>
                         Yeni Ticket Oluştur
                     </button>
@@ -742,6 +742,36 @@
                 <div class="faq-section" id="faqSection" style="display: none;">
                     <h3>Sık Sorulan Sorular</h3>
                     <div class="faq-list">
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Sipariş nasıl verilir?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Dashboard'daki "Yeni Sipariş Ver" butonuna tıklayarak platform seçin, ürün URL'si girin ve yorum ayarlarınızı yapın.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Ödeme nasıl yapılır?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Kripto para veya WhatsApp üzerinden manuel ödeme seçeneklerimiz bulunmaktadır.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Siparişim ne zaman tamamlanır?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Standart teslimat 3 gün, express teslimat 24 saat içinde tamamlanır.</p>
+                            </div>
+                        </div>
+
                         <div class="faq-item">
                             <div class="faq-question" onclick="toggleFAQ(this)">
                                 <span>Siparişim ne kadar sürede teslim edilir?</span>
