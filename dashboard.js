@@ -1826,21 +1826,34 @@ function toggleFAQ(element) {
     const icon = element.querySelector('i');
     
     if (answer) {
+        // Önce tüm diğer FAQ'ları kapat
+        document.querySelectorAll('.faq-item').forEach(item => {
+            const question = item.querySelector('.faq-question');
+            const itemAnswer = item.querySelector('.faq-answer');
+            const itemIcon = question.querySelector('i');
+            
+            if (question !== element) {
+                itemAnswer.classList.remove('active');
+                question.classList.remove('active');
+                if (itemIcon) {
+                    itemIcon.style.transform = 'rotate(0deg)';
+                }
+            }
+        });
+        
+        // Şu anki FAQ'yı toggle et
         if (answer.classList.contains('active')) {
             answer.classList.remove('active');
             element.classList.remove('active');
-            icon.style.transform = 'rotate(0deg)';
+            if (icon) {
+                icon.style.transform = 'rotate(0deg)';
+            }
         } else {
-            // Diğer açık FAQ'ları kapat
-            document.querySelectorAll('.faq-answer.active').forEach(ans => {
-                ans.classList.remove('active');
-                ans.previousElementSibling.classList.remove('active');
-                ans.previousElementSibling.querySelector('i').style.transform = 'rotate(0deg)';
-            });
-            
             answer.classList.add('active');
             element.classList.add('active');
-            icon.style.transform = 'rotate(180deg)';
+            if (icon) {
+                icon.style.transform = 'rotate(180deg)';
+            }
         }
     }
 }
