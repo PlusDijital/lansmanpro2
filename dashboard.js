@@ -62,22 +62,22 @@ document.addEventListener('DOMContentLoaded', function() {
         initializeRealTimeOrderUpdates();
 
         // Varsayılan olarak rating-maker bölümünü göster ve navigasyonu ayarla
-        showSection('rating-maker');
+        showSection('dashboard'); // Varsayılan olarak dashboard gösterilsin
 
-        // Sol panelde rating-maker'ı aktif et
+        // Sol panelde dashboard'ı aktif et
         const navItems = document.querySelectorAll('.nav-item');
         navItems.forEach(item => item.classList.remove('active'));
-        const ratingMakerNavItem = document.querySelector('.nav-item[data-section="rating-maker"]');
-        if (ratingMakerNavItem) {
-            ratingMakerNavItem.classList.add('active');
+        const dashboardNavItem = document.querySelector('.nav-item[data-section="dashboard"]');
+        if (dashboardNavItem) {
+            dashboardNavItem.classList.add('active');
         }
 
         // Mobil navigasyonu da güncelle
         const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
         mobileNavItems.forEach(item => item.classList.remove('active'));
-        const ratingMakerMobileNavItem = document.querySelector('.mobile-nav-item[data-section="rating-maker"]');
-        if (ratingMakerMobileNavItem) {
-            ratingMakerMobileNavItem.classList.add('active');
+        const dashboardMobileNavItem = document.querySelector('.mobile-nav-item[data-section="dashboard"]');
+        if (dashboardMobileNavItem) {
+            dashboardMobileNavItem.classList.add('active');
         }
 
         // Hoş geldin mesajı
@@ -256,14 +256,24 @@ function initializeNavigation() {
         btn.addEventListener('click', function(e) {
             e.preventDefault();
             showSection('rating-maker');
-            
+
             // Navigasyon güncelle
             updateActiveNavItem(document.querySelector('.nav-item[data-section="rating-maker"]'), navItems);
             updateActiveNavItem(document.querySelector('.mobile-nav-item[data-section="rating-maker"]'), mobileNavItems);
-            
+
             console.log('✅ Yeni sipariş bölümüne yönlendirildi');
         });
     });
+
+    // Ticket oluşturma butonu için event listener
+    const createTicketButton = document.getElementById('createTicketBtn');
+    if (createTicketButton) {
+        createTicketButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            createSupportTicket();
+            console.log('🎟️ Ticket oluşturma butonu tıklandı');
+        });
+    }
 }
 
 function showSection(sectionName) {
@@ -302,7 +312,8 @@ function updatePageTitle(sectionName) {
         'reviews': 'Yorum Yönetimi',
         'orders': 'Siparişlerim',
         'profile': 'Profil Ayarları',
-        'support': 'Destek Merkezi'
+        'support': 'Destek Merkezi',
+        'tickets': 'Destek Taleplerim'
     };
 
     if (pageTitle && titles[sectionName]) {
@@ -326,6 +337,9 @@ function handleSectionSpecificTasks(sectionName) {
             break;
         case 'support':
             loadSupportData();
+            break;
+        case 'tickets':
+            loadTickets();
             break;
     }
 }
@@ -1392,7 +1406,7 @@ function addDashboardStats(stats) {
 function loadOrdersData() {
     console.log('📦 Sipariş verileri yükleniyor...');
     updateOrdersDisplay();
-    
+
     // "Yeni Sipariş Ver" butonlarını yeniden bağla
     setTimeout(() => {
         const newOrderButtons = document.querySelectorAll('button[data-section="rating-maker"]');
@@ -1407,29 +1421,29 @@ function loadOrdersData() {
 function handleNewOrderClick(e) {
     e.preventDefault();
     e.stopPropagation();
-    
+
     console.log('🆕 Yeni sipariş butonu tıklandı');
-    
+
     // Rating maker bölümüne geç
     showSection('rating-maker');
-    
+
     // Navigasyonu güncelle
     const navItems = document.querySelectorAll('.nav-item');
     const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
-    
+
     navItems.forEach(item => item.classList.remove('active'));
     mobileNavItems.forEach(item => item.classList.remove('active'));
-    
+
     const ratingMakerNav = document.querySelector('.nav-item[data-section="rating-maker"]');
     const ratingMakerMobileNav = document.querySelector('.mobile-nav-item[data-section="rating-maker"]');
-    
+
     if (ratingMakerNav) ratingMakerNav.classList.add('active');
     if (ratingMakerMobileNav) ratingMakerMobileNav.classList.add('active');
-    
+
     // Sayfa başlığını güncelle
     const pageTitle = document.querySelector('.page-title');
     if (pageTitle) pageTitle.textContent = 'Yorum & Rating Yap';
-    
+
     console.log('✅ Rating maker bölümüne başarıyla yönlendirildi');
 }
 
@@ -1664,7 +1678,7 @@ function closeSupportModal() {
     if (modal) {
         modal.style.display = 'none';
         modal.classList.remove('active');
-        
+
         // Formu temizle
         const form = document.getElementById('supportForm');
         if (form) {
@@ -1706,7 +1720,7 @@ function openWhatsApp() {
 function toggleChat() {
     const chatWindow = document.getElementById('chatWindow');
     const chatButton = document.querySelector('.chat-button');
-    
+
     if (chatWindow && chatButton) {
         if (chatWindow.classList.contains('active')) {
             chatWindow.classList.remove('active');
@@ -1721,7 +1735,7 @@ function toggleChat() {
 function sendChatMessage() {
     const chatInput = document.getElementById('chatInput');
     const chatMessages = document.getElementById('chatMessages');
-    
+
     if (chatInput && chatMessages) {
         const message = chatInput.value.trim();
         if (message) {
@@ -1730,21 +1744,21 @@ function sendChatMessage() {
             userMessage.className = 'chat-message user';
             userMessage.textContent = message;
             chatMessages.appendChild(userMessage);
-            
+
             // Input'u temizle
             chatInput.value = '';
-            
+
             // Otomatik cevap
             setTimeout(() => {
                 const supportMessage = document.createElement('div');
                 supportMessage.className = 'chat-message support';
                 supportMessage.textContent = 'Mesajınız alındı! En kısa sürede size geri dönüş yapacağız. 📞';
                 chatMessages.appendChild(supportMessage);
-                
+
                 // Mesajları en alta kaydır
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }, 1000);
-            
+
             // Mesajları en alta kaydır
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
@@ -1766,18 +1780,18 @@ function submitSupportTicket() {
         const category = document.getElementById('supportCategory').value;
         const priority = document.getElementById('supportPriority').value;
         const message = document.getElementById('supportMessage').value;
-        
+
         if (!subject || !category || !message) {
             showAlert('Lütfen tüm gerekli alanları doldurun!', 'error');
             return;
         }
-        
+
         // Simüle edilmiş ticket oluşturma
         const ticketId = 'TRZ-' + Date.now();
-        
+
         showAlert(`✅ Destek talebiniz oluşturuldu! Ticket ID: ${ticketId}`, 'success');
         closeSupportModal();
-        
+
         // Ticket listesini güncelle
         addTicketToList({
             id: ticketId,
@@ -1794,12 +1808,12 @@ function submitSupportTicket() {
 function addTicketToList(ticket) {
     const ticketsContainer = document.querySelector('.tickets-container');
     const emptyTickets = document.querySelector('.empty-tickets');
-    
+
     if (ticketsContainer && emptyTickets) {
         if (emptyTickets.style.display !== 'none') {
             emptyTickets.style.display = 'none';
         }
-        
+
         const ticketElement = document.createElement('div');
         ticketElement.className = 'ticket-item';
         ticketElement.innerHTML = `
@@ -1816,7 +1830,7 @@ function addTicketToList(ticket) {
                 ${ticket.message.substring(0, 100)}${ticket.message.length > 100 ? '...' : ''}
             </div>
         `;
-        
+
         ticketsContainer.insertBefore(ticketElement, emptyTickets);
     }
 }
@@ -1824,14 +1838,14 @@ function addTicketToList(ticket) {
 function toggleFAQ(element) {
     const answer = element.nextElementSibling;
     const icon = element.querySelector('i');
-    
+
     if (answer) {
         // Önce tüm diğer FAQ'ları kapat
         document.querySelectorAll('.faq-item').forEach(item => {
             const question = item.querySelector('.faq-question');
             const itemAnswer = item.querySelector('.faq-answer');
             const itemIcon = question.querySelector('i');
-            
+
             if (question !== element) {
                 itemAnswer.classList.remove('active');
                 question.classList.remove('active');
@@ -1840,7 +1854,7 @@ function toggleFAQ(element) {
                 }
             }
         });
-        
+
         // Şu anki FAQ'yı toggle et
         if (answer.classList.contains('active')) {
             answer.classList.remove('active');
@@ -1866,14 +1880,14 @@ function initializeSupportFunctions() {
             closeSupportModal();
         }
     });
-    
+
     // Escape tuşu ile modal kapatma
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeSupportModal();
         }
     });
-    
+
     // Form submit event listener
     const supportForm = document.getElementById('supportForm');
     if (supportForm) {
@@ -1882,7 +1896,7 @@ function initializeSupportFunctions() {
             submitSupportTicket();
         });
     }
-    
+
     console.log('✅ Destek merkezi fonksiyonları aktive edildi');
 }
 
@@ -2675,6 +2689,11 @@ document.addEventListener('keydown', function(e) {
         if (chatWindow) {
             chatWindow.classList.remove('active');
         }
+        
+        const ticketModal = document.getElementById('ticketModal');
+        if (ticketModal) {
+            closeTicketModal();
+        }
     }
 
     if (e.ctrlKey && e.key >= '1' && e.key <= '6') {
@@ -2693,5 +2712,192 @@ document.addEventListener('visibilitychange', function() {
         updateDashboardStats();
     }
 });
+
+// Ticket oluşturma fonksiyonu
+function createSupportTicket() {
+    console.log('Creating support ticket...');
+
+    const modalHTML = `
+        <div class="ticket-modal-overlay" id="ticketModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+            <div class="ticket-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                    <h3 style="color: #ffffff; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-ticket-alt"></i> Yeni Destek Talebi
+                    </h3>
+                    <button onclick="closeTicketModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 2rem;">
+                    <form id="supportTicketForm">
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="display: block; color: #a0a0a0; margin-bottom: 0.5rem; font-weight: 600;">Konu</label>
+                            <input type="text" id="ticketSubject" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff;" placeholder="Destek talebinizin konusu" required>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="display: block; color: #a0a0a0; margin-bottom: 0.5rem; font-weight: 600;">Kategori</label>
+                            <select id="ticketCategory" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff;">
+                                <option value="teknik">Teknik Sorun</option>
+                                <option value="siparis">Sipariş İşlemleri</option>
+                                <option value="odeme">Ödeme Sorunları</option>
+                                <option value="hesap">Hesap Yönetimi</option>
+                                <option value="genel">Genel Bilgi</option>
+                                <option value="diger">Diğer</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="display: block; color: #a0a0a0; margin-bottom: 0.5rem; font-weight: 600;">Öncelik</label>
+                            <select id="ticketPriority" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff;">
+                                <option value="low">Düşük</option>
+                                <option value="medium" selected>Orta</option>
+                                <option value="high">Yüksek</option>
+                                <option value="urgent">Acil</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 2rem;">
+                            <label style="display: block; color: #a0a0a0; margin-bottom: 0.5rem; font-weight: 600;">Mesaj</label>
+                            <textarea id="ticketMessage" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff; min-height: 120px; resize: vertical;" placeholder="Sorununuzu detaylı bir şekilde açıklayın..." required></textarea>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                            <button type="button" onclick="closeTicketModal()" class="btn btn-outline">İptal</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Ticket Gönder
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Form submit handler
+    document.getElementById('supportTicketForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        submitSupportTicket();
+    });
+}
+
+function closeTicketModal() {
+    const modal = document.getElementById('ticketModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function submitSupportTicket() {
+    const subject = document.getElementById('ticketSubject').value.trim();
+    const category = document.getElementById('ticketCategory').value;
+    const priority = document.getElementById('ticketPriority').value;
+    const message = document.getElementById('ticketMessage').value.trim();
+
+    if (!subject || !message) {
+        showAlert('Lütfen konu ve mesaj alanlarını doldurun!', 'error');
+        return;
+    }
+
+    // Ticket verisini oluştur
+    const ticketData = {
+        id: 'TRZ-' + Date.now(),
+        subject: subject,
+        category: category,
+        priority: priority,
+        message: message,
+        status: 'open',
+        created_at: new Date().toISOString(),
+        user_email: localStorage.getItem('user_email') || 'user@example.com',
+        user_name: localStorage.getItem('user_name') || 'Kullanıcı'
+    };
+
+    // API'ye ticket gönder
+    fetch('/api/support/tickets', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
+        },
+        body: JSON.stringify(ticketData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(`✅ Destek talebiniz başarıyla oluşturuldu! Ticket ID: ${ticketData.id}`, 'success');
+            closeTicketModal();
+
+            // Admin'e bildirim gönder
+            localStorage.setItem('admin-ticket-notification', JSON.stringify({
+                action: 'ticket-created',
+                ticket: ticketData,
+                timestamp: Date.now()
+            }));
+
+        } else {
+            throw new Error(data.error || 'Ticket oluşturulamadı');
+        }
+    })
+    .catch(error => {
+        console.error('Ticket creation error:', error);
+
+        // Fallback: localStorage'a kaydet
+        const existingTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+        existingTickets.unshift(ticketData);
+        localStorage.setItem('supportTickets', JSON.stringify(existingTickets));
+
+        showAlert(`✅ Destek talebiniz oluşturuldu! Ticket ID: ${ticketData.id}`, 'success');
+        closeTicketModal();
+
+        // Admin'e bildirim gönder
+        localStorage.setItem('admin-ticket-notification', JSON.stringify({
+            action: 'ticket-created',
+            ticket: ticketData,
+            timestamp: Date.now()
+        }));
+    });
+}
+
+function loadTickets() {
+    console.log('Tüm ticketlar yükleniyor...');
+    // Ticket listesini doldur
+    const ticketsContainer = document.querySelector('.tickets-container');
+    const emptyTickets = document.querySelector('.empty-tickets');
+
+    if (ticketsContainer && emptyTickets) {
+        const storedTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+
+        if (storedTickets.length === 0) {
+            emptyTickets.style.display = 'block';
+            ticketsContainer.innerHTML = '';
+            return;
+        } else {
+            emptyTickets.style.display = 'none';
+        }
+
+        let ticketsHTML = '';
+        storedTickets.forEach(ticket => {
+            ticketsHTML += `
+                <div class="ticket-item">
+                    <div class="ticket-header">
+                        <h4>${ticket.subject}</h4>
+                        <span class="ticket-status ${ticket.status}">${ticket.status === 'open' ? 'Açık' : 'Kapalı'}</span>
+                    </div>
+                    <div class="ticket-details">
+                        <span class="ticket-id">ID: ${ticket.id}</span>
+                        <span class="ticket-category">${ticket.category}</span>
+                        <span class="ticket-date">${new Date(ticket.created_at).toLocaleDateString('tr-TR')}</span>
+                    </div>
+                    <div class="ticket-message">
+                        ${ticket.message.substring(0, 150)}${ticket.message.length > 150 ? '...' : ''}
+                    </div>
+                </div>
+            `;
+        });
+        ticketsContainer.innerHTML = ticketsHTML;
+    }
+}
 
 console.log('✅ Dashboard başarıyla yüklendi!');
