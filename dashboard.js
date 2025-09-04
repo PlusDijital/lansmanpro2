@@ -2900,4 +2900,212 @@ function loadTickets() {
     }
 }
 
+// Bildirim butonu işlevselliği
+function toggleNotifications() {
+    const notificationPanel = document.querySelector('.notification-panel');
+    const notificationBtn = document.querySelector('.notification-btn');
+    
+    if (!notificationPanel) {
+        // Bildirim paneli oluştur
+        const panel = document.createElement('div');
+        panel.className = 'notification-panel';
+        panel.style.cssText = `
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            width: 320px;
+            max-height: 400px;
+            background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
+            border: 1px solid rgba(0, 212, 170, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            overflow-y: auto;
+            display: none;
+        `;
+        
+        panel.innerHTML = `
+            <div class="notification-header" style="padding: 1rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                <h4 style="color: #00d4aa; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-bell"></i>
+                    Bildirimler
+                </h4>
+                <button onclick="closeNotifications()" style="background: none; border: none; color: #a0a0a0; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="notification-list" style="padding: 1rem;">
+                <div class="notification-item" style="padding: 0.75rem; background: rgba(0, 212, 170, 0.1); border-radius: 8px; margin-bottom: 0.5rem;">
+                    <div style="color: #ffffff; font-weight: 600; margin-bottom: 0.25rem;">Hoş Geldiniz! 🎉</div>
+                    <div style="color: #a0a0a0; font-size: 0.85rem;">Dashboard'a başarıyla giriş yaptınız</div>
+                    <div style="color: #00d4aa; font-size: 0.75rem; margin-top: 0.25rem;">Az önce</div>
+                </div>
+                <div class="notification-item" style="padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border-radius: 8px; margin-bottom: 0.5rem;">
+                    <div style="color: #ffffff; font-weight: 600; margin-bottom: 0.25rem;">İlk Siparişinizi Verin</div>
+                    <div style="color: #a0a0a0; font-size: 0.85rem;">Yorum & Rating bölümünden başlayabilirsiniz</div>
+                    <div style="color: #a0a0a0; font-size: 0.75rem; margin-top: 0.25rem;">1 dakika önce</div>
+                </div>
+                <div class="notification-item" style="padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border-radius: 8px;">
+                    <div style="color: #ffffff; font-weight: 600; margin-bottom: 0.25rem;">Destek Hattımız Aktif</div>
+                    <div style="color: #a0a0a0; font-size: 0.85rem;">7/24 canlı destek için WhatsApp'tan ulaşın</div>
+                    <div style="color: #a0a0a0; font-size: 0.75rem; margin-top: 0.25rem;">5 dakika önce</div>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(panel);
+        
+        // Panel dışına tıklanınca kapat
+        document.addEventListener('click', function(e) {
+            if (!panel.contains(e.target) && !notificationBtn.contains(e.target)) {
+                panel.style.display = 'none';
+            }
+        });
+    }
+    
+    const panel = document.querySelector('.notification-panel');
+    if (panel.style.display === 'none' || !panel.style.display) {
+        panel.style.display = 'block';
+    } else {
+        panel.style.display = 'none';
+    }
+}
+
+function closeNotifications() {
+    const panel = document.querySelector('.notification-panel');
+    if (panel) {
+        panel.style.display = 'none';
+    }
+}
+
+// Kullanıcı menüsü işlevselliği
+function toggleUserMenu() {
+    const existingMenu = document.querySelector('.user-dropdown-menu');
+    
+    if (existingMenu) {
+        existingMenu.remove();
+        return;
+    }
+    
+    const userData = getUserData();
+    const userMenuBtn = document.querySelector('.user-menu-btn');
+    
+    const dropdown = document.createElement('div');
+    dropdown.className = 'user-dropdown-menu';
+    dropdown.style.cssText = `
+        position: fixed;
+        top: 70px;
+        right: 20px;
+        width: 280px;
+        background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
+        border: 1px solid rgba(0, 212, 170, 0.3);
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        z-index: 9999;
+        overflow: hidden;
+    `;
+    
+    dropdown.innerHTML = `
+        <div class="user-menu-header" style="padding: 1rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4);">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div class="user-avatar-large" style="width: 50px; height: 50px; background: rgba(0, 212, 170, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00d4aa; font-size: 1.5rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <div style="color: #ffffff; font-weight: 700; margin-bottom: 0.25rem;">${userData.name || 'Kullanıcı'}</div>
+                    <div style="color: #a0a0a0; font-size: 0.85rem;">${userData.email || 'email@domain.com'}</div>
+                    <div style="display: inline-block; background: rgba(0, 212, 170, 0.2); color: #00d4aa; padding: 0.125rem 0.5rem; border-radius: 10px; font-size: 0.7rem; margin-top: 0.25rem;">Pro Plan</div>
+                </div>
+            </div>
+        </div>
+        <div class="user-menu-items" style="padding: 0.5rem 0;">
+            <a href="#profile" onclick="showUserProfile()" class="user-menu-item" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: #a0a0a0; text-decoration: none; transition: all 0.3s ease;">
+                <i class="fas fa-user" style="width: 16px; color: #00d4aa;"></i>
+                <span>Profil Ayarları</span>
+            </a>
+            <a href="#orders" onclick="showUserOrders()" class="user-menu-item" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: #a0a0a0; text-decoration: none; transition: all 0.3s ease;">
+                <i class="fas fa-shopping-cart" style="width: 16px; color: #00d4aa;"></i>
+                <span>Siparişlerim</span>
+            </a>
+            <a href="#support" onclick="showUserSupport()" class="user-menu-item" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: #a0a0a0; text-decoration: none; transition: all 0.3s ease;">
+                <i class="fas fa-headset" style="width: 16px; color: #00d4aa;"></i>
+                <span>Destek Merkezi</span>
+            </a>
+            <div style="height: 1px; background: rgba(51, 51, 68, 0.4); margin: 0.5rem 0;"></div>
+            <a href="#" onclick="showAccountSettings()" class="user-menu-item" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: #a0a0a0; text-decoration: none; transition: all 0.3s ease;">
+                <i class="fas fa-cog" style="width: 16px; color: #a0a0a0;"></i>
+                <span>Hesap Ayarları</span>
+            </a>
+            <a href="#" onclick="logoutUser()" class="user-menu-item" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: #ff4757; text-decoration: none; transition: all 0.3s ease;">
+                <i class="fas fa-sign-out-alt" style="width: 16px; color: #ff4757;"></i>
+                <span>Çıkış Yap</span>
+            </a>
+        </div>
+    `;
+    
+    document.body.appendChild(dropdown);
+    
+    // Hover efektleri ekle
+    const menuItems = dropdown.querySelectorAll('.user-menu-item');
+    menuItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.background = 'rgba(0, 212, 170, 0.1)';
+            this.style.color = '#ffffff';
+        });
+        item.addEventListener('mouseleave', function() {
+            this.style.background = 'transparent';
+            this.style.color = this.href.includes('#') && this.onclick.toString().includes('logout') ? '#ff4757' : '#a0a0a0';
+        });
+    });
+    
+    // Dropdown dışına tıklanınca kapat
+    setTimeout(() => {
+        document.addEventListener('click', function(e) {
+            if (!dropdown.contains(e.target) && !userMenuBtn.contains(e.target)) {
+                dropdown.remove();
+            }
+        });
+    }, 100);
+}
+
+// Kullanıcı menüsü aksiyon fonksiyonları
+function showUserProfile() {
+    document.querySelector('.user-dropdown-menu')?.remove();
+    showSection('profile');
+    updateNavigation('profile');
+}
+
+function showUserOrders() {
+    document.querySelector('.user-dropdown-menu')?.remove();
+    showSection('orders');
+    updateNavigation('orders');
+}
+
+function showUserSupport() {
+    document.querySelector('.user-dropdown-menu')?.remove();
+    showSection('support');
+    updateNavigation('support');
+}
+
+function showAccountSettings() {
+    document.querySelector('.user-dropdown-menu')?.remove();
+    showAlert('Hesap ayarları yakında eklenecek!', 'info');
+}
+
+function logoutUser() {
+    document.querySelector('.user-dropdown-menu')?.remove();
+    
+    if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+        // Token ve kullanıcı verilerini temizle
+        localStorage.removeItem('trustreviewz_token');
+        localStorage.removeItem('trustreviewz_user');
+        
+        showAlert('Başarıyla çıkış yapıldı!', 'success');
+        
+        setTimeout(() => {
+            window.location.href = 'auth.html';
+        }, 1000);
+    }
+}
+
 console.log('✅ Dashboard başarıyla yüklendi!');
