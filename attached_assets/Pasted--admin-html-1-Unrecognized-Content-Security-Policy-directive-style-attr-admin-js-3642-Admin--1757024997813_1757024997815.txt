@@ -1,0 +1,66 @@
+/admin.html?:1 Unrecognized Content-Security-Policy directive 'style-attr'.
+admin.js:3642 📋 Admin panel JavaScript yüklendi
+admin.js:295 🚀 Admin panel başlatılıyor...
+admin.js:323 📊 Admin panel gösteriliyor...
+admin.js:451 📱 Mobile menu kuruluyor...
+admin.js:480 📋 Navigation kuruluyor...
+admin.js:485 📋 Navigation elementleri: {navItems: 9, quickActionBtns: 4}
+admin.js:1949 💾 Save fonksiyonu kuruluyor...
+admin.js:585 🚀 Admin panel başlatılıyor...
+admin.js:834 📊 Dashboard verileri yükleniyor (Local + API)...
+admin.js:528 📱 Bölüm gösteriliyor: dashboard
+admin.js:542 ✅ Bölüm başarıyla gösterildi: dashboard
+admin.js:834 📊 Dashboard verileri yükleniyor (Local + API)...
+admin.js:761 📦 Geçmiş siparişler migrate ediliyor... 7 adet
+admin.js:774 ✅ Siparişler admin panele migrate edildi
+admin.js:3 🔄 Gerçek zamanlı senkronizasyon başlatılıyor...
+admin.js:25 ✅ Senkronizasyon aktif - Sipariş: 8000ms, Kullanıcı: 15000ms
+admin.js:754 ✅ Admin panel başarıyla yüklendi!
+admin.js:784 ✅ Admin panel başarıyla başlatıldı
+admin.js:847  GET https://be2c1ca5-98f9-4b1b-9736-2005317eaa89-00-h9twhurjczu4.pike.replit.dev/api/admin/users 502 (Bad Gateway)
+loadDashboardData @ admin.js:847
+initializeAdminPanel @ admin.js:588
+(anonim) @ admin.js:327
+setTimeout
+showAdminPanel @ admin.js:326
+(anonim) @ admin.js:300
+favicon.ico:1  GET https://be2c1ca5-98f9-4b1b-9736-2005317eaa89-00-h9twhurjczu4.pike.replit.dev/favicon.ico 502 (Bad Gateway)
+admin.js:854  GET https://be2c1ca5-98f9-4b1b-9736-2005317eaa89-00-h9twhurjczu4.pike.replit.dev/api/admin/orders 502 (Bad Gateway)
+loadDashboardData @ admin.js:854
+await in loadDashboardData
+initializeAdminPanel @ admin.js:588
+(anonim) @ admin.js:327
+setTimeout
+showAdminPanel @ admin.js:326
+(anonim) @ admin.js:300
+admin.js:883 📊 Dashboard Stats: 1 kullanıcı, 7 sipariş
+admin.js:847  GET https://be2c1ca5-98f9-4b1b-9736-2005317eaa89-00-h9twhurjczu4.pike.replit.dev/api/admin/users 502 (Bad Gateway)
+loadDashboardData @ admin.js:847
+initializeSectionFeatures @ admin.js:798
+showSection @ admin.js:561
+initializeAdminPanel @ admin.js:591
+(anonim) @ admin.js:327
+setTimeout
+showAdminPanel @ admin.js:326
+(anonim) @ admin.js:300
+admin.js:854  GET https://be2c1ca5-98f9-4b1b-9736-2005317eaa89-00-h9twhurjczu4.pike.replit.dev/api/admin/orders 502 (Bad Gateway)
+loadDashboardData @ admin.js:854
+await in loadDashboardData
+initializeSectionFeatures @ admin.js:798
+showSection @ admin.js:561
+initializeAdminPanel @ admin.js:591
+(anonim) @ admin.js:327
+setTimeout
+showAdminPanel @ admin.js:326
+(anonim) @ admin.js:300
+admin.js:883 📊 Dashboard Stats: 1 kullanıcı, 7 sipariş
+admin.js:40 🎉 Yeni sipariş tespit edildi!
+admin.js:114 📢 Admin bildirimi eklendi: Yeni sipariş: ETSY - $60 - OSMAN CAN GAYDA
+admin.js:114 📢 Admin bildirimi eklendi: Yeni sipariş: ETSY - $60 - OSMAN CAN GAYDA
+admin.js:114 📢 Admin bildirimi eklendi: Yeni sipariş: ETSY - $40 - OSMAN CAN GAYDA
+admin.js:114 📢 Admin bildirimi eklendi: Yeni sipariş: ETSY - $60 - OSMAN CAN GAYDA
+admin.js:114 📢 Admin bildirimi eklendi: Yeni sipariş: ETSY - $60 - OSMAN CAN GAYDA
+admin.js:114 📢 Admin bildirimi eklendi: Yeni sipariş: ETSY - $40 - OSMAN CAN GAYDA
+admin.js:834 📊 Dashboard verileri yükleniyor (Local + API)...
+admin.js:2142 📢 Alert gösterildi: success - 6 yeni sipariş alındı! 🛒
+admin.js:883 📊 Dashboard Stats: 13 kullanıcı, 14 sipariş
