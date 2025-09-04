@@ -255,6 +255,7 @@ body.dashboard-page {
     cursor: pointer;
     padding: 8px;
     border-radius: 6px;
+    transition: all 0.3s ease;
 }
 
 .mobile-menu-btn:hover {
@@ -1765,6 +1766,11 @@ td {
 .status-badge.active {
     background: rgba(40, 167, 69, 0.2);
     color: #28a745;
+}
+
+.status-badge.offline {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
 }
 
 .support-tickets-section {

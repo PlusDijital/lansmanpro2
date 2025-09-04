@@ -860,6 +860,9 @@ function initializeSectionFeatures(sectionName) {
         case 'packages':
             loadPackagesData();
             break;
+        case 'live-support':
+            loadLiveSupportData();
+            break;
         default:
             console.log(`📄 ${sectionName} için özel yükleyici yok`);
     }
@@ -2780,6 +2783,79 @@ function updateDashboardDeliveryOptions(deliveryOptions) {
     window.dispatchEvent(new CustomEvent('deliveryOptionsUpdated', { detail: deliveryOptions }));
 }
 
+// Live Support Data Functions
+function loadLiveSupportData() {
+    console.log('💬 Canlı destek ayarları yükleniyor...');
+
+    const savedData = localStorage.getItem('admin-live-support-data');
+    const defaultSettings = {
+        enabled: true,
+        message: 'Şu anda çevrimiçiyiz',
+        offlineMessage: 'Canlı destek şu anda çevrimdışı. Lütfen ticket oluşturun.',
+        startTime: '09:00',
+        endTime: '18:00',
+        weekendEnabled: false
+    };
+
+    const settings = savedData ? JSON.parse(savedData) : defaultSettings;
+
+    // Form alanlarını doldur
+    const enabledCheckbox = document.getElementById('liveSupportEnabled');
+    const messageInput = document.getElementById('liveSupportMessage');
+    const offlineMessageInput = document.getElementById('liveSupportOfflineMessage');
+    const startTimeInput = document.getElementById('supportStartTime');
+    const endTimeInput = document.getElementById('supportEndTime');
+    const weekendCheckbox = document.getElementById('supportWeekendEnabled');
+
+    if (enabledCheckbox) enabledCheckbox.checked = settings.enabled;
+    if (messageInput) messageInput.value = settings.message;
+    if (offlineMessageInput) offlineMessageInput.value = settings.offlineMessage;
+    if (startTimeInput) startTimeInput.value = settings.startTime;
+    if (endTimeInput) endTimeInput.value = settings.endTime;
+    if (weekendCheckbox) weekendCheckbox.checked = settings.weekendEnabled;
+
+    // Dashboard'a ayarları gönder
+    updateDashboardLiveSupportSettings(settings);
+
+    console.log('✅ Canlı destek ayarları yüklendi:', settings);
+}
+
+function saveLiveSupportData() {
+    const enabledCheckbox = document.getElementById('liveSupportEnabled');
+    const messageInput = document.getElementById('liveSupportMessage');
+    const offlineMessageInput = document.getElementById('liveSupportOfflineMessage');
+    const startTimeInput = document.getElementById('supportStartTime');
+    const endTimeInput = document.getElementById('supportEndTime');
+    const weekendCheckbox = document.getElementById('supportWeekendEnabled');
+
+    const settings = {
+        enabled: enabledCheckbox ? enabledCheckbox.checked : true,
+        message: messageInput ? messageInput.value : 'Şu anda çevrimiçiyiz',
+        offlineMessage: offlineMessageInput ? offlineMessageInput.value : 'Canlı destek şu anda çevrimdışı.',
+        startTime: startTimeInput ? startTimeInput.value : '09:00',
+        endTime: endTimeInput ? endTimeInput.value : '18:00',
+        weekendEnabled: weekendCheckbox ? weekendCheckbox.checked : false
+    };
+
+    localStorage.setItem('admin-live-support-data', JSON.stringify(settings));
+    updateDashboardLiveSupportSettings(settings);
+
+    console.log('💾 Canlı destek ayarları kaydedildi:', settings);
+    return settings;
+}
+
+function updateDashboardLiveSupportSettings(settings) {
+    // Dashboard'a canlı destek ayarlarını gönder
+    localStorage.setItem('dashboard-live-support-settings', JSON.stringify(settings));
+
+    // Güncelleme eventi gönder
+    window.dispatchEvent(new CustomEvent('liveSupportSettingsUpdated', { 
+        detail: settings 
+    }));
+
+    console.log('📡 Dashboard canlı destek ayarları güncellendi:', settings);
+}
+
 // SEO Data Functions
 function loadSeoData() {
     console.log('🔍 SEO verileri yükleniyor...');
@@ -2875,6 +2951,7 @@ function saveAdminData() {
             metaTitle: getValue('meta-title'),
             metaDescription: getValue('meta-description')
         },
+        liveSupport: saveLiveSupportData(),
         lastUpdated: new Date().toISOString()
     };
 

@@ -104,6 +104,11 @@
                         <i class="fas fa-shipping-fast"></i>
                         <span>Teslimat Ayarları</span>
                     </a>
+
+                    <a href="#" class="nav-item" data-section="live-support">
+                        <i class="fas fa-comments"></i>
+                        <span>Canlı Destek</span>
+                    </a>
                 </div>
 
                 <div class="nav-section">
@@ -589,6 +594,67 @@
                     <div class="delivery-options-container">
                         <div class="delivery-options-grid" id="deliveryOptionsGrid">
                             <!-- Delivery options will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Support Settings Section -->
+                <div id="live-support" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Canlı Destek Ayarları</h2>
+                            <p class="section-subtitle">Dashboard canlı destek özelliklerini yönetin</p>
+                        </div>
+                    </div>
+
+                    <div class="live-support-cards">
+                        <div class="live-support-card">
+                            <div class="card-header">
+                                <h3>Canlı Destek Durumu</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="toggle-label">
+                                        <input type="checkbox" id="liveSupportEnabled" class="toggle-checkbox">
+                                        <span class="toggle-slider"></span>
+                                        Canlı Destek Aktif
+                                    </label>
+                                    <p class="help-text">Bu seçenek kapatıldığında dashboard'daki canlı destek butonu pasif olacak</p>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="liveSupportMessage">Destek Durumu Mesajı</label>
+                                    <input type="text" id="liveSupportMessage" class="form-control" placeholder="Örn: Şu anda çevrimiçiyiz">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="liveSupportOfflineMessage">Çevrimdışı Mesajı</label>
+                                    <textarea id="liveSupportOfflineMessage" class="form-control" rows="3" placeholder="Canlı destek şu anda çevrimdışı. Lütfen ticket oluşturun."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="live-support-card">
+                            <div class="card-header">
+                                <h3>Destek Saatleri</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="supportStartTime">Başlangıç Saati</label>
+                                    <input type="time" id="supportStartTime" class="form-control" value="09:00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="supportEndTime">Bitiş Saati</label>
+                                    <input type="time" id="supportEndTime" class="form-control" value="18:00">
+                                </div>
+                                <div class="form-group">
+                                    <label class="toggle-label">
+                                        <input type="checkbox" id="supportWeekendEnabled" class="toggle-checkbox">
+                                        <span class="toggle-slider"></span>
+                                        Hafta Sonu Destek
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

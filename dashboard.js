@@ -90,6 +90,14 @@ document.addEventListener('DOMContentLoaded', function() {
         console.error('❌ Dashboard yüklenirken hata:', error);
         showAlert('Dashboard yüklenirken bir hata oluştu', 'error');
     }
+
+    // Listen for live support settings updates
+    window.addEventListener('liveSupportSettingsUpdated', function(event) {
+        updateLiveSupportUI(event.detail);
+    });
+
+    // Load initial live support settings
+    loadLiveSupportSettings();
 });
 
 // Dashboard başlatma
@@ -2689,7 +2697,7 @@ document.addEventListener('keydown', function(e) {
         if (chatWindow) {
             chatWindow.classList.remove('active');
         }
-        
+
         const ticketModal = document.getElementById('ticketModal');
         if (ticketModal) {
             closeTicketModal();
@@ -2904,7 +2912,7 @@ function loadTickets() {
 function toggleNotifications() {
     const notificationPanel = document.querySelector('.notification-panel');
     const notificationBtn = document.querySelector('.notification-btn');
-    
+
     if (!notificationPanel) {
         // Bildirim paneli oluştur
         const panel = document.createElement('div');
@@ -2923,7 +2931,7 @@ function toggleNotifications() {
             overflow-y: auto;
             display: none;
         `;
-        
+
         panel.innerHTML = `
             <div class="notification-header" style="padding: 1rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
                 <h4 style="color: #00d4aa; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
@@ -2952,9 +2960,9 @@ function toggleNotifications() {
                 </div>
             </div>
         `;
-        
+
         document.body.appendChild(panel);
-        
+
         // Panel dışına tıklanınca kapat
         document.addEventListener('click', function(e) {
             if (!panel.contains(e.target) && !notificationBtn.contains(e.target)) {
@@ -2962,7 +2970,7 @@ function toggleNotifications() {
             }
         });
     }
-    
+
     const panel = document.querySelector('.notification-panel');
     if (panel.style.display === 'none' || !panel.style.display) {
         panel.style.display = 'block';
@@ -2981,15 +2989,15 @@ function closeNotifications() {
 // Kullanıcı menüsü işlevselliği
 function toggleUserMenu() {
     const existingMenu = document.querySelector('.user-dropdown-menu');
-    
+
     if (existingMenu) {
         existingMenu.remove();
         return;
     }
-    
+
     const userData = getUserData();
     const userMenuBtn = document.querySelector('.user-menu-btn');
-    
+
     const dropdown = document.createElement('div');
     dropdown.className = 'user-dropdown-menu';
     dropdown.style.cssText = `
@@ -3004,7 +3012,7 @@ function toggleUserMenu() {
         z-index: 9999;
         overflow: hidden;
     `;
-    
+
     dropdown.innerHTML = `
         <div class="user-menu-header" style="padding: 1rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4);">
             <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -3042,9 +3050,9 @@ function toggleUserMenu() {
             </a>
         </div>
     `;
-    
+
     document.body.appendChild(dropdown);
-    
+
     // Hover efektleri ekle
     const menuItems = dropdown.querySelectorAll('.user-menu-item');
     menuItems.forEach(item => {
@@ -3057,7 +3065,7 @@ function toggleUserMenu() {
             this.style.color = this.href.includes('#') && this.onclick.toString().includes('logout') ? '#ff4757' : '#a0a0a0';
         });
     });
-    
+
     // Dropdown dışına tıklanınca kapat
     setTimeout(() => {
         document.addEventListener('click', function(e) {
@@ -3094,14 +3102,14 @@ function showAccountSettings() {
 
 function logoutUser() {
     document.querySelector('.user-dropdown-menu')?.remove();
-    
+
     if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
         // Token ve kullanıcı verilerini temizle
         localStorage.removeItem('trustreviewz_token');
         localStorage.removeItem('trustreviewz_user');
-        
+
         showAlert('Başarıyla çıkış yapıldı!', 'success');
-        
+
         setTimeout(() => {
             window.location.href = 'auth.html';
         }, 1000);
@@ -3109,3 +3117,59 @@ function logoutUser() {
 }
 
 console.log('✅ Dashboard başarıyla yüklendi!');
+
+// Live Support Ayarları Fonksiyonları
+function loadLiveSupportSettings() {
+    console.log('💬 Canlı destek ayarları yükleniyor...');
+    // Simüle edilmiş bir ayar çekimi
+    const settings = {
+        isEnabled: true, // Panelden gelen ayarlara göre burası dinamik olmalı
+        position: 'bottom-right',
+        apiKey: 'YOUR_API_KEY', // Gerçek API anahtarını buraya koyun
+        widgetColor: '#00d4aa'
+    };
+
+    // Bu ayarların gerçekten admin panelinden gelmesi sağlanmalı.
+    // Şimdilik hardcoded veya localStorage'dan okunabilir.
+    const adminSettings = localStorage.getItem('live-support-settings');
+    if (adminSettings) {
+        const parsedSettings = JSON.parse(adminSettings);
+        if (parsedSettings && parsedSettings.isEnabled !== undefined) {
+            Object.assign(settings, parsedSettings);
+        }
+    }
+
+    // UI'yi güncelle
+    updateLiveSupportUI(settings);
+}
+
+function updateLiveSupportUI(settings) {
+    console.log('🎨 Canlı destek UI güncelleniyor:', settings);
+    const chatWidget = document.getElementById('liveChatWidget');
+    const chatButton = document.querySelector('.chat-button');
+
+    if (!chatWidget || !chatButton) {
+        console.warn('Canlı destek widget veya butonu bulunamadı.');
+        return;
+    }
+
+    if (settings.isEnabled) {
+        chatWidget.style.display = 'block';
+        chatButton.style.backgroundColor = settings.widgetColor || '#00d4aa';
+        chatButton.style.color = '#ffffff';
+
+        // Pozisyon ayarları (örneğin, sağ alt köşe)
+        if (settings.position === 'bottom-right') {
+            chatWidget.style.bottom = '20px';
+            chatWidget.style.right = '20px';
+        } else if (settings.position === 'bottom-left') {
+            chatWidget.style.bottom = '20px';
+            chatWidget.style.left = '20px';
+        }
+
+        console.log('✅ Canlı destek aktif edildi.');
+    } else {
+        chatWidget.style.display = 'none';
+        console.log('✅ Canlı destek pasif edildi.');
+    }
+}
