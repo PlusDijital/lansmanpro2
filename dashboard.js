@@ -33,6 +33,26 @@ document.addEventListener('DOMContentLoaded', function() {
     const token = localStorage.getItem('trustreviewz_token');
     if (!token) {
         console.log('No auth token found, redirecting to login');
+        setTimeout(() => {
+            window.location.href = 'auth.html';
+        }, 1000);
+        return;
+    }
+
+    // Verify token is valid
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        if (payload.exp && payload.exp * 1000 < Date.now()) {
+            console.log('Token expired, redirecting to login');
+            localStorage.removeItem('trustreviewz_token');
+            localStorage.removeItem('trustreviewz_user');
+            window.location.href = 'auth.html';
+            return;
+        }
+    } catch (error) {
+        console.error('Invalid token format:', error);
+        localStorage.removeItem('trustreviewz_token');
+        localStorage.removeItem('trustreviewz_user');
         window.location.href = 'auth.html';
         return;
     }
@@ -60,24 +80,29 @@ document.addEventListener('DOMContentLoaded', function() {
         // Real-time güncellemeleri başlat
         initializeRealTimeOrderUpdates();
 
-        // Varsayılan olarak rating-maker bölümünü göster ve navigasyonu ayarla
-        showSection('dashboard'); // Varsayılan olarak dashboard gösterilsin
+        // Wait for DOM to be fully loaded before initializing navigation
+        setTimeout(() => {
+            // Varsayılan olarak rating-maker bölümünü göster ve navigasyonu ayarla
+            showSection('rating-maker'); // Rating maker'ı varsayılan olarak göster
 
-        // Sol panelde dashboard'ı aktif et
-        const navItems = document.querySelectorAll('.nav-item');
-        navItems.forEach(item => item.classList.remove('active'));
-        const dashboardNavItem = document.querySelector('.nav-item[data-section="dashboard"]');
-        if (dashboardNavItem) {
-            dashboardNavItem.classList.add('active');
-        }
+            // Sol panelde rating-maker'ı aktif et
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            const ratingMakerNavItem = document.querySelector('.nav-item[data-section="rating-maker"]');
+            if (ratingMakerNavItem) {
+                ratingMakerNavItem.classList.add('active');
+            }
 
-        // Mobil navigasyonu da güncelle
-        const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
-        mobileNavItems.forEach(item => item.classList.remove('active'));
-        const dashboardMobileNavItem = document.querySelector('.mobile-nav-item[data-section="dashboard"]');
-        if (dashboardMobileNavItem) {
-            dashboardMobileNavItem.classList.add('active');
-        }
+            // Mobil navigasyonu da güncelle
+            const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+            mobileNavItems.forEach(item => item.classList.remove('active'));
+            const ratingMakerMobileNavItem = document.querySelector('.mobile-nav-item[data-section="rating-maker"]');
+            if (ratingMakerMobileNavItem) {
+                ratingMakerMobileNavItem.classList.add('active');
+            }
+
+            console.log('✅ Navigation initialized with rating-maker as default');
+        }, 500);
 
         // Hoş geldin mesajı
         setTimeout(() => {
@@ -207,15 +232,26 @@ function toggleMobileSidebar() {
 
 // Navigasyon yönetimi
 function initializeNavigation() {
+    console.log('🧭 Initializing navigation...');
+    
     const navItems = document.querySelectorAll('.nav-item');
     const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
     const quickActionBtns = document.querySelectorAll('.quick-action-btn');
 
+    console.log('Found nav items:', navItems.length);
+    console.log('Found mobile nav items:', mobileNavItems.length);
+    console.log('Found quick action buttons:', quickActionBtns.length);
+
     // Sidebar navigasyon
-    navItems.forEach(item => {
+    navItems.forEach((item, index) => {
+        const sectionName = item.getAttribute('data-section');
+        console.log(`Setting up nav item ${index + 1}:`, sectionName);
+        
         item.addEventListener('click', function(e) {
             e.preventDefault();
             const sectionName = this.getAttribute('data-section');
+            console.log('🖱️ Nav item clicked:', sectionName);
+            
             if (sectionName) {
                 showSection(sectionName);
                 updateActiveNavItem(this, navItems);
@@ -297,16 +333,20 @@ function initializeNavigation() {
 }
 
 function showSection(sectionName) {
+    console.log('🔄 Section changing to:', sectionName);
+    
     // Mevcut aktif bölümü gizle
     const currentActiveSection = document.querySelector('.content-section.active');
     if (currentActiveSection) {
         currentActiveSection.classList.remove('active');
+        console.log('📤 Hiding section:', currentActiveSection.id);
     }
 
     // Yeni bölümü göster
     const targetSection = document.getElementById(sectionName);
     if (targetSection) {
         targetSection.classList.add('active');
+        targetSection.style.display = 'block'; // Force display
         currentSection = sectionName;
 
         // Sayfa başlığını güncelle
@@ -315,7 +355,12 @@ function showSection(sectionName) {
         // Bölüm özel işlemlerini çalıştır
         handleSectionSpecificTasks(sectionName);
 
-        console.log('📄 Bölüm değiştirildi:', sectionName);
+        console.log('✅ Section changed successfully to:', sectionName);
+    } else {
+        console.error('❌ Target section not found:', sectionName);
+        // List all available sections for debugging
+        const allSections = document.querySelectorAll('.content-section');
+        console.log('Available sections:', Array.from(allSections).map(s => s.id));
     }
 }
 

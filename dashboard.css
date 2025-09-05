@@ -363,14 +363,30 @@ body.dashboard-page {
 /* Dashboard Content */
 .dashboard-content {
     padding: 24px;
+    min-height: calc(100vh - 80px);
 }
 
 .content-section {
-    display: none;
+    display: none !important;
+    opacity: 0;
+    transition: opacity 0.3s ease;
 }
 
 .content-section.active {
-    display: block;
+    display: block !important;
+    opacity: 1;
+    animation: fadeInSection 0.3s ease;
+}
+
+@keyframes fadeInSection {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Stats Grid */
