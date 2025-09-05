@@ -1969,53 +1969,151 @@ function initializeLiveChat() {
 function initializeNotifications() {
     console.log('🔔 Bildirimler başlatılıyor...');
 
+    // Test bildirimleri ekle
+    addTestNotifications();
+
     // DOM yüklendikten sonra bekle
     setTimeout(() => {
-        const notificationBtn = document.querySelector('.notification-btn');
-        const notificationBtnById = document.getElementById('notificationButton');
+        // Tüm mögliche selectors
+        const selectors = [
+            '.notification-btn',
+            '#notificationButton',
+            'button[class*="notification"]',
+            'button[id*="notification"]'
+        ];
 
-        console.log('Notification button by class:', !!notificationBtn);
-        console.log('Notification button by ID:', !!notificationBtnById);
-
-        // Her iki selector ile de dene
-        const targetBtn = notificationBtn || notificationBtnById;
+        let targetBtn = null;
+        for (const selector of selectors) {
+            targetBtn = document.querySelector(selector);
+            if (targetBtn) {
+                console.log(`✅ Notification button found with selector: ${selector}`);
+                break;
+            }
+        }
 
         if (targetBtn) {
-            console.log('✅ Notification button found and event listener added');
+            // Önceki event listener'ları tamamen temizle
+            const newBtn = targetBtn.cloneNode(true);
+            targetBtn.parentNode.replaceChild(newBtn, targetBtn);
+            targetBtn = newBtn;
 
-            // Önce mevcut event listener'ları kaldır
-            targetBtn.removeEventListener('click', toggleNotifications);
-
-            // Yeni event listener ekle
+            // Click event ekle
             targetBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                console.log('🔔 Notification button clicked - event triggered');
-                window.toggleNotifications(); // Global fonksiyonu çağır
+                console.log('🔔 Notification button clicked!');
+                window.toggleNotifications();
             });
 
-            // Onclick attribute de ekle fallback olarak
+            // Çift tık engelle
+            targetBtn.addEventListener('dblclick', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+
+            // Manuel onclick da ekle
             targetBtn.onclick = function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                console.log('🔔 Notification button clicked via onclick');
-                window.toggleNotifications(); // Global fonksiyonu çağır
+                console.log('🔔 Notification button clicked via onclick!');
+                window.toggleNotifications();
+                return false;
             };
 
-            console.log('🔔 Notification button event listener successfully attached');
+            console.log('🔔 Notification button event listeners başarıyla eklendi');
+
+            // Test için butonun çalıştığını kontrol et
+            setTimeout(() => {
+                console.log('🔔 Test: Notification button test ediliyor...');
+                targetBtn.style.border = '2px solid #00d4aa';
+                setTimeout(() => {
+                    targetBtn.style.border = '';
+                }, 2000);
+            }, 1000);
+
         } else {
-            console.warn('⚠️ Notification button not found');
-            // Tüm butonları listele debug için
+            console.error('❌ Notification button hiçbir selector ile bulunamadı!');
             const allButtons = document.querySelectorAll('button');
-            console.log('Available buttons:', Array.from(allButtons).map(btn => btn.className + ' - ' + btn.id));
+            console.log('Mevcut tüm butonlar:', Array.from(allButtons).map(btn => ({
+                className: btn.className,
+                id: btn.id,
+                onclick: !!btn.onclick
+            })));
         }
-    }, 500);
+    }, 1000);
 
     // Bildirim badge'ini güncelle
     updateNotificationBadge();
-
-    // LocalStorage'dan bildirimleri yükle
     loadNotifications();
+}
+
+function addTestNotifications() {
+    // Test bildirimleri ekle
+    const testNotifications = [
+        {
+            id: 'test1',
+            title: '🎉 Hoş Geldiniz!',
+            message: 'Dashboard\'a başarıyla giriş yaptınız.',
+            type: 'success',
+            timestamp: new Date().toISOString(),
+            read: false
+        },
+        {
+            id: 'test2',
+            title: '📦 Sipariş Hatırlatması',
+            message: 'İlk siparişinizi vererek başlayabilirsiniz.',
+            type: 'info',
+            timestamp: new Date(Date.now() - 3600000).toISOString(),
+            read: false
+        },
+        {
+            id: 'test3',
+            title: '💰 Ödeme Seçenekleri',
+            message: 'Kripto para ile güvenli ödeme yapabilirsiniz.',
+            type: 'info',
+            timestamp: new Date(Date.now() - 7200000).toISOString(),
+            read: false
+        },
+        {
+            id: 'test4',
+            title: '🚀 Platform Desteği',
+            message: 'Etsy, eBay ve Fiverr platformlarını destekliyoruz.',
+            type: 'info',
+            timestamp: new Date(Date.now() - 10800000).toISOString(),
+            read: false
+        },
+        {
+            id: 'test5',
+            title: '⭐ Kaliteli Yorumlar',
+            message: 'Tüm yorumlarımız gerçek hesaplardan yapılır.',
+            type: 'success',
+            timestamp: new Date(Date.now() - 14400000).toISOString(),
+            read: false
+        },
+        {
+            id: 'test6',
+            title: '🎯 Hızlı Teslimat',
+            message: '24 saat express teslimat seçeneği mevcut.',
+            type: 'info',
+            timestamp: new Date(Date.now() - 18000000).toISOString(),
+            read: false
+        },
+        {
+            id: 'test7',
+            title: '💬 Destek Merkezi',
+            message: 'Sorularınız için 7/24 destek hizmetimiz aktif.',
+            type: 'info',
+            timestamp: new Date(Date.now() - 21600000).toISOString(),
+            read: false
+        }
+    ];
+
+    // Mevcut bildirimler varsa onları koru, yoksa test bildirimlerini ekle
+    const existing = localStorage.getItem('user-notifications');
+    if (!existing || JSON.parse(existing).length === 0) {
+        localStorage.setItem('user-notifications', JSON.stringify(testNotifications));
+        console.log('🔔 Test bildirimleri eklendi:', testNotifications.length);
+    }
 }
 
 function showAlert(message, type = 'info') {
