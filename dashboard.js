@@ -1972,39 +1972,44 @@ function initializeNotifications() {
     // Test bildirimleri ekle
     addTestNotifications();
 
+    // Bildirim badge'ini güncelle
+    updateNotificationBadge();
+    loadNotifications();
+
     // DOM yüklendikten sonra bekle
     setTimeout(() => {
         const notificationBtn = document.querySelector('.notification-btn, #notificationButton');
         
         if (notificationBtn) {
-            console.log('✅ Notification button found');
+            console.log('✅ Notification button found:', notificationBtn);
             
             // Önceki event listener'ları temizle
             const newBtn = notificationBtn.cloneNode(true);
             notificationBtn.parentNode.replaceChild(newBtn, notificationBtn);
             
-            // Tek bir event listener ekle
+            // Direkt toggleNotifications fonksiyonunu çağır
             newBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                console.log('🔔 Notification button clicked!');
-                
-                if (typeof window.toggleNotifications === 'function') {
-                    window.toggleNotifications();
-                } else {
-                    console.error('toggleNotifications function not found');
-                }
+                console.log('🔔 Notification button clicked via addEventListener!');
+                toggleNotifications();
             });
+
+            // Onclick attribute ile de ekle (backup)
+            newBtn.onclick = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('🔔 Notification button clicked via onclick!');
+                toggleNotifications();
+                return false;
+            };
 
             console.log('🔔 Notification button başarıyla yapılandırıldı');
         } else {
             console.error('❌ Notification button bulunamadı!');
+            console.log('Available buttons:', document.querySelectorAll('button'));
         }
-    }, 500);
-
-    // Bildirim badge'ini güncelle
-    updateNotificationBadge();
-    loadNotifications();
+    }, 1000);
 }
 
 function addTestNotifications() {
