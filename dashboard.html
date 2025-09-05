@@ -686,14 +686,7 @@
 
                 <!-- Support Quick Actions -->
                 <div class="support-quick-actions">
-                    <div class="quick-support-card" onclick="startLiveChat()">
-                        <div class="support-icon">
-                            <i class="fas fa-comments"></i>
-                        </div>
-                        <h3>Canlı Destek</h3>
-                        <p>Anında yardım alın</p>
-                        <span class="status-badge active">Online</span>
-                    </div>
+                    
 
                     <div class="quick-support-card" onclick="openFAQ()">
                         <div class="support-icon">
@@ -900,38 +893,7 @@
         </div>
     </div>
 
-    <!-- Live Chat Widget -->
-    <div class="live-chat-widget" id="liveChatWidget">
-        <button class="chat-button" onclick="toggleChat()">
-            <i class="fas fa-comments"></i>
-        </button>
-
-        <div class="chat-window" id="chatWindow">
-            <div class="chat-header">
-                <div>
-                    <h4>Canlı Destek</h4>
-                    <div class="chat-status">Online</div>
-                </div>
-                <button class="chat-close" onclick="toggleChat()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-
-            <div class="chat-messages" id="chatMessages">
-                <div class="chat-message support">
-                    Merhaba! Size nasıl yardımcı olabilirim? 👋
-                </div>
-            </div>
-
-            <div class="chat-input-area">
-                <input type="text" class="chat-input" id="chatInput" placeholder="Mesajınızı yazın..."
-                    onkeypress="handleChatKeyPress(event)">
-                <button class="chat-send" onclick="sendChatMessage()">
-                    <i class="fas fa-paper-plane"></i>
-                </button>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- Support Modal -->
     <div class="modal" id="supportModal">

@@ -53,7 +53,6 @@ document.addEventListener('DOMContentLoaded', function() {
         initializePlatformChart();
         initializeSearch();
         initializeMobileNavigation();
-        initializeLiveChat();
         initializeNotifications();
         updateDashboardStats();
         updateSpentBudget();
@@ -1708,15 +1707,6 @@ function closeSupportModal() {
     }
 }
 
-function startLiveChat() {
-    const chatWidget = document.getElementById('liveChatWidget');
-    if (chatWidget) {
-        chatWidget.classList.add('active');
-        toggleChat();
-        showAlert('🎧 Canlı destek başlatıldı!', 'success');
-    }
-}
-
 function openFAQ() {
     const faqSection = document.getElementById('faqSection');
     if (faqSection) {
@@ -1736,21 +1726,6 @@ function openWhatsApp() {
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
     showAlert('📱 WhatsApp desteğe yönlendiriliyorsunuz...', 'success');
-}
-
-function toggleChat() {
-    const chatWindow = document.getElementById('chatWindow');
-    const chatButton = document.querySelector('.chat-button');
-
-    if (chatWindow && chatButton) {
-        if (chatWindow.classList.contains('active')) {
-            chatWindow.classList.remove('active');
-            chatButton.innerHTML = '<i class="fas fa-comments"></i>';
-        } else {
-            chatWindow.classList.add('active');
-            chatButton.innerHTML = '<i class="fas fa-times"></i>';
-        }
-    }
 }
 
 function sendChatMessage() {
@@ -2210,48 +2185,48 @@ function initializeAdminSync() {
 function loadLiveSupportSettings() {
     const settings = JSON.parse(localStorage.getItem('live-support-settings') || '{}');
     const isEnabled = settings.enabled || false;
-    
+
     console.log('💬 Dashboard canlı destek ayarları yüklendi:', isEnabled);
-    
+
     updateLiveSupportUI({ enabled: isEnabled });
 }
 
 function updateLiveSupportUI(settings) {
     const liveChatWidget = document.getElementById('liveChatWidget');
     const chatButton = document.querySelector('.chat-button');
-    
+
     console.log('🎛️ Canlı destek UI güncelleniyor:', settings.enabled);
-    
+
     if (liveChatWidget) {
         if (settings.enabled) {
             // Canlı destek aktif - göster
             liveChatWidget.style.display = 'block';
             liveChatWidget.style.visibility = 'visible';
             liveChatWidget.style.opacity = '1';
-            
+
             // Chat button'a aktif stil ekle
             if (chatButton) {
                 chatButton.style.animation = 'pulse 2s infinite';
                 chatButton.title = 'Canlı Destek - Aktif';
             }
-            
+
             console.log('✅ Canlı destek butonu aktif ve görünür');
         } else {
             // Canlı destek pasif - tamamen gizle
             liveChatWidget.style.display = 'none';
             liveChatWidget.style.visibility = 'hidden';
             liveChatWidget.style.opacity = '0';
-            
+
             // Chat window'u da kapat
             const chatWindow = document.getElementById('chatWindow');
             if (chatWindow && chatWindow.classList.contains('active')) {
                 chatWindow.classList.remove('active');
             }
-            
+
             console.log('❌ Canlı destek butonu gizlendi');
         }
     }
-    
+
     // Footer'daki canlı destek linklerini de kontrol et
     const liveSupportLinks = document.querySelectorAll('[onclick="startLiveChat()"], [onclick="openSupportModal()"]');
     liveSupportLinks.forEach(link => {
@@ -3226,7 +3201,7 @@ function updateLiveSupportUI(settings) {
         return;
     }
 
-    if (settings.isEnabled) {
+    if (settings.enabled) {
         chatWidget.style.display = 'block';
         chatButton.style.backgroundColor = settings.widgetColor || '#00d4aa';
         chatButton.style.color = '#ffffff';
