@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('Button element:', testBtn);
                 console.log('Button onclick:', testBtn.onclick);
                 console.log('Button click listeners:', testBtn);
-                
+
                 // Manual test
                 testBtn.style.border = '2px solid red';
                 setTimeout(() => {
@@ -251,7 +251,7 @@ function toggleMobileSidebar() {
 // Navigasyon yönetimi
 function initializeNavigation() {
     console.log('🧭 Initializing navigation...');
-    
+
     const navItems = document.querySelectorAll('.nav-item');
     const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
     const quickActionBtns = document.querySelectorAll('.quick-action-btn');
@@ -264,12 +264,12 @@ function initializeNavigation() {
     navItems.forEach((item, index) => {
         const sectionName = item.getAttribute('data-section');
         console.log(`Setting up nav item ${index + 1}:`, sectionName);
-        
+
         item.addEventListener('click', function(e) {
             e.preventDefault();
             const sectionName = this.getAttribute('data-section');
             console.log('🖱️ Nav item clicked:', sectionName);
-            
+
             if (sectionName) {
                 showSection(sectionName);
                 updateActiveNavItem(this, navItems);
@@ -352,7 +352,7 @@ function initializeNavigation() {
 
 function showSection(sectionName) {
     console.log('🔄 Section changing to:', sectionName);
-    
+
     // Mevcut aktif bölümü gizle
     const currentActiveSection = document.querySelector('.content-section.active');
     if (currentActiveSection) {
@@ -1968,40 +1968,40 @@ function initializeLiveChat() {
 
 function initializeNotifications() {
     console.log('🔔 Bildirimler başlatılıyor...');
-    
+
     // DOM yüklendikten sonra bekle
     setTimeout(() => {
         const notificationBtn = document.querySelector('.notification-btn');
         const notificationBtnById = document.getElementById('notificationButton');
-        
+
         console.log('Notification button by class:', !!notificationBtn);
         console.log('Notification button by ID:', !!notificationBtnById);
-        
+
         // Her iki selector ile de dene
         const targetBtn = notificationBtn || notificationBtnById;
-        
+
         if (targetBtn) {
             console.log('✅ Notification button found and event listener added');
-            
+
             // Önce mevcut event listener'ları kaldır
             targetBtn.removeEventListener('click', toggleNotifications);
-            
+
             // Yeni event listener ekle
             targetBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 console.log('🔔 Notification button clicked - event triggered');
-                toggleNotifications();
+                window.toggleNotifications(); // Global fonksiyonu çağır
             });
-            
+
             // Onclick attribute de ekle fallback olarak
             targetBtn.onclick = function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 console.log('🔔 Notification button clicked via onclick');
-                toggleNotifications();
+                window.toggleNotifications(); // Global fonksiyonu çağır
             };
-            
+
             console.log('🔔 Notification button event listener successfully attached');
         } else {
             console.warn('⚠️ Notification button not found');
@@ -2010,10 +2010,10 @@ function initializeNotifications() {
             console.log('Available buttons:', Array.from(allButtons).map(btn => btn.className + ' - ' + btn.id));
         }
     }, 500);
-    
+
     // Bildirim badge'ini güncelle
     updateNotificationBadge();
-    
+
     // LocalStorage'dan bildirimleri yükle
     loadNotifications();
 }
@@ -2278,18 +2278,51 @@ function initializeAdminSync() {
     console.log('🔄 Admin senkronizasyon başlatılıyor...');
 
     window.addEventListener('storage', function(e) {
-        if (e.key === 'trustreviewz-users' || e.key === 'registered-users' || e.key === 'admin-user-sync' || e.key === 'admin-notification') {
-            console.log('📊 Kullanıcı verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
+        if (e.key === 'admin-progress-update') {
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                if (updateData.action === 'progress-update') {
+                    console.log('📊 Admin panelinden progress güncellemesi alındı:', updateData);
+
+                    // Local orders'ı güncelle
+                    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                    const orderIndex = orders.findIndex(o => o.id == updateData.orderId);
+
+                    if (orderIndex !== -1) {
+                        orders[orderIndex].progress = updateData.progress;
+                        orders[orderIndex].status = updateData.status;
+                        localStorage.setItem('userOrders', JSON.stringify(orders));
+
+                        // UI'yi güncelle
+                        if (currentSection === 'orders') {
+                            updateOrdersDisplay();
+                        }
+                        updateDashboardStats();
+
+                        // Progress bildirimi
+                        if (updateData.progress >= 100) {
+                            showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Progress update parse error:', error);
+            }
         }
 
-        if (e.key === 'userOrders' || e.key === 'admin-orders' || e.key === 'admin-order-sync' || e.key === 'order-sync-signal') {
-            console.log('📦 Sipariş verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
-
-            clearTimeout(window.orderUpdateTimeout);
-            window.orderUpdateTimeout = setTimeout(() => {
-                updateOrdersDisplay();
-                updateDashboardStats();
-            }, 500);
+        if (e.key === 'admin-order-sync') {
+            try {
+                const syncData = JSON.parse(e.newValue || '{}');
+                if (syncData.action === 'order-created') {
+                    console.log('📦 Admin panelinden yeni sipariş sinyali alındı');
+                    setTimeout(() => {
+                        updateOrdersDisplay();
+                        updateDashboardStats();
+                    }, 500);
+                }
+            } catch (error) {
+                console.error('Order sync parse error:', error);
+            }
         }
     });
 
@@ -3072,17 +3105,29 @@ function loadTickets() {
 
 // Bildirim butonu işlevselliği - Global scope'da tanımla
 window.toggleNotifications = function() {
-    console.log('🔔 toggleNotifications function called');
-    
-    let notificationPanel = document.querySelector('.notification-panel');
-    const notificationBtn = document.querySelector('.notification-btn');
-    
-    console.log('Panel exists:', !!notificationPanel);
-    console.log('Button exists:', !!notificationBtn);
+    console.log('🔔 toggleNotifications fonksiyonu çağrıldı');
 
-    if (!notificationPanel) {
-        // Bildirim paneli oluştur
-        console.log('🔨 Creating notification panel');
+    try {
+        // Mevcut paneli kontrol et
+        let notificationPanel = document.querySelector('.notification-panel');
+
+        if (notificationPanel) {
+            // Panel varsa göster/gizle
+            const isVisible = notificationPanel.style.display !== 'none' && notificationPanel.style.display !== '';
+
+            if (isVisible) {
+                notificationPanel.style.display = 'none';
+                console.log('❌ Bildirim paneli kapatıldı');
+            } else {
+                notificationPanel.style.display = 'block';
+                console.log('✅ Bildirim paneli açıldı');
+            }
+            return;
+        }
+
+        // Panel yoksa oluştur
+        console.log('🔨 Yeni bildirim paneli oluşturuluyor...');
+
         const panel = document.createElement('div');
         panel.className = 'notification-panel';
         panel.style.cssText = `
@@ -3098,17 +3143,19 @@ window.toggleNotifications = function() {
             z-index: 9999;
             overflow-y: auto;
             display: block;
+            animation: slideIn 0.3s ease;
         `;
 
         // Bildirimleri yükle
         const notifications = getStoredNotifications();
-        
+
         let notificationItems = '';
         if (notifications.length === 0) {
             notificationItems = `
                 <div class="empty-notifications" style="text-align: center; padding: 2rem; color: #a0a0a0;">
                     <i class="fas fa-bell-slash" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
                     <p>Henüz bildiriminiz yok</p>
+                    <small>Siparişleriniz için bildirimler burada görünecek</small>
                 </div>
             `;
         } else {
@@ -3116,17 +3163,17 @@ window.toggleNotifications = function() {
                 const timeAgo = getTimeAgo(new Date(notification.timestamp));
                 const iconClass = getNotificationIcon(notification.type);
                 const bgColor = notification.read ? 'rgba(51, 51, 68, 0.3)' : 'rgba(0, 212, 170, 0.1)';
-                
+
                 return `
-                    <div class="notification-item" style="padding: 0.75rem; background: ${bgColor}; border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer;" onclick="markNotificationAsRead('${notification.id}')">
+                    <div class="notification-item" style="padding: 0.75rem; background: ${bgColor}; border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer; transition: all 0.3s ease;" onclick="markNotificationAsRead('${notification.id}')" onmouseover="this.style.background='rgba(0, 212, 170, 0.2)'" onmouseout="this.style.background='${bgColor}'">
                         <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
-                            <i class="${iconClass}" style="color: #00d4aa; margin-top: 0.2rem;"></i>
+                            <i class="${iconClass}" style="color: #00d4aa; margin-top: 0.2rem; font-size: 1.1rem;"></i>
                             <div style="flex: 1;">
-                                <div style="color: #ffffff; font-weight: 600; margin-bottom: 0.25rem;">${notification.title}</div>
-                                <div style="color: #a0a0a0; font-size: 0.85rem; line-height: 1.4;">${notification.message}</div>
-                                <div style="color: #00d4aa; font-size: 0.75rem; margin-top: 0.25rem;">${timeAgo}</div>
+                                <div style="color: #ffffff; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.9rem;">${notification.title}</div>
+                                <div style="color: #a0a0a0; font-size: 0.8rem; line-height: 1.4;">${notification.message}</div>
+                                <div style="color: #00d4aa; font-size: 0.7rem; margin-top: 0.25rem; font-weight: 500;">${timeAgo}</div>
                             </div>
-                            ${!notification.read ? '<div style="width: 8px; height: 8px; background: #00d4aa; border-radius: 50%; margin-top: 0.5rem;"></div>' : ''}
+                            ${!notification.read ? '<div style="width: 8px; height: 8px; background: #00d4aa; border-radius: 50%; margin-top: 0.5rem; flex-shrink: 0;"></div>' : ''}
                         </div>
                     </div>
                 `;
@@ -3135,13 +3182,13 @@ window.toggleNotifications = function() {
 
         panel.innerHTML = `
             <div class="notification-header" style="padding: 1rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
-                <h4 style="color: #00d4aa; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                <h4 style="color: #00d4aa; margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1rem;">
                     <i class="fas fa-bell"></i>
                     Bildirimler (${notifications.length})
                 </h4>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    ${notifications.some(n => !n.read) ? `<button onclick="markNotificationsAsRead(); toggleNotifications();" style="background: none; border: none; color: #00d4aa; cursor: pointer; font-size: 0.8rem;">Tümünü Okundu İşaretle</button>` : ''}
-                    <button onclick="closeNotifications()" style="background: none; border: none; color: #a0a0a0; cursor: pointer;">
+                    ${notifications.some(n => !n.read) ? `<button onclick="markNotificationsAsRead(); window.toggleNotifications();" style="background: none; border: none; color: #00d4aa; cursor: pointer; font-size: 0.8rem; padding: 4px 8px; border-radius: 4px; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(0, 212, 170, 0.2)'" onmouseout="this.style.background='none'">Tümünü Okundu İşaretle</button>` : ''}
+                    <button onclick="closeNotifications()" style="background: none; border: none; color: #a0a0a0; cursor: pointer; padding: 4px; border-radius: 4px; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(220, 53, 69, 0.2)'; this.style.color='#dc3545'" onmouseout="this.style.background='none'; this.style.color='#a0a0a0'">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -3152,26 +3199,22 @@ window.toggleNotifications = function() {
         `;
 
         document.body.appendChild(panel);
+        console.log('✅ Bildirim paneli oluşturuldu ve gösterildi');
 
         // Panel dışına tıklanınca kapat
-        document.addEventListener('click', function(e) {
-            if (!panel.contains(e.target) && !notificationBtn.contains(e.target)) {
-                panel.style.display = 'none';
-            }
-        });
-    }
+        setTimeout(() => {
+            document.addEventListener('click', function closeOutside(e) {
+                const notificationBtn = document.querySelector('.notification-btn');
+                if (panel && !panel.contains(e.target) && !notificationBtn.contains(e.target)) {
+                    panel.style.display = 'none';
+                    console.log('📱 Panel dışına tıklanarak kapatıldı');
+                }
+            });
+        }, 100);
 
-    notificationPanel = document.querySelector('.notification-panel');
-    if (notificationPanel) {
-        if (notificationPanel.style.display === 'none' || !notificationPanel.style.display) {
-            notificationPanel.style.display = 'block';
-            console.log('✅ Bildirim paneli gösterildi');
-        } else {
-            notificationPanel.style.display = 'none';
-            console.log('❌ Bildirim paneli gizlendi');
-        }
-    } else {
-        console.error('❌ Bildirim paneli bulunamadı!');
+    } catch (error) {
+        console.error('❌ Bildirim paneli hatası:', error);
+        showAlert('Bildirimler yüklenirken hata oluştu', 'error');
     }
 }
 
@@ -3187,7 +3230,7 @@ function updateNotificationBadge() {
     const badge = document.querySelector('.notification-badge');
     const notifications = getStoredNotifications();
     const unreadCount = notifications.filter(n => !n.read).length;
-    
+
     if (badge) {
         if (unreadCount > 0) {
             badge.textContent = unreadCount > 99 ? '99+' : unreadCount.toString();
@@ -3196,7 +3239,7 @@ function updateNotificationBadge() {
             badge.style.display = 'none';
         }
     }
-    
+
     console.log(`🔔 Notification badge updated: ${unreadCount} unread notifications`);
 }
 
@@ -3228,18 +3271,18 @@ function addNotification(title, message, type = 'info') {
         timestamp: new Date().toISOString(),
         read: false
     };
-    
+
     const notifications = getStoredNotifications();
     notifications.unshift(notification);
-    
+
     // Son 50 bildirimi tut
     if (notifications.length > 50) {
         notifications.splice(50);
     }
-    
+
     localStorage.setItem('user-notifications', JSON.stringify(notifications));
     updateNotificationBadge();
-    
+
     console.log('📬 New notification added:', title);
     return notification;
 }
@@ -3389,7 +3432,7 @@ function getTimeAgo(date) {
     const diffMins = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
-    
+
     if (diffMins < 1) return 'Az önce';
     if (diffMins < 60) return `${diffMins} dakika önce`;
     if (diffHours < 24) return `${diffHours} saat önce`;
@@ -3426,7 +3469,7 @@ function markNotificationAsRead(notificationId) {
 function addWelcomeNotification() {
     const notifications = getStoredNotifications();
     const hasWelcome = notifications.some(n => n.type === 'welcome');
-    
+
     if (!hasWelcome) {
         addNotification(
             'Hoş Geldiniz! 🎉',
