@@ -80,6 +80,23 @@ document.addEventListener('DOMContentLoaded', function() {
         // Real-time güncellemeleri başlat
         initializeRealTimeOrderUpdates();
 
+        // Test bildirim butonunu
+        setTimeout(() => {
+            const testBtn = document.querySelector('.notification-btn');
+            if (testBtn) {
+                console.log('🔔 Bildirim butonu test ediliyor...');
+                console.log('Button element:', testBtn);
+                console.log('Button onclick:', testBtn.onclick);
+                console.log('Button click listeners:', testBtn);
+                
+                // Manual test
+                testBtn.style.border = '2px solid red';
+                setTimeout(() => {
+                    testBtn.style.border = '';
+                }, 2000);
+            }
+        }, 2000);
+
         // Wait for DOM to be fully loaded before initializing navigation
         setTimeout(() => {
             // Varsayılan olarak rating-maker bölümünü göster ve navigasyonu ayarla
@@ -1956,11 +1973,25 @@ function initializeNotifications() {
     const notificationBtn = document.querySelector('.notification-btn');
     if (notificationBtn) {
         console.log('✅ Notification button found and event listener added');
-        // Event listener ekle (eğer yoksa)
+        
+        // Önce mevcut event listener'ı kaldır
         notificationBtn.removeEventListener('click', toggleNotifications);
-        notificationBtn.addEventListener('click', toggleNotifications);
+        
+        // Yeni event listener ekle
+        notificationBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('🔔 Notification button clicked - event triggered');
+            toggleNotifications();
+        });
+        
+        // Test için konsola yazdır
+        console.log('🔔 Notification button event listener successfully attached');
     } else {
         console.warn('⚠️ Notification button not found');
+        // Tüm butonları listele debug için
+        const allButtons = document.querySelectorAll('button');
+        console.log('Available buttons:', Array.from(allButtons).map(btn => btn.className));
     }
     
     // Bildirim badge'ini güncelle
@@ -3022,12 +3053,16 @@ function loadTickets() {
     }
 }
 
-// Bildirim butonu işlevselliği
-function toggleNotifications() {
-    console.log('🔔 Notification button clicked');
+// Bildirim butonu işlevselliği - Global scope'da tanımla
+window.toggleNotifications = function() {
+    console.log('🔔 toggleNotifications function called');
+    console.log('🔔 Checking for existing notification panel...');
     
     const notificationPanel = document.querySelector('.notification-panel');
     const notificationBtn = document.querySelector('.notification-btn');
+    
+    console.log('Panel exists:', !!notificationPanel);
+    console.log('Button exists:', !!notificationBtn);
 
     if (!notificationPanel) {
         // Bildirim paneli oluştur
