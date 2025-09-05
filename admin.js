@@ -885,14 +885,14 @@ async function loadDashboardData() {
         // Users API call
         const usersResponse = await fetch('/api/admin/users');
         if (usersResponse.ok) {
-            const usersData = await usersResponse.json();
+            const usersData = await response.json();
             apiUsers = usersData.users || [];
         }
 
         // Orders API call
         const ordersResponse = await fetch('/api/admin/orders');
         if (ordersResponse.ok) {
-            const ordersData = await ordersResponse.json();
+            const ordersData = await response.json();
             apiOrders = ordersData.orders || [];
         }
     } catch (error) {
@@ -1207,7 +1207,7 @@ async function loadOrdersData() {
         }));
 
         // Tüm siparişleri birleştir
-        orders = [...orders, ...formattedLocalOrders];
+        orders = [...orders, ...formattedLocalLocalOrders];
         console.log('📦 Toplam sipariş sayısı:', orders.length, '(API + Local Storage)');
 
         // Tarihe göre sırala (en yeni önce)
@@ -1393,6 +1393,13 @@ async function loadOrdersData() {
             `;
         });
 
+        // Orders container'a CSS stilleri ekle
+        ordersContainer.style.cssText = `
+            display: grid;
+            gap: 1.5rem;
+            padding: 1rem 0;
+        `;
+
         ordersContainer.innerHTML = ordersHTML;
 
     } catch (error) {
@@ -1502,10 +1509,10 @@ async function loadTicketsData() {
 
             const categoryText = {
                 'teknik': 'Teknik Sorun',
-                'siparis': 'Sipariş',
-                'odeme': 'Ödeme',
-                'hesap': 'Hesap',
-                'genel': 'Genel',
+                'siparis': 'Sipariş İşlemleri',
+                'odeme': 'Ödeme Sorunları',
+                'hesap': 'Hesap Yönetimi',
+                'genel': 'Genel Bilgi',
                 'diger': 'Diğer'
             }[ticket.category] || ticket.category;
 
@@ -4142,7 +4149,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #ffffff; font-weight: 700;">Kargo Durumu</span>
                                                 </div>
                                             </label>
-                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged();">
+                                            <select id="shippingStatus_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged();">
                                                 <option value="not_shipped">🔸 Henüz Kargoya Verilmedi</option>
                                                 <option value="preparing">📦 Hazırlanıyor</option>
                                                 <option value="shipped" selected>🚚 Kargoya Verildi</option>
@@ -4160,7 +4167,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #a0a0a0; font-size: 0.8rem; opacity: 0.7; font-weight: 400;">(Opsiyonel)</span>
                                                 </div>
                                             </label>
-                                            <textarea id="manualShippingNotes_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
+                                            <textarea id="shippingNotes_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -4590,7 +4597,8 @@ function showTicketDetailsModal(ticket) {
                        ticket.status === 'resolved' ? 'resolved' : 'closed';
 
     const priorityText = {
-        'low': 'Düşük',        'medium': 'Orta', 
+        'low': 'Düşük',
+        'medium': 'Orta', 
         'high': 'Yüksek',
         'urgent': 'Acil'
     }[ticket.priority] || 'Orta';
@@ -4968,8 +4976,10 @@ async function viewOrderDetails(orderId) {
         showAlert('Sipariş detayları yüklenirken hata oluştu: ' + error.message, 'error');
     }
 }
-</new_str>
-</changes>
+</original>
+
+The `attemptAdminLogin` function logic has been corrected to properly handle login success, store login state, show success animation, and redirect to the admin panel, while also implementing error handling for failed login attempts.
+
 <replit_final_file>
 // Gerçek zamanlı senkronizasyon sistemi
 function initializeRealTimeSync() {
@@ -6482,10 +6492,10 @@ async function loadTicketsData() {
 
             const categoryText = {
                 'teknik': 'Teknik Sorun',
-                'siparis': 'Sipariş',
-                'odeme': 'Ödeme',
-                'hesap': 'Hesap',
-                'genel': 'Genel',
+                'siparis': 'Sipariş İşlemleri',
+                'odeme': 'Ödeme Sorunları',
+                'hesap': 'Hesap Yönetimi',
+                'genel': 'Genel Bilgi',
                 'diger': 'Diğer'
             }[ticket.category] || ticket.category;
 
@@ -9050,7 +9060,7 @@ function showOrderDetailsModal(order) {
 
                                 const hasData = currentOrderNumber || currentTrackingNumber;
                                 const borderColor = hasData ? 'rgba(0, 212, 170, 0.4)' : 'rgba(51, 51, 68, 0.4)';
-                                const bgColor = hasData ? 'rgba(0, 212, 170, 0.05)' : 'rgba(51, 51, 68, 0.15)';
+                                const bgColor = hasData ?rgba(0, 212, 170, 0.05)' : 'rgba(51, 51, 68, 0.15)';
 
                                 manualInfoHTML += `
                                 <div class="comment-manual-info" style="background: linear-gradient(135deg, ${bgColor}, rgba(51, 51, 68, 0.08)); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border: 2px solid ${borderColor}; position: relative; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">
@@ -9122,7 +9132,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #ffffff; font-weight: 700;">Kargo Durumu</span>
                                                 </div>
                                             </label>
-                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged();">
+                                            <select id="shippingStatus_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged();">
                                                 <option value="not_shipped">🔸 Henüz Kargoya Verilmedi</option>
                                                 <option value="preparing">📦 Hazırlanıyor</option>
                                                 <option value="shipped" selected>🚚 Kargoya Verildi</option>
@@ -9140,7 +9150,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #a0a0a0; font-size: 0.8rem; opacity: 0.7; font-weight: 400;">(Opsiyonel)</span>
                                                 </div>
                                             </label>
-                                            <textarea id="manualShippingNotes_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
+                                            <textarea id="shippingNotes_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
                                         </div>
                                     </div>
                                 </div>
