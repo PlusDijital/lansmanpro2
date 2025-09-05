@@ -1969,30 +1969,47 @@ function initializeLiveChat() {
 function initializeNotifications() {
     console.log('🔔 Bildirimler başlatılıyor...');
     
-    // Bildirim butonunu kontrol et
-    const notificationBtn = document.querySelector('.notification-btn');
-    if (notificationBtn) {
-        console.log('✅ Notification button found and event listener added');
+    // DOM yüklendikten sonra bekle
+    setTimeout(() => {
+        const notificationBtn = document.querySelector('.notification-btn');
+        const notificationBtnById = document.getElementById('notificationButton');
         
-        // Önce mevcut event listener'ı kaldır
-        notificationBtn.removeEventListener('click', toggleNotifications);
+        console.log('Notification button by class:', !!notificationBtn);
+        console.log('Notification button by ID:', !!notificationBtnById);
         
-        // Yeni event listener ekle
-        notificationBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('🔔 Notification button clicked - event triggered');
-            toggleNotifications();
-        });
+        // Her iki selector ile de dene
+        const targetBtn = notificationBtn || notificationBtnById;
         
-        // Test için konsola yazdır
-        console.log('🔔 Notification button event listener successfully attached');
-    } else {
-        console.warn('⚠️ Notification button not found');
-        // Tüm butonları listele debug için
-        const allButtons = document.querySelectorAll('button');
-        console.log('Available buttons:', Array.from(allButtons).map(btn => btn.className));
-    }
+        if (targetBtn) {
+            console.log('✅ Notification button found and event listener added');
+            
+            // Önce mevcut event listener'ları kaldır
+            targetBtn.removeEventListener('click', toggleNotifications);
+            
+            // Yeni event listener ekle
+            targetBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('🔔 Notification button clicked - event triggered');
+                toggleNotifications();
+            });
+            
+            // Onclick attribute de ekle fallback olarak
+            targetBtn.onclick = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('🔔 Notification button clicked via onclick');
+                toggleNotifications();
+            };
+            
+            console.log('🔔 Notification button event listener successfully attached');
+        } else {
+            console.warn('⚠️ Notification button not found');
+            // Tüm butonları listele debug için
+            const allButtons = document.querySelectorAll('button');
+            console.log('Available buttons:', Array.from(allButtons).map(btn => btn.className + ' - ' + btn.id));
+        }
+    }, 500);
     
     // Bildirim badge'ini güncelle
     updateNotificationBadge();
@@ -3056,9 +3073,8 @@ function loadTickets() {
 // Bildirim butonu işlevselliği - Global scope'da tanımla
 window.toggleNotifications = function() {
     console.log('🔔 toggleNotifications function called');
-    console.log('🔔 Checking for existing notification panel...');
     
-    const notificationPanel = document.querySelector('.notification-panel');
+    let notificationPanel = document.querySelector('.notification-panel');
     const notificationBtn = document.querySelector('.notification-btn');
     
     console.log('Panel exists:', !!notificationPanel);
@@ -3145,11 +3161,17 @@ window.toggleNotifications = function() {
         });
     }
 
-    const panel = document.querySelector('.notification-panel');
-    if (panel.style.display === 'none' || !panel.style.display) {
-        panel.style.display = 'block';
+    notificationPanel = document.querySelector('.notification-panel');
+    if (notificationPanel) {
+        if (notificationPanel.style.display === 'none' || !notificationPanel.style.display) {
+            notificationPanel.style.display = 'block';
+            console.log('✅ Bildirim paneli gösterildi');
+        } else {
+            notificationPanel.style.display = 'none';
+            console.log('❌ Bildirim paneli gizlendi');
+        }
     } else {
-        panel.style.display = 'none';
+        console.error('❌ Bildirim paneli bulunamadı!');
     }
 }
 
