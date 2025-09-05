@@ -1983,33 +1983,208 @@ function initializeNotifications() {
         if (notificationBtn) {
             console.log('✅ Notification button found:', notificationBtn);
             
-            // Önceki event listener'ları temizle
-            const newBtn = notificationBtn.cloneNode(true);
-            notificationBtn.parentNode.replaceChild(newBtn, notificationBtn);
-            
-            // Direkt toggleNotifications fonksiyonunu çağır
-            newBtn.addEventListener('click', function(e) {
+            // Event listener'ı ekle
+            notificationBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                console.log('🔔 Notification button clicked via addEventListener!');
+                console.log('🔔 Notification button clicked!');
                 toggleNotifications();
             });
-
-            // Onclick attribute ile de ekle (backup)
-            newBtn.onclick = function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                console.log('🔔 Notification button clicked via onclick!');
-                toggleNotifications();
-                return false;
-            };
 
             console.log('🔔 Notification button başarıyla yapılandırıldı');
         } else {
             console.error('❌ Notification button bulunamadı!');
-            console.log('Available buttons:', document.querySelectorAll('button'));
         }
     }, 1000);
+}
+
+// Dashboard bildirim sistemi fonksiyonları (admin panelden adapte edildi)
+let dashboardNotifications = [];
+
+function toggleNotifications() {
+    console.log('🔔 toggleNotifications çağrıldı');
+    
+    let panel = document.getElementById('notificationPanel');
+    
+    if (!panel) {
+        // Panel yoksa oluştur
+        createNotificationPanel();
+        panel = document.getElementById('notificationPanel');
+    }
+
+    if (panel.style.display === 'none' || !panel.style.display) {
+        panel.style.display = 'block';
+        panel.classList.add('active');
+        console.log('✅ Notification panel açıldı');
+        markAllNotificationsAsRead();
+    } else {
+        panel.style.display = 'none';
+        panel.classList.remove('active');
+        console.log('✅ Notification panel kapatıldı');
+    }
+}
+
+function createNotificationPanel() {
+    const panelHTML = `
+        <div class="notification-panel" id="notificationPanel" style="position: fixed; top: 80px; right: 20px; width: 350px; max-height: 400px; background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); z-index: 9999; overflow-y: auto; display: none;">
+            <div class="notification-header" style="padding: 1rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                <h4 style="color: #00d4aa; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-bell"></i>
+                    Bildirimler
+                </h4>
+                <button onclick="closeNotifications()" style="background: none; border: none; color: #a0a0a0; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="notification-list" id="notificationList" style="padding: 1rem;">
+                <div class="empty-notification" style="text-align: center; color: #a0a0a0; padding: 2rem;">
+                    <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                    <p>Henüz bildirim yok</p>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', panelHTML);
+    console.log('📋 Notification panel oluşturuldu');
+}
+
+function closeNotifications() {
+    const panel = document.getElementById('notificationPanel');
+    if (panel) {
+        panel.style.display = 'none';
+        panel.classList.remove('active');
+    }
+}
+
+function addDashboardNotification(type, message, orderId = null) {
+    const notification = {
+        id: Date.now(),
+        type: type,
+        message: message,
+        orderId: orderId,
+        timestamp: new Date(),
+        read: false
+    };
+
+    dashboardNotifications.unshift(notification);
+
+    // En fazla 20 bildirim sakla
+    if (dashboardNotifications.length > 20) {
+        dashboardNotifications = dashboardNotifications.slice(0, 20);
+    }
+
+    // LocalStorage'a kaydet
+    localStorage.setItem('user-notifications', JSON.stringify(dashboardNotifications));
+
+    updateNotificationDisplay();
+    updateNotificationBadge();
+
+    console.log('📢 Dashboard bildirimi eklendi:', message);
+}
+
+function updateNotificationDisplay() {
+    const list = document.getElementById('notificationList');
+    if (!list) return;
+
+    if (dashboardNotifications.length === 0) {
+        list.innerHTML = `
+            <div class="empty-notification" style="text-align: center; color: #a0a0a0; padding: 2rem;">
+                <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                <p>Henüz bildirim yok</p>
+            </div>
+        `;
+        return;
+    }
+
+    let html = '';
+    dashboardNotifications.forEach(notification => {
+        const timeAgo = getTimeAgo(notification.timestamp);
+        const typeIcon = notification.type === 'order' ? 'fas fa-shopping-cart' : 
+                        notification.type === 'success' ? 'fas fa-check-circle' : 
+                        notification.type === 'info' ? 'fas fa-info-circle' : 'fas fa-bell';
+        const typeColor = notification.type === 'order' ? '#00d4aa' : 
+                         notification.type === 'success' ? '#28a745' : 
+                         notification.type === 'info' ? '#17a2b8' : '#ffc107';
+
+        html += `
+            <div class="notification-item" style="padding: 0.75rem; margin-bottom: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 8px; border-left: 3px solid ${typeColor}; ${!notification.read ? 'background: rgba(0, 212, 170, 0.05);' : ''}">
+                <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                    <i class="${typeIcon}" style="color: ${typeColor}; margin-top: 0.25rem;"></i>
+                    <div style="flex: 1;">
+                        <p style="color: #ffffff; margin: 0 0 0.25rem 0; font-size: 0.9rem;">${notification.message}</p>
+                        <small style="color: #a0a0a0; font-size: 0.75rem;">${timeAgo}</small>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    list.innerHTML = html;
+}
+
+function updateNotificationBadge() {
+    const badge = document.querySelector('.notification-badge');
+    if (!badge) return;
+
+    const unreadCount = dashboardNotifications.filter(n => !n.read).length;
+
+    if (unreadCount > 0) {
+        badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+        badge.style.display = 'flex';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+function markAllNotificationsAsRead() {
+    dashboardNotifications.forEach(n => n.read = true);
+    localStorage.setItem('user-notifications', JSON.stringify(dashboardNotifications));
+    updateNotificationDisplay();
+    updateNotificationBadge();
+}
+
+function loadNotifications() {
+    try {
+        const stored = localStorage.getItem('user-notifications');
+        if (stored) {
+            dashboardNotifications = JSON.parse(stored);
+            // Timestamp'leri Date objesine çevir
+            dashboardNotifications.forEach(n => {
+                if (typeof n.timestamp === 'string') {
+                    n.timestamp = new Date(n.timestamp);
+                }
+            });
+        }
+        updateNotificationDisplay();
+        updateNotificationBadge();
+    } catch (error) {
+        console.error('Bildirimler yüklenirken hata:', error);
+        dashboardNotifications = [];
+    }
+}
+
+function getTimeAgo(timestamp) {
+    const now = new Date();
+    const diff = now - timestamp;
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+
+    if (minutes < 1) return 'Az önce';
+    if (minutes < 60) return `${minutes} dk önce`;
+    if (hours < 24) return `${hours} sa önce`;
+    return `${days} gün önce`;
+}
+
+function addOrderNotification(order) {
+    const message = `🛒 Yeni sipariş oluşturuldu: ${order.platform?.toUpperCase()} - $${order.totalPrice}`;
+    addDashboardNotification('order', message, order.id);
+}
+
+function addWelcomeNotification() {
+    const message = '🎉 Dashboard\'a hoş geldiniz! İlk siparişinizi oluşturmaya hazırsınız.';
+    addDashboardNotification('success', message);
 }
 
 function addTestNotifications() {
