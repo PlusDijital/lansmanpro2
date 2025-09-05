@@ -1974,73 +1974,33 @@ function initializeNotifications() {
 
     // DOM yüklendikten sonra bekle
     setTimeout(() => {
-        // Tüm mögliche selectors
-        const selectors = [
-            '.notification-btn',
-            '#notificationButton',
-            'button[class*="notification"]',
-            'button[id*="notification"]'
-        ];
-
-        let targetBtn = null;
-        for (const selector of selectors) {
-            targetBtn = document.querySelector(selector);
-            if (targetBtn) {
-                console.log(`✅ Notification button found with selector: ${selector}`);
-                break;
-            }
-        }
-
-        if (targetBtn) {
-            // Önceki event listener'ları tamamen temizle
-            const newBtn = targetBtn.cloneNode(true);
-            targetBtn.parentNode.replaceChild(newBtn, targetBtn);
-            targetBtn = newBtn;
-
-            // Click event ekle
-            targetBtn.addEventListener('click', function(e) {
+        const notificationBtn = document.querySelector('.notification-btn, #notificationButton');
+        
+        if (notificationBtn) {
+            console.log('✅ Notification button found');
+            
+            // Önceki event listener'ları temizle
+            const newBtn = notificationBtn.cloneNode(true);
+            notificationBtn.parentNode.replaceChild(newBtn, notificationBtn);
+            
+            // Tek bir event listener ekle
+            newBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 console.log('🔔 Notification button clicked!');
-                window.toggleNotifications();
+                
+                if (typeof window.toggleNotifications === 'function') {
+                    window.toggleNotifications();
+                } else {
+                    console.error('toggleNotifications function not found');
+                }
             });
 
-            // Çift tık engelle
-            targetBtn.addEventListener('dblclick', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-            });
-
-            // Manuel onclick da ekle
-            targetBtn.onclick = function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                console.log('🔔 Notification button clicked via onclick!');
-                window.toggleNotifications();
-                return false;
-            };
-
-            console.log('🔔 Notification button event listeners başarıyla eklendi');
-
-            // Test için butonun çalıştığını kontrol et
-            setTimeout(() => {
-                console.log('🔔 Test: Notification button test ediliyor...');
-                targetBtn.style.border = '2px solid #00d4aa';
-                setTimeout(() => {
-                    targetBtn.style.border = '';
-                }, 2000);
-            }, 1000);
-
+            console.log('🔔 Notification button başarıyla yapılandırıldı');
         } else {
-            console.error('❌ Notification button hiçbir selector ile bulunamadı!');
-            const allButtons = document.querySelectorAll('button');
-            console.log('Mevcut tüm butonlar:', Array.from(allButtons).map(btn => ({
-                className: btn.className,
-                id: btn.id,
-                onclick: !!btn.onclick
-            })));
+            console.error('❌ Notification button bulunamadı!');
         }
-    }, 1000);
+    }, 500);
 
     // Bildirim badge'ini güncelle
     updateNotificationBadge();
