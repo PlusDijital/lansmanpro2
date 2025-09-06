@@ -1775,6 +1775,222 @@ function viewOrderDetails(orderId) {
     showAlert('Sipariş detayları yakında eklenecek!', 'info');
 }
 
+function viewOrderDetails(orderId) {
+    console.log('🔍 Sipariş detayı görüntüleniyor:', orderId);
+    
+    try {
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const order = orders.find(o => o.id === orderId);
+        
+        if (!order) {
+            showAlert('Sipariş bulunamadı!', 'error');
+            return;
+        }
+
+        showOrderDetailsModal(order);
+    } catch (error) {
+        console.error('❌ Sipariş detayı yükleme hatası:', error);
+        showAlert('Sipariş detayları yüklenirken hata oluştu', 'error');
+    }
+}
+
+function showOrderDetailsModal(order) {
+    const modalHTML = `
+        <div class="order-details-modal-overlay" id="orderDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
+            <div class="order-details-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 95%; max-width: 800px; max-height: 95vh; overflow-y: auto;">
+                <div class="modal-header" style="padding: 1.5rem 2rem; border-bottom: 2px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between; background: rgba(0, 212, 170, 0.05);">
+                    <h3 style="color: #ffffff; margin: 0; display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem;">
+                        <i class="fas fa-receipt" style="color: #00d4aa;"></i> 
+                        Sipariş Detayları - #${order.id}
+                    </h3>
+                    <button onclick="closeOrderDetailsModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(220, 53, 69, 0.1)'; this.style.color='#dc3545';" onmouseout="this.style.background='none'; this.style.color='#a0a0a0';">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body" style="padding: 2rem;">
+                    <div class="order-details-grid" style="display: grid; gap: 1.5rem;">
+                        
+                        <!-- Genel Bilgiler -->
+                        <div class="detail-section">
+                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-info-circle"></i> Genel Bilgiler
+                            </h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
+                                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
+                                    <strong style="color: #a0a0a0;">Sipariş ID:</strong>
+                                    <span style="color: #ffffff; font-family: monospace;">${order.id}</span>
+
+                                    <strong style="color: #a0a0a0;">Platform:</strong>
+                                    <span style="color: #ffffff; display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="${getPlatformIcon(order.platform)}" style="color: #00d4aa;"></i>
+                                        ${order.platform?.toUpperCase() || 'N/A'}
+                                    </span>
+
+                                    <strong style="color: #a0a0a0;">Durum:</strong>
+                                    <span class="status ${getStatusClass(order.status)}" style="padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">${getStatusText(order.status)}</span>
+
+                                    <strong style="color: #a0a0a0;">Oluşturma Tarihi:</strong>
+                                    <span style="color: #ffffff;">${new Date(order.createdAt).toLocaleString('tr-TR')}</span>
+
+                                    <strong style="color: #a0a0a0;">Toplam Tutar:</strong>
+                                    <span style="color: #00d4aa; font-weight: 700; font-size: 1.1rem;">$${order.totalPrice}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ürün Bilgileri -->
+                        <div class="detail-section">
+                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-box"></i> Ürün Bilgileri
+                            </h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
+                                <div style="margin-bottom: 1rem;">
+                                    <strong style="color: #a0a0a0;">Ürün URL:</strong>
+                                    <div style="margin-top: 0.5rem;">
+                                        <a href="${order.productUrl}" target="_blank" style="color: #17a2b8; text-decoration: none; word-break: break-all; display: block; padding: 0.5rem; background: rgba(23, 162, 184, 0.1); border-radius: 4px; border: 1px solid rgba(23, 162, 184, 0.3);">
+                                            ${order.productUrl}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                                    <div>
+                                        <strong style="color: #a0a0a0;">Yorum Sayısı:</strong>
+                                        <div style="color: #ffffff; font-size: 1.1rem; font-weight: 600;">${order.commentCount || order.comment_count || 0} yorum</div>
+                                    </div>
+
+                                    <div>
+                                        <strong style="color: #a0a0a0;">Rating:</strong>
+                                        <div style="color: #ffffff; font-size: 1.1rem;">
+                                            ${'★'.repeat(order.rating || 0)}${'☆'.repeat(5 - (order.rating || 0))} (${order.rating}/5)
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <strong style="color: #a0a0a0;">Teslimat:</strong>
+                                        <div style="color: #ffffff; font-weight: 600;">${getDeliveryText(order.delivery)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Yorum Bilgileri -->
+                        ${order.customComment ? `
+                        <div class="detail-section">
+                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-comment"></i> Özel Yorum
+                            </h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
+                                <p style="color: #ffffff; line-height: 1.6; margin: 0; font-style: italic;">
+                                    "${order.customComment}"
+                                </p>
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <!-- Anahtar Kelimeler -->
+                        ${order.keywords ? `
+                        <div class="detail-section">
+                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-tags"></i> Anahtar Kelimeler
+                            </h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
+                                <p style="color: #ffffff; margin: 0;">${order.keywords}</p>
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <!-- İlerleme Durumu -->
+                        <div class="detail-section">
+                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-chart-line"></i> İlerleme Durumu
+                            </h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
+                                <div class="progress-info" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span style="color: #a0a0a0;">İlerleme</span>
+                                    <span style="color: #ffffff; font-weight: 600;">${order.progress || 0}%</span>
+                                </div>
+                                <div class="progress-bar" style="width: 100%; height: 12px; background: rgba(51, 51, 68, 0.4); border-radius: 6px; overflow: hidden;">
+                                    <div class="progress-fill" style="width: ${order.progress || 0}%; height: 100%; background: linear-gradient(90deg, #00d4aa, #667eea); transition: width 0.3s ease;"></div>
+                                </div>
+                                <div style="margin-top: 0.5rem; color: #a0a0a0; font-size: 0.9rem;">
+                                    ${(order.progress || 0) >= 100 ? '🎉 Sipariş tamamlandı!' :
+                                      (order.progress || 0) >= 75 ? '🔄 Son aşamada...' :
+                                      (order.progress || 0) >= 50 ? '⚡ Hızla ilerliyor...' :
+                                      (order.progress || 0) >= 25 ? '🚀 İşlem başladı...' :
+                                      '⏳ Sipariş beklemede...'}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kullanıcı Bilgileri -->
+                        ${order.user || order.userEmail ? `
+                        <div class="detail-section">
+                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-user"></i> Kullanıcı Bilgileri
+                            </h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
+                                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
+                                    ${order.user ? `
+                                    <strong style="color: #a0a0a0;">Kullanıcı:</strong>
+                                    <span style="color: #ffffff;">${order.user}</span>
+                                    ` : ''}
+                                    
+                                    ${order.userEmail ? `
+                                    <strong style="color: #a0a0a0;">E-posta:</strong>
+                                    <span style="color: #ffffff;">${order.userEmail}</span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid rgba(51, 51, 68, 0.4); display: flex; justify-content: space-between; align-items: center; background: rgba(0, 212, 170, 0.02);">
+                    <div style="display: flex; gap: 1rem;">
+                        <button onclick="downloadOrderReport('${order.id}')" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-download"></i>
+                            Rapor İndir
+                        </button>
+                    </div>
+                    <button onclick="closeOrderDetailsModal()" style="background: #00d4aa; color: #ffffff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-check"></i>
+                        Tamam
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Add modal to body
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Add click outside to close
+    const modal = document.getElementById('orderDetailsModal');
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeOrderDetailsModal();
+        }
+    });
+
+    // Add escape key listener
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeOrderDetailsModal();
+        }
+    });
+}
+
+function closeOrderDetailsModal() {
+    const modal = document.getElementById('orderDetailsModal');
+    if (modal) {
+        modal.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => modal.remove(), 300);
+    }
+}
+
 function downloadOrderReport(orderId) {
     console.log('📄 Sipariş raporu indiriliyor:', orderId);
     showAlert('Rapor indirme özelliği yakında eklenecek!', 'info');
