@@ -417,17 +417,6 @@ app.use('/api/*', (req, res) => {
   });
 });
 
-// Kill any existing node processes first
-function killExistingProcesses() {
-  try {
-    const { execSync } = require('child_process');
-    execSync('pkill -f "node server.js" || true', { stdio: 'inherit' });
-    console.log('🔄 Existing server processes terminated');
-  } catch (error) {
-    console.log('ℹ️ No existing processes to terminate');
-  }
-}
-
 // Debug startup
 console.log('🚀 Revumesh Server Starting...');
 console.log('📁 Current working directory:', process.cwd());
@@ -438,17 +427,25 @@ console.log('🌐 Environment:', process.env.NODE_ENV || 'development');
 function startServer(port = PORT, retries = 3) {
   port = parseInt(port); // Ensure port is always a number
   console.log(`🔄 Attempting to start server on port ${port}...`);
-  
+
+  // Kill any existing processes on the port first
+  try {
+    const { execSync } = require('child_process');
+    execSync(`lsof -ti:${port} | xargs kill -9 2>/dev/null || true`, { stdio: 'inherit' });
+  } catch (e) {
+    // Ignore errors
+  }
+
   try {
     const server = app.listen(port, '0.0.0.0', () => {
       console.log(`🚀 ✅ Revumesh Backend Server running on port ${port}`);
       console.log(`📊 Health check: http://0.0.0.0:${port}/api/health`);
       console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:' + port}`);
-      
+
       // Get actual Replit environment variables
       const replSlug = process.env.REPL_SLUG || process.env.REPLIT_SLUG || 'revumesh-backend';
       const replOwner = process.env.REPL_OWNER || process.env.REPLIT_OWNER || 'plusdijital54';
-      
+
       console.log(`🌐 Repl URL: https://${replSlug}.${replOwner}.replit.dev`);
       console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
       console.log(`🔗 Web interface: https://${replSlug}.${replOwner}.replit.dev`);
@@ -466,10 +463,6 @@ function startServer(port = PORT, retries = 3) {
 
       if (error.code === 'EADDRINUSE' && retries > 0) {
         const nextPort = parseInt(port) + 1;
-        if (nextPort > 65535) {
-          console.error('❌ Port range exceeded. Exiting...');
-          process.exit(1);
-        }
         console.log(`🔄 Port ${port} in use, trying port ${nextPort}...`);
         server.close();
         setTimeout(() => {
