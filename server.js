@@ -21,18 +21,17 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "https:", "data:", "blob:"],
-      scriptSrcAttr: ["'self'", "'unsafe-inline'", "'unsafe-hashes'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https:", "data:", "blob:"],
       styleSrc: ["'self'", "'unsafe-inline'", "https:", "data:"],
-      styleAttr: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", "data:", "https:", "blob:", "*.qrserver.com", "*.ipify.org"],
-      fontSrc: ["'self'", "https:", "data:", "*.googleapis.com", "*.gstatic.com"],
+      fontSrc: ["'self'", "https:", "data:", "*.googleapis.com", "*.gstatic.com", "*.stripe.com"],
       connectSrc: ["'self'", "https:", "wss:", "ws:", "*.ipify.org", "api.qrserver.com"],
       mediaSrc: ["'self'", "https:", "data:"],
       objectSrc: ["'none'"],
       childSrc: ["'self'", "https:"],
       workerSrc: ["'self'", "blob:"],
       frameAncestors: ["'self'", "https://*.replit.dev", "https://*.replit.app"],
+      frameSrc: ["'self'", "https://*.replit.dev", "https://*.replit.app"],
       baseUri: ["'self'"],
       formAction: ["'self'"]
     },
