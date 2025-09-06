@@ -1462,45 +1462,45 @@ function addDashboardStats(stats) {
         <div class="extra-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0;">
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="fas fa-box"></i>
+                    <i class="fas fa-comment"></i>
                 </div>
                 <div class="stat-info">
-                    <h3 class="stat-number">${stats.totalProducts}</h3>
-                    <p class="stat-label">Toplam Ürün</p>
+                    <h3 class="stat-number">${stats.allTimeComments}</h3>
+                    <p class="stat-label">Toplam Yorumlar</p>
                     <span class="stat-change neutral">Tüm zamanlar</span>
                 </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                    <i class="fas fa-star"></i>
                 </div>
                 <div class="stat-info">
-                    <h3 class="stat-number">${stats.completedOrders}</h3>
-                    <p class="stat-label">Tamamlanan</p>
-                    <span class="stat-change positive">+${stats.completedOrders} sipariş</span>
+                    <h3 class="stat-number">${calculateAverageRating(JSON.parse(localStorage.getItem('userOrders') || '[]')).toFixed(1)}</h3>
+                    <p class="stat-label">Ortalama Rating</p>
+                    <span class="stat-change positive">+${calculateAverageRating(JSON.parse(localStorage.getItem('userOrders') || '[]')).toFixed(1)}</span>
                 </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="fas fa-clock" style="color: #ffc107;"></i>
-                </div>
-                <div class="stat-info">
-                    <h3 class="stat-number">${stats.pendingOrders}</h3>
-                    <p class="stat-label">Bekleyen</p>
-                    <span class="stat-change neutral">Devam eden</span>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-chart-pie"></i>
+                    <i class="fas fa-credit-card"></i>
                 </div>
                 <div class="stat-info">
                     <h3 class="stat-number">$${stats.totalSpent.toFixed(0)}</h3>
-                    <p class="stat-label">Toplam Harcama</p>
+                    <p class="stat-label">Bu Ay Harcanan</p>
                     <span class="stat-change positive">Tüm zamanlar</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 class="stat-number">${stats.totalProducts}</h3>
+                    <p class="stat-label">Toplam Sipariş</p>
+                    <span class="stat-change neutral">Tüm zamanlar</span>
                 </div>
             </div>
         </div>
@@ -2094,4 +2094,240 @@ function updateLiveSupportUI(settings) {
         chatWidget.style.display = 'none';
         console.log('✅ Canlı destek pasif edildi.');
     }
+}
+
+
+// Notification functions
+function addLiveNotification(message, type = 'info') {
+    console.log(`🔔 Live notification: [${type.toUpperCase()}] ${message}`);
+
+    // Create notification object
+    const notification = {
+        id: Date.now(),
+        message: message,
+        type: type,
+        timestamp: new Date(),
+        read: false
+    };
+
+    // Get existing notifications
+    let notifications = [];
+    try {
+        const saved = localStorage.getItem('dashboard-notifications');
+        if (saved) {
+            notifications = JSON.parse(saved);
+        }
+    } catch (error) {
+        console.error('Notification parse error:', error);
+        notifications = [];
+    }
+
+    // Add new notification
+    notifications.unshift(notification);
+
+    // Keep only last 50 notifications
+    if (notifications.length > 50) {
+        notifications = notifications.slice(0, 50);
+    }
+
+    // Save notifications
+    localStorage.setItem('dashboard-notifications', JSON.stringify(notifications));
+
+    // Update notification badge
+    updateNotificationBadge();
+
+    // Show toast notification
+    showToastNotification(message, type);
+}
+
+function showToastNotification(message, type = 'info') {
+    // Remove existing toast if any
+    const existingToast = document.querySelector('.toast-notification');
+    if (existingToast) {
+        existingToast.remove();
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `toast-notification toast-${type}`;
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${getToastColor(type)};
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        z-index: 10000;
+        max-width: 300px;
+        font-size: 0.9rem;
+        animation: slideIn 0.3s ease;
+        cursor: pointer;
+    `;
+
+    toast.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas ${getToastIcon(type)}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+
+    document.body.appendChild(toast);
+
+    // Auto remove after 4 seconds
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }
+    }, 4000);
+
+    // Remove on click
+    toast.addEventListener('click', () => {
+        toast.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    });
+}
+
+function getToastColor(type) {
+    const colors = {
+        'success': '#28a745',
+        'error': '#dc3545',
+        'warning': '#ffc107',
+        'info': '#17a2b8'
+    };
+    return colors[type] || colors.info;
+}
+
+function getToastIcon(type) {
+    const icons = {
+        'success': 'fa-check-circle',
+        'error': 'fa-exclamation-circle',
+        'warning': 'fa-exclamation-triangle',
+        'info': 'fa-info-circle'
+    };
+    return icons[type] || icons.info;
+}
+
+function showAlert(message, type = 'info') {
+    console.log(`⚠️ Alert: [${type.toUpperCase()}] ${message}`);
+
+    // Show toast notification
+    showToastNotification(message, type);
+
+    // Also add to live notifications
+    addLiveNotification(message, type);
+}
+
+function updateNotificationBadge() {
+    try {
+        const notifications = JSON.parse(localStorage.getItem('dashboard-notifications') || '[]');
+        const unreadCount = notifications.filter(n => !n.read).length;
+
+        const badges = document.querySelectorAll('.notification-badge');
+        badges.forEach(badge => {
+            if (unreadCount > 0) {
+                badge.style.display = 'flex';
+                badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+            } else {
+                badge.style.display = 'none';
+            }
+        });
+
+        console.log(`🔔 Notification badge updated: ${unreadCount} unread`);
+    } catch (error) {
+        console.error('Badge update error:', error);
+    }
+}
+
+function addWelcomeNotification() {
+    const userData = getUserData();
+    const welcomeMessage = `Hoş geldiniz ${userData.name}! Dashboard'a başarıyla giriş yaptınız.`;
+
+    addLiveNotification(welcomeMessage, 'success');
+    console.log('🎉 Hoş geldin bildirimi eklendi');
+}
+
+function getUserData() {
+    try {
+        const userData = localStorage.getItem('trustreviewz_user');
+        if (userData) {
+            return JSON.parse(userData);
+        }
+
+        // Fallback to default user data
+        return {
+            name: 'Kullanıcı',
+            email: 'kullanici@example.com'
+        };
+    } catch (error) {
+        console.error('User data parse error:', error);
+        return {
+            name: 'Kullanıcı',
+            email: 'kullanici@example.com'
+        };
+    }
+}
+
+function displayProductInfo(productData) {
+    const productInfoPreview = document.getElementById('productInfoPreview');
+    if (!productInfoPreview) return;
+}
+
+function addOrderNotification(order) {
+    addLiveNotification(`Yeni sipariş oluşturuldu: #${order.id}`, 'success');
+}
+
+function showPaymentWhatsAppPopup(order, amount) {
+    console.log('💸 Ödeme WhatsApp popup gösteriliyor:', order.id, amount);
+    showAlert(`Siparişiniz #${order.id} başarıyla oluşturuldu. Lütfen ödeme için WhatsApp üzerinden iletişime geçin.`, 'info');
+}
+
+function initializeRealTimeOrderUpdates() {
+    console.log('🔄 Gerçek zamanlı sipariş güncellemeleri başlatılıyor...');
+    // Bu fonksiyon, WebSocket veya Server-Sent Events gibi teknolojilerle entegre edilebilir.
+    // Şimdilik bir placeholder olarak kalacak.
+}
+
+function loadTickets() {
+    console.log('🎟️ Destek talepleri yükleniyor...');
+    const ticketsContainer = document.querySelector('.tickets-container');
+    const emptyTickets = document.querySelector('.empty-tickets');
+
+    // Placeholder: Gerçek veriler localStorage veya API'den çekilmeli
+    const sampleTickets = [
+        { id: 'TRZ-12345', subject: 'Hesap Giriş Sorunu', category: 'Hesap', priority: 'Yüksek', status: 'open', created_at: '01.01.2024' },
+        { id: 'TRZ-67890', subject: 'Ödeme Hatası Bildirimi', category: 'Ödeme', priority: 'Orta', status: 'open', created_at: '05.01.2024' },
+        { id: 'TRZ-11223', subject: 'Talep Edilen Özellik', category: 'Öneri', priority: 'Düşük', status: 'closed', created_at: '10.01.2024' }
+    ];
+
+    if (ticketsContainer && emptyTickets) {
+        if (sampleTickets.length === 0) {
+            emptyTickets.style.display = 'block';
+            ticketsContainer.innerHTML = '';
+        } else {
+            emptyTickets.style.display = 'none';
+            let ticketsHTML = '';
+            sampleTickets.forEach(ticket => {
+                ticketsHTML += `
+                    <div class="ticket-item">
+                        <div class="ticket-header">
+                            <h4>${ticket.subject}</h4>
+                            <span class="ticket-status ${ticket.status}">${ticket.status === 'open' ? 'Açık' : 'Kapalı'}</span>
+                        </div>
+                        <div class="ticket-details">
+                            <span class="ticket-id">ID: ${ticket.id}</span>
+                            <span class="ticket-category">${ticket.category}</span>
+                            <span class="ticket-date">${ticket.created_at}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            ticketsContainer.innerHTML = ticketsHTML;
+        }
+    }
+}
+
+function createSupportTicket() {
+    openSupportModal();
 }
