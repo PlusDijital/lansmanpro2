@@ -1809,7 +1809,7 @@ function viewOrderDetails(orderId) {
         const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         console.log('📦 Mevcut siparişler:', orders.map(o => ({ id: o.id, type: typeof o.id })));
         console.log('🔎 Aranan sipariş ID:', orderId, 'type:', typeof orderId);
-        
+
         // ID'leri string olarak karşılaştır
         const order = orders.find(o => String(o.id) === String(orderId));
 
@@ -2018,11 +2018,11 @@ function showOrderDetailsModal(order) {
                                     for (let i = 1; i <= commentCount; i++) {
                                         const existingDetail = order.comment_details ? 
                                             order.comment_details.find(detail => detail.comment_index === i) : null;
-                                        
+
                                         const hasData = existingDetail?.order_number || existingDetail?.tracking_number;
                                         const borderColor = hasData ? 'rgba(0, 212, 170, 0.4)' : 'rgba(51, 51, 68, 0.4)';
                                         const bgColor = hasData ? 'rgba(0, 212, 170, 0.05)' : 'rgba(51, 51, 68, 0.15)';
-                                        
+
                                         html += `
                                         <div style="background: ${bgColor}; border: 2px solid ${borderColor}; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem;">
                                             <h5 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
@@ -2541,7 +2541,7 @@ function addLiveNotification(message, type = 'info') {
 // Real-time order updates from admin panel
 function initializeRealTimeOrderUpdates() {
     console.log('🔄 Gerçek zamanlı sipariş güncellemeleri başlatılıyor...');
-    
+
     // Listen for admin progress updates
     window.addEventListener('storage', function(e) {
         // Progress güncellemeleri
@@ -2550,29 +2550,29 @@ function initializeRealTimeOrderUpdates() {
                 const updateData = JSON.parse(e.newValue || '{}');
                 if (updateData.action === 'progress-update') {
                     console.log(`📊 Admin'den progress güncellesi: ${updateData.orderId} - ${updateData.progress}%`);
-                    
+
                     // Update local orders
                     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
                     const orderIndex = orders.findIndex(o => String(o.id) === String(updateData.orderId));
-                    
+
                     if (orderIndex !== -1) {
                         orders[orderIndex].progress = updateData.progress;
                         orders[orderIndex].status = updateData.status;
                         orders[orderIndex].updated_at = new Date().toISOString();
                         localStorage.setItem('userOrders', JSON.stringify(orders));
-                        
+
                         // Update UI if on orders section
                         if (currentSection === 'orders') {
                             updateOrdersDisplay();
                         }
-                        
+
                         // Show notification
                         if (updateData.progress >= 100) {
                             addLiveNotification(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
                         } else if (updateData.progress % 25 === 0) {
                             addLiveNotification(`📊 Sipariş #${updateData.orderId}: %${updateData.progress} tamamlandı`, 'info');
                         }
-                        
+
                         // Update dashboard stats
                         updateSpentBudget();
                     }
@@ -2588,11 +2588,11 @@ function initializeRealTimeOrderUpdates() {
                 const updateData = JSON.parse(e.newValue || '{}');
                 if (updateData.action === 'manual-info-updated') {
                     console.log(`📝 Admin'den manuel bilgi güncellesi: ${updateData.orderId}`);
-                    
+
                     // Update local orders with manual info
                     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
                     const orderIndex = orders.findIndex(o => String(o.id) === String(updateData.orderId));
-                    
+
                     if (orderIndex !== -1) {
                         orders[orderIndex].manual_order_number = updateData.manual_order_number;
                         orders[orderIndex].shipping_tracking_number = updateData.shipping_tracking_number;
@@ -2600,14 +2600,14 @@ function initializeRealTimeOrderUpdates() {
                         orders[orderIndex].shipping_notes = updateData.shipping_notes;
                         orders[orderIndex].comment_details = updateData.comment_details;
                         orders[orderIndex].updated_at = new Date().toISOString();
-                        
+
                         localStorage.setItem('userOrders', JSON.stringify(orders));
-                        
+
                         // Update UI if on orders section
                         if (currentSection === 'orders') {
                             updateOrdersDisplay();
                         }
-                        
+
                         // Show notification
                         addLiveNotification(`📋 Sipariş #${updateData.orderId} kargo bilgileri güncellendi`, 'info');
                     }
@@ -2623,21 +2623,21 @@ function initializeRealTimeOrderUpdates() {
                 const updateData = JSON.parse(e.newValue || '{}');
                 if (updateData.action === 'status-updated') {
                     console.log(`🔄 Admin'den durum güncellesi: ${updateData.orderId} -> ${updateData.newStatus}`);
-                    
+
                     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
                     const orderIndex = orders.findIndex(o => String(o.id) === String(updateData.orderId));
-                    
+
                     if (orderIndex !== -1) {
                         orders[orderIndex].status = updateData.newStatus;
                         orders[orderIndex].updated_at = new Date().toISOString();
                         localStorage.setItem('userOrders', JSON.stringify(orders));
-                        
+
                         // Update UI
                         if (currentSection === 'orders') {
                             updateOrdersDisplay();
                         }
                         updateSpentBudget();
-                        
+
                         // Show notification
                         const statusText = getStatusText(updateData.newStatus);
                         addLiveNotification(`🔄 Sipariş #${updateData.orderId} durumu: ${statusText}`, 'info');
@@ -2680,20 +2680,20 @@ function initializeRealTimeOrderUpdates() {
                 const syncData = await response.json();
                 if (syncData.updates && syncData.updates.length > 0) {
                     console.log('📡 API\'den sipariş güncellemeleri alındı:', syncData.updates.length);
-                    
+
                     // Process updates
                     syncData.updates.forEach(update => {
                         const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
                         const orderIndex = orders.findIndex(o => String(o.id) === String(update.orderId));
-                        
+
                         if (orderIndex !== -1) {
                             Object.assign(orders[orderIndex], update.data);
                             orders[orderIndex].updated_at = new Date().toISOString();
                         }
-                        
+
                         localStorage.setItem('userOrders', JSON.stringify(orders));
                     });
-                    
+
                     // Update UI
                     if (currentSection === 'orders') {
                         updateOrdersDisplay();
