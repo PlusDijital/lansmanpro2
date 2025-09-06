@@ -3148,6 +3148,65 @@ function addPaymentNotification(status, message) {
     addNotification(title, message, status === 'success' ? 'success' : 'error');
 }
 
+// Alert fonksiyonu
+function showAlert(message, type = 'info') {
+    console.log(`📢 Alert (${type}):`, message);
+    
+    // Basit alert gösterimi
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type}`;
+    alertDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 12px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        z-index: 10000;
+        max-width: 400px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+    `;
+    
+    // Tip'e göre renk
+    switch(type) {
+        case 'success':
+            alertDiv.style.backgroundColor = '#28a745';
+            break;
+        case 'error':
+            alertDiv.style.backgroundColor = '#dc3545';
+            break;
+        case 'warning':
+            alertDiv.style.backgroundColor = '#ffc107';
+            alertDiv.style.color = '#000';
+            break;
+        default:
+            alertDiv.style.backgroundColor = '#17a2b8';
+    }
+    
+    alertDiv.textContent = message;
+    document.body.appendChild(alertDiv);
+    
+    // 5 saniye sonra kaldır
+    setTimeout(() => {
+        alertDiv.style.opacity = '0';
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.parentNode.removeChild(alertDiv);
+            }
+        }, 300);
+    }, 5000);
+}
+
+// Live bildirim ekle fonksiyonu
+function addLiveNotification(message, type = 'info') {
+    console.log(`📱 Live notification (${type}):`, message);
+    
+    // Bildirim sistemi için notification ekle
+    addNotification('Sistem Bildirimi', message, type);
+}
+
 console.log('✅ Dashboard başarıyla yüklendi!');
 
 // Live Support Ayarları Fonksiyonları
