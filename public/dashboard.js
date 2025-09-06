@@ -405,7 +405,7 @@ function updatePageTitle(sectionName) {
 }
 
 function handleSectionSpecificTasks(sectionName) {
-    switch(sectionName) {
+    switch(sectionname) {
         case 'dashboard':
             updateDashboardStats();
             break;
@@ -1967,664 +1967,80 @@ function initializeLiveChat() {
 }
 
 function initializeNotifications() {
-    console.log('🔔 Bildirimler başlatılıyor...');
+    // Add some sample notifications
+    addLiveNotification('Dashboard başarıyla yüklendi', 'success');
+    addLiveNotification('Yeni sipariş bildirimi aktif', 'info');
 
-    // Test bildirimleri ekle
-    addTestNotifications();
+    // Simulate real-time notifications every 30 seconds
+    setInterval(() => {
+        const messages = [
+            'Yeni sipariş alındı',
+            'Ödeme onaylandı',
+            'Review tamamlandı',
+            'Müşteri geri bildirimi alındı'
+        ];
+        const types = ['success', 'info', 'warning'];
+        const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+        const randomType = types[Math.floor(Math.random() * types.length)];
 
-    // Bildirim badge'ini güncelle
-    updateNotificationBadge();
-    loadNotifications();
-
-    // DOM yüklendikten sonra bekle
-    setTimeout(() => {
-        const notificationBtn = document.querySelector('.notification-btn, #notificationButton');
-        
-        if (notificationBtn) {
-            console.log('✅ Notification button found:', notificationBtn);
-            
-            // Event listener'ı ekle
-            notificationBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                console.log('🔔 Notification button clicked!');
-                toggleNotifications();
-            });
-
-            console.log('🔔 Notification button başarıyla yapılandırıldı');
-        } else {
-            console.error('❌ Notification button bulunamadı!');
-        }
-    }, 1000);
+        addLiveNotification(randomMessage, randomType);
+    }, 30000);
 }
 
-// Dashboard bildirim sistemi fonksiyonları (admin panelden adapte edildi)
-let dashboardNotifications = [];
-
-function toggleNotifications() {
-    console.log('🔔 toggleNotifications çağrıldı');
-    
-    let panel = document.getElementById('notificationPanel');
-    
-    if (!panel) {
-        // Panel yoksa oluştur
-        createNotificationPanel();
-        panel = document.getElementById('notificationPanel');
-    }
-
-    if (panel.style.display === 'none' || !panel.style.display) {
-        panel.style.display = 'block';
-        panel.classList.add('active');
-        console.log('✅ Notification panel açıldı');
-        markAllNotificationsAsRead();
-    } else {
-        panel.style.display = 'none';
-        panel.classList.remove('active');
-        console.log('✅ Notification panel kapatıldı');
-    }
-}
-
-function createNotificationPanel() {
-    const panelHTML = `
-        <div class="notification-panel" id="notificationPanel" style="position: fixed; top: 80px; right: 20px; width: 350px; max-height: 400px; background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); z-index: 9999; overflow-y: auto; display: none;">
-            <div class="notification-header" style="padding: 1rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
-                <h4 style="color: #00d4aa; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fas fa-bell"></i>
-                    Bildirimler
-                </h4>
-                <button onclick="closeNotifications()" style="background: none; border: none; color: #a0a0a0; cursor: pointer;">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="notification-list" id="notificationList" style="padding: 1rem;">
-                <div class="empty-notification" style="text-align: center; color: #a0a0a0; padding: 2rem;">
-                    <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
-                    <p>Henüz bildirim yok</p>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    document.body.insertAdjacentHTML('beforeend', panelHTML);
-    console.log('📋 Notification panel oluşturuldu');
-}
-
-function closeNotifications() {
-    const panel = document.getElementById('notificationPanel');
-    if (panel) {
-        panel.style.display = 'none';
-        panel.classList.remove('active');
-    }
-}
-
-function addDashboardNotification(type, message, orderId = null) {
-    const notification = {
-        id: Date.now(),
-        type: type,
-        message: message,
-        orderId: orderId,
-        timestamp: new Date(),
-        read: false
+// Live Support Ayarları Fonksiyonları
+function loadLiveSupportSettings() {
+    console.log('💬 Canlı destek ayarları yükleniyor...');
+    // Simüle edilmiş bir ayar çekimi
+    const settings = {
+        isEnabled: true, // Panelden gelen ayarlara göre burası dinamik olmalı
+        position: 'bottom-right',
+        apiKey: 'YOUR_API_KEY', // Gerçek API anahtarını buraya koyun
+        widgetColor: '#00d4aa'
     };
 
-    dashboardNotifications.unshift(notification);
-
-    // En fazla 20 bildirim sakla
-    if (dashboardNotifications.length > 20) {
-        dashboardNotifications = dashboardNotifications.slice(0, 20);
-    }
-
-    // LocalStorage'a kaydet
-    localStorage.setItem('user-notifications', JSON.stringify(dashboardNotifications));
-
-    updateNotificationDisplay();
-    updateNotificationBadge();
-
-    console.log('📢 Dashboard bildirimi eklendi:', message);
-}
-
-function updateNotificationDisplay() {
-    const list = document.getElementById('notificationList');
-    if (!list) return;
-
-    if (dashboardNotifications.length === 0) {
-        list.innerHTML = `
-            <div class="empty-notification" style="text-align: center; color: #a0a0a0; padding: 2rem;">
-                <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
-                <p>Henüz bildirim yok</p>
-            </div>
-        `;
-        return;
-    }
-
-    let html = '';
-    dashboardNotifications.forEach(notification => {
-        const timeAgo = getTimeAgo(notification.timestamp);
-        const typeIcon = notification.type === 'order' ? 'fas fa-shopping-cart' : 
-                        notification.type === 'success' ? 'fas fa-check-circle' : 
-                        notification.type === 'info' ? 'fas fa-info-circle' : 'fas fa-bell';
-        const typeColor = notification.type === 'order' ? '#00d4aa' : 
-                         notification.type === 'success' ? '#28a745' : 
-                         notification.type === 'info' ? '#17a2b8' : '#ffc107';
-
-        html += `
-            <div class="notification-item" style="padding: 0.75rem; margin-bottom: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 8px; border-left: 3px solid ${typeColor}; ${!notification.read ? 'background: rgba(0, 212, 170, 0.05);' : ''}">
-                <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
-                    <i class="${typeIcon}" style="color: ${typeColor}; margin-top: 0.25rem;"></i>
-                    <div style="flex: 1;">
-                        <p style="color: #ffffff; margin: 0 0 0.25rem 0; font-size: 0.9rem;">${notification.message}</p>
-                        <small style="color: #a0a0a0; font-size: 0.75rem;">${timeAgo}</small>
-                    </div>
-                </div>
-            </div>
-        `;
-    });
-
-    list.innerHTML = html;
-}
-
-function updateNotificationBadge() {
-    const badge = document.querySelector('.notification-badge');
-    if (!badge) return;
-
-    const unreadCount = dashboardNotifications.filter(n => !n.read).length;
-
-    if (unreadCount > 0) {
-        badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
-        badge.style.display = 'flex';
-    } else {
-        badge.style.display = 'none';
-    }
-}
-
-function markAllNotificationsAsRead() {
-    dashboardNotifications.forEach(n => n.read = true);
-    localStorage.setItem('user-notifications', JSON.stringify(dashboardNotifications));
-    updateNotificationDisplay();
-    updateNotificationBadge();
-}
-
-function loadNotifications() {
-    try {
-        const stored = localStorage.getItem('user-notifications');
-        if (stored) {
-            dashboardNotifications = JSON.parse(stored);
-            // Timestamp'leri Date objesine çevir
-            dashboardNotifications.forEach(n => {
-                if (typeof n.timestamp === 'string') {
-                    n.timestamp = new Date(n.timestamp);
-                }
-            });
+    // Bu ayarların gerçekten admin panelinden gelmesi sağlanmalı.
+    // Şimdilik hardcoded veya localStorage'dan okunabilir.
+    const adminSettings = localStorage.getItem('live-support-settings');
+    if (adminSettings) {
+        const parsedSettings = JSON.parse(adminSettings);
+        if (parsedSettings && parsedSettings.isEnabled !== undefined) {
+            Object.assign(settings, parsedSettings);
         }
-        updateNotificationDisplay();
-        updateNotificationBadge();
-    } catch (error) {
-        console.error('Bildirimler yüklenirken hata:', error);
-        dashboardNotifications = [];
-    }
-}
-
-function getTimeAgo(timestamp) {
-    const now = new Date();
-    const diff = now - timestamp;
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-
-    if (minutes < 1) return 'Az önce';
-    if (minutes < 60) return `${minutes} dk önce`;
-    if (hours < 24) return `${hours} sa önce`;
-    return `${days} gün önce`;
-}
-
-function addOrderNotification(order) {
-    const message = `🛒 Yeni sipariş oluşturuldu: ${order.platform?.toUpperCase()} - $${order.totalPrice}`;
-    addDashboardNotification('order', message, order.id);
-}
-
-function addWelcomeNotification() {
-    const message = '🎉 Dashboard\'a hoş geldiniz! İlk siparişinizi oluşturmaya hazırsınız.';
-    addDashboardNotification('success', message);
-}
-
-function addTestNotifications() {
-    // Test bildirimleri ekle
-    const testNotifications = [
-        {
-            id: 'test1',
-            title: '🎉 Hoş Geldiniz!',
-            message: 'Dashboard\'a başarıyla giriş yaptınız.',
-            type: 'success',
-            timestamp: new Date().toISOString(),
-            read: false
-        },
-        {
-            id: 'test2',
-            title: '📦 Sipariş Hatırlatması',
-            message: 'İlk siparişinizi vererek başlayabilirsiniz.',
-            type: 'info',
-            timestamp: new Date(Date.now() - 3600000).toISOString(),
-            read: false
-        },
-        {
-            id: 'test3',
-            title: '💰 Ödeme Seçenekleri',
-            message: 'Kripto para ile güvenli ödeme yapabilirsiniz.',
-            type: 'info',
-            timestamp: new Date(Date.now() - 7200000).toISOString(),
-            read: false
-        },
-        {
-            id: 'test4',
-            title: '🚀 Platform Desteği',
-            message: 'Etsy, eBay ve Fiverr platformlarını destekliyoruz.',
-            type: 'info',
-            timestamp: new Date(Date.now() - 10800000).toISOString(),
-            read: false
-        },
-        {
-            id: 'test5',
-            title: '⭐ Kaliteli Yorumlar',
-            message: 'Tüm yorumlarımız gerçek hesaplardan yapılır.',
-            type: 'success',
-            timestamp: new Date(Date.now() - 14400000).toISOString(),
-            read: false
-        },
-        {
-            id: 'test6',
-            title: '🎯 Hızlı Teslimat',
-            message: '24 saat express teslimat seçeneği mevcut.',
-            type: 'info',
-            timestamp: new Date(Date.now() - 18000000).toISOString(),
-            read: false
-        },
-        {
-            id: 'test7',
-            title: '💬 Destek Merkezi',
-            message: 'Sorularınız için 7/24 destek hizmetimiz aktif.',
-            type: 'info',
-            timestamp: new Date(Date.now() - 21600000).toISOString(),
-            read: false
-        }
-    ];
-
-    // Mevcut bildirimler varsa onları koru, yoksa test bildirimlerini ekle
-    const existing = localStorage.getItem('user-notifications');
-    if (!existing || JSON.parse(existing).length === 0) {
-        localStorage.setItem('user-notifications', JSON.stringify(testNotifications));
-        console.log('🔔 Test bildirimleri eklendi:', testNotifications.length);
-    }
-}
-
-function showAlert(message, type = 'info') {
-    const existingAlert = document.querySelector('.alert-notification');
-    if (existingAlert) {
-        existingAlert.remove();
     }
 
-    const alertDiv = document.createElement('div');
-    alertDiv.className = `alert-notification alert-${type}`;
-    alertDiv.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        z-index: 10000;
-        padding: 16px 20px;
-        border-radius: 8px;
-        color: white;
-        font-weight: 600;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-        transform: translateX(400px);
-        transition: transform 0.3s ease;
-    `;
-
-    switch(type) {
-        case 'success':
-            alertDiv.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
-            break;
-        case 'error':
-            alertDiv.style.background = 'linear-gradient(135deg, #dc3545, #e55a2e)';
-            break;
-        case 'warning':
-            alertDiv.style.background = 'linear-gradient(135deg, #ffc107, #fd7e14)';
-            break;
-        default:
-            alertDiv.style.background = 'linear-gradient(135deg, #17a2b8, #007bff)';
-    }
-
-    alertDiv.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
-            <span>${message}</span>
-            <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: white; font-size: 18px; cursor: pointer; padding: 0 0 0 8px;">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    `;
-
-    document.body.appendChild(alertDiv);
-
-    setTimeout(() => {
-        alertDiv.style.transform = 'translateX(0)';
-    }, 100);
-
-    setTimeout(() => {
-        if (alertDiv) {
-            alertDiv.style.transform = 'translateX(400px)';
-            setTimeout(() => {
-                if (alertDiv) alertDiv.remove();
-            }, 300);
-        }
-    }, 5000);
-}
-
-function showPaymentWhatsAppPopup(orderData, totalPrice) {
-    const modalHTML = `
-        <div class="whatsapp-payment-popup-overlay" id="whatsappPaymentPopup" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
-            <div class="whatsapp-payment-popup" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 500px; padding: 2rem; text-align: center; position: relative; animation: slideUp 0.3s ease;">
-                <div class="popup-icon" style="width: 80px; height: 80px; background: linear-gradient(135deg, #f7931a, #ff6b00); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 8px 30px rgba(247, 147, 26, 0.3);">
-                    <i class="fab fa-bitcoin" style="font-size: 2.5rem; color: white;"></i>
-                </div>
-
-                <h3 style="color: var(--text-primary); margin-bottom: 1rem; font-size: 1.5rem;">Siparişiniz Başarıyla Oluşturuldu! 🎉</h3>
-
-                <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
-                    Ödeme yönteminizi seçin ve güvenli ödemenizi tamamlayın.
-                </p>
-
-                <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
-                    <button onclick="startCryptoPayment('${orderData.id}', '${totalPrice}')" style="background: linear-gradient(135deg, #f7931a, #ff6b00); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(247, 147, 26, 0.3);">
-                        <i class="fab fa-bitcoin"></i>
-                        Kripto Para ile Öde
-                    </button>
-
-                    <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
-                        <i class="fab fa-whatsapp"></i>
-                        WhatsApp ile İletişim
-                    </button>
-                </div>
-
-                <div style="background: rgba(37, 211, 102, 0.1); border: 1px solid rgba(37, 211, 102, 0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;">
-                    <p style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">
-                        <i class="fas fa-phone" style="color: #25D366; margin-right: 0.5rem;"></i>
-                        Müşteri Hizmetleri
-                    </p>
-                    <p style="color: #25D366; font-size: 1.25rem; font-weight: 700; margin: 0;">
-                        0544 432 84 33
-                    </p>
-                </div>
-
-                <div style="display: flex; gap: 1rem; justify-content: center;">
-                    <button onclick="closePaymentWhatsAppPopup()" style="background: rgba(51, 51, 68, 0.4); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
-                        Daha Sonra
-                    </button>
-                </div>
-
-                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 1rem; margin-bottom: 0;">
-                    Siparişinizi "Siparişlerim" bölümünden takip edebilirsiniz.
-                </p>
-            </div>
-        </div>
-    `;
-
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-}
-
-function openPaymentWhatsApp() {
-    const message = "Merhaba! Siparişim için ödeme yapmak istiyorum.";
-    const phoneNumber = "905444328433";
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-    closePaymentWhatsAppPopup();
-}
-
-function closePaymentWhatsAppPopup() {
-    const popup = document.getElementById('whatsappPaymentPopup');
-    if (popup) {
-        popup.remove();
-    }
-}
-
-async function startCryptoPayment(orderId, amount) {
-    try {
-        const token = localStorage.getItem('trustreviewz_token');
-
-        showAlert('💰 Kripto ödeme oluşturuluyor...', 'info');
-
-        const response = await fetch('/api/payments/create-invoice', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                orderId: orderId,
-                amount: parseFloat(amount),
-                currency: 'USD'
-            })
-        });
-
-        const result = await response.json();
-        console.log('💳 Kripto ödeme yanıtı:', result);
-
-        if (result.success && result.payment_url) {
-            // Popup'ı kapat
-            closePaymentWhatsAppPopup();
-
-            showAlert('🚀 Ödeme sayfasına yönlendiriliyorsunuz...', 'success');
-
-            // 1 saniye bekle ve ardından yönlendir
-            setTimeout(() => {
-                // Yeni sekmede ödeme sayfasını aç
-                const paymentWindow = window.open(result.payment_url, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-
-                if (!paymentWindow) {
-                    // Popup blocker varsa direkt yönlendir
-                    window.location.href = result.payment_url;
-                } else {
-                    console.log('✅ Ödeme sayfası yeni sekmede açıldı');
-                }
-
-                // Ödeme durumunu kontrol et
-                checkPaymentStatus(result.payment_id);
-            }, 1000);
-
-        } else {
-            throw new Error(result.error || 'Ödeme oluşturulamadı - URL alınamadı');
-        }
-
-    } catch (error) {
-        console.error('❌ Crypto payment error:', error);
-        showAlert('❌ Kripto ödeme oluşturulamadı: ' + error.message, 'error');
-    }
-}
-
-async function checkPaymentStatus(paymentId) {
-    const token = localStorage.getItem('trustreviewz_token');
-    let attempts = 0;
-    const maxAttempts = 60; // 5 dakika kontrol et
-
-    const checkInterval = setInterval(async () => {
-        try {
-            attempts++;
-
-            const response = await fetch(`/api/payments/status/${paymentId}`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-
-            const result = await response.json();
-
-            if (result.success) {
-                if (result.status === 'paid') {
-                    clearInterval(checkInterval);
-                    showAlert('🎉 Ödeme başarıyla tamamlandı! Siparişiniz işleme alındı.', 'success');
-                    updateOrdersDisplay();
-                    updateDashboardStats();
-                } else if (result.status === 'failed' || result.status === 'cancel') {
-                    clearInterval(checkInterval);
-                    showAlert('❌ Ödeme başarısız oldu. Lütfen tekrar deneyin.', 'error');
-                }
-            }
-
-            // 5 dakika sonra kontrol etmeyi bırak
-            if (attempts >= maxAttempts) {
-                clearInterval(checkInterval);
-            }
-
-        } catch (error) {
-            console.error('Payment status check error:', error);
-            if (attempts >= maxAttempts) {
-                clearInterval(checkInterval);
-            }
-        }
-    }, 5000); // Her 5 saniyede kontrol et
-}
-
-async function syncOrderToAdmin(orderData) {
-    try {
-        console.log('🔄 Sipariş admin paneline senkronize ediliyor:', orderData.id);
-
-        const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
-
-        const existingOrderIndex = adminOrders.findIndex(order => order.id === orderData.id);
-
-        if (existingOrderIndex !== -1) {
-            adminOrders[existingOrderIndex] = { ...adminOrders[existingOrderIndex], ...orderData };
-        } else {
-            adminOrders.unshift(orderData);
-        }
-
-        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
-
-        const syncSignal = {
-            action: 'order-created',
-            order: orderData,
-            timestamp: Date.now()
-        };
-        localStorage.setItem('admin-order-sync', JSON.stringify(syncSignal));
-
-        console.log('✅ Sipariş admin paneline senkronize edildi');
-
-    } catch (error) {
-        console.error('❌ Admin senkronizasyon hatası:', error);
-    }
-}
-
-function initializeAdminSync() {
-    console.log('🔄 Admin senkronizasyon başlatılıyor...');
-
-    window.addEventListener('storage', function(e) {
-        if (e.key === 'admin-progress-update') {
-            try {
-                const updateData = JSON.parse(e.newValue || '{}');
-                if (updateData.action === 'progress-update') {
-                    console.log('📊 Admin panelinden progress güncellemesi alındı:', updateData);
-
-                    // Local orders'ı güncelle
-                    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-                    const orderIndex = orders.findIndex(o => o.id == updateData.orderId);
-
-                    if (orderIndex !== -1) {
-                        orders[orderIndex].progress = updateData.progress;
-                        orders[orderIndex].status = updateData.status;
-                        localStorage.setItem('userOrders', JSON.stringify(orders));
-
-                        // UI'yi güncelle
-                        if (currentSection === 'orders') {
-                            updateOrdersDisplay();
-                        }
-                        updateDashboardStats();
-
-                        // Progress bildirimi
-                        if (updateData.progress >= 100) {
-                            showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
-                        }
-                    }
-                }
-            } catch (error) {
-                console.error('Progress update parse error:', error);
-            }
-        }
-
-        if (e.key === 'admin-order-sync') {
-            try {
-                const syncData = JSON.parse(e.newValue || '{}');
-                if (syncData.action === 'order-created') {
-                    console.log('📦 Admin panelinden yeni sipariş sinyali alındı');
-                    setTimeout(() => {
-                        updateOrdersDisplay();
-                        updateDashboardStats();
-                    }, 500);
-                }
-            } catch (error) {
-                console.error('Order sync parse error:', error);
-            }
-        }
-    });
-
-    console.log('✅ Admin senkronizasyon aktif');
-}
-
-function loadLiveSupportSettings() {
-    const settings = JSON.parse(localStorage.getItem('live-support-settings') || '{}');
-    const isEnabled = settings.enabled || false;
-
-    console.log('💬 Dashboard canlı destek ayarları yüklendi:', isEnabled);
-
-    updateLiveSupportUI({ enabled: isEnabled });
+    // UI'yi güncelle
+    updateLiveSupportUI(settings);
 }
 
 function updateLiveSupportUI(settings) {
-    const liveChatWidget = document.getElementById('liveChatWidget');
+    console.log('🎨 Canlı destek UI güncelleniyor:', settings);
+    const chatWidget = document.getElementById('liveChatWidget');
     const chatButton = document.querySelector('.chat-button');
 
-    console.log('🎛️ Canlı destek UI güncelleniyor:', settings.enabled);
-
-    if (liveChatWidget) {
-        if (settings.enabled) {
-            // Canlı destek aktif - göster
-            liveChatWidget.style.display = 'block';
-            liveChatWidget.style.visibility = 'visible';
-            liveChatWidget.style.opacity = '1';
-
-            // Chat button'a aktif stil ekle
-            if (chatButton) {
-                chatButton.style.animation = 'pulse 2s infinite';
-                chatButton.title = 'Canlı Destek - Aktif';
-            }
-
-            console.log('✅ Canlı destek butonu aktif ve görünür');
-        } else {
-            // Canlı destek pasif - tamamen gizle
-            liveChatWidget.style.display = 'none';
-            liveChatWidget.style.visibility = 'hidden';
-            liveChatWidget.style.opacity = '0';
-
-            // Chat window'u da kapat
-            const chatWindow = document.getElementById('chatWindow');
-            if (chatWindow && chatWindow.classList.contains('active')) {
-                chatWindow.classList.remove('active');
-            }
-
-            console.log('❌ Canlı destek butonu gizlendi');
-        }
+    if (!chatWidget || !chatButton) {
+        console.warn('Canlı destek widget veya butonu bulunamadı.');
+        return;
     }
 
-    // Footer'daki canlı destek linklerini de kontrol et
-    const liveSupportLinks = document.querySelectorAll('[onclick="startLiveChat()"], [onclick="openSupportModal()"]');
-    liveSupportLinks.forEach(link => {
-        if (settings.enabled) {
-            link.style.display = '';
-            link.style.pointerEvents = 'auto';
-            link.style.opacity = '1';
-        } else {
-            link.style.display = 'none';
-            link.style.pointerEvents = 'none';
-            link.style.opacity = '0';
+    if (settings.enabled) {
+        chatWidget.style.display = 'block';
+        chatButton.style.backgroundColor = settings.widgetColor || '#00d4aa';
+        chatButton.style.color = '#ffffff';
+
+        // Pozisyon ayarları (örneğin, sağ alt köşe)
+        if (settings.position === 'bottom-right') {
+            chatWidget.style.bottom = '20px';
+            chatWidget.style.right = '20px';
+        } else if (settings.position === 'bottom-left') {
+            chatWidget.style.bottom = '20px';
+            chatWidget.style.left = '20px';
         }
-    });
+
+        console.log('✅ Canlı destek aktif edildi.');
+    } else {
+        chatWidget.style.display = 'none';
+        console.log('✅ Canlı destek pasif edildi.');
+    }
 }
 
 function displayProductInfo(product) {
