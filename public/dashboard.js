@@ -405,7 +405,7 @@ function updatePageTitle(sectionName) {
 }
 
 function handleSectionSpecificTasks(sectionName) {
-    switch(sectionname) {
+    switch(sectionName) {
         case 'dashboard':
             updateDashboardStats();
             break;
