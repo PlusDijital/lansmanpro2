@@ -11,7 +11,7 @@ const orderRoutes = require('./routes/orders');
 const adminRoutes = require('./routes/admin');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 
 // Trust proxy for rate limiting
 app.set('trust proxy', 1);
@@ -464,10 +464,11 @@ function startServer(port = PORT, retries = 3) {
       console.error(`❌ Full error:`, error);
 
       if (error.code === 'EADDRINUSE' && retries > 0) {
-        console.log(`🔄 Port ${port} in use, trying port ${port + 1}...`);
+        const nextPort = parseInt(port) + 1;
+        console.log(`🔄 Port ${port} in use, trying port ${nextPort}...`);
         server.close();
         setTimeout(() => {
-          startServer(port + 1, retries - 1);
+          startServer(nextPort, retries - 1);
         }, 2000);
       } else if (retries <= 0) {
         console.error('❌ All port attempts failed. Exiting...');
