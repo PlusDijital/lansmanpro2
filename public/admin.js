@@ -3637,7 +3637,7 @@ function updateShippingInfo(orderId) {
         return;
     }
 
-    const commentCount = order.commentCount || order.comment_count || 5;
+    const commentCount = order.comment_count || order.commentCount || 5;
 
     const modalHTML = `
         <div class="shipping-modal-overlay" id="shippingModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; overflow-y: auto;">
@@ -4149,7 +4149,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #ffffff; font-weight: 700;">Kargo Durumu</span>
                                                 </div>
                                             </label>
-                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged();">
+                                            <select id="manualShippingStatus_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged();">
                                                 <option value="not_shipped">🔸 Henüz Kargoya Verilmedi</option>
                                                 <option value="preparing">📦 Hazırlanıyor</option>
                                                 <option value="shipped" selected>🚚 Kargoya Verildi</option>
@@ -4167,7 +4167,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #a0a0a0; font-size: 0.8rem; opacity: 0.7; font-weight: 400;">(Opsiyonel)</span>
                                                 </div>
                                             </label>
-                                            <textarea id="manualShippingNotes_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
+                                            <textarea id="shippingNotes_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
                                         </div>
                                     </div>
                                 </div>
