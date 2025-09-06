@@ -87,6 +87,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/products', require('./routes/products'));
 app.use('/api/payments', require('./routes/payments'));
+app.use('/api/email', require('./routes/email-test'));
 
 // Support tickets API routes
 app.post('/api/support/tickets', async (req, res) => {

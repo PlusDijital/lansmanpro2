@@ -1,6 +1,8 @@
+
 const express = require('express');
 const { getDatabase } = require('../config/database');
 const { authenticateToken } = require('../middleware/auth');
+const { sendEmail } = require('../config/email');
 const router = express.Router();
 
 // Get user orders
@@ -41,6 +43,14 @@ router.post('/', authenticateToken, async (req, res) => {
     );
 
     const newOrder = await db.get('SELECT * FROM orders WHERE id = ?', [result.lastID]);
+    
+    // Kullanıcı bilgilerini al
+    const user = await db.get('SELECT * FROM users WHERE id = ?', [req.user.userId]);
+
+    // Email gönder
+    if (user && user.email) {
+      await sendOrderConfirmationEmail(user, newOrder);
+    }
 
     res.status(201).json({
       message: 'Sipariş başarıyla oluşturuldu',
@@ -71,6 +81,12 @@ router.patch('/:id/status', authenticateToken, async (req, res) => {
     }
 
     const order = await db.get('SELECT * FROM orders WHERE id = ?', [orderId]);
+    const user = await db.get('SELECT * FROM users WHERE id = ?', [req.user.userId]);
+
+    // Progress/status değişikliği için email gönder
+    if (user && user.email) {
+      await sendOrderUpdateEmail(user, order);
+    }
 
     res.json({
       message: 'Sipariş durumu güncellendi',
@@ -82,6 +98,178 @@ router.patch('/:id/status', authenticateToken, async (req, res) => {
     res.status(500).json({ error: 'Sipariş güncellenemedi' });
   }
 });
+
+// Email Template Functions
+async function sendOrderConfirmationEmail(user, order) {
+  const deliveryTime = {
+    '3days': '3 gün',
+    '5days': '5 gün',
+    '7days': '7 gün'
+  };
+
+  const htmlTemplate = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Sipariş Onayı - Revumesh</title>
+    </head>
+    <body style="margin: 0; padding: 20px; font-family: Arial, sans-serif; background-color: #f8f9fa;">
+        <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center;">
+                <h1 style="margin: 0; font-size: 28px;">🎉 Sipariş Onayı</h1>
+                <p style="margin: 10px 0 0 0; opacity: 0.9;">Siparişiniz başarıyla oluşturuldu!</p>
+            </div>
+
+            <!-- Content -->
+            <div style="padding: 30px;">
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="margin: 0 0 15px 0; color: #333;">📋 Sipariş Detayları</h3>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="padding: 8px 0; color: #666; width: 40%;">Sipariş No:</td>
+                            <td style="padding: 8px 0; font-weight: bold;">#${order.id}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #666;">Platform:</td>
+                            <td style="padding: 8px 0; font-weight: bold; text-transform: uppercase;">${order.platform}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #666;">Yorum Sayısı:</td>
+                            <td style="padding: 8px 0; font-weight: bold;">${order.comment_count} adet</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #666;">Puan:</td>
+                            <td style="padding: 8px 0; font-weight: bold;">${'⭐'.repeat(order.rating)} (${order.rating}/5)</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #666;">Teslimat:</td>
+                            <td style="padding: 8px 0; font-weight: bold;">${deliveryTime[order.delivery_option] || order.delivery_option}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #666;">Toplam Tutar:</td>
+                            <td style="padding: 8px 0; font-weight: bold; color: #28a745; font-size: 18px;">$${order.total_price}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div style="background: #e7f3ff; border: 1px solid #b8daff; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                    <h4 style="margin: 0 0 10px 0; color: #004085;">💬 Özel Yorumunuz</h4>
+                    <p style="margin: 0; color: #004085; font-style: italic;">"${order.custom_comment}"</p>
+                </div>
+
+                ${order.keywords ? `
+                <div style="margin-bottom: 20px;">
+                    <h4 style="margin: 0 0 10px 0; color: #333;">🔍 Anahtar Kelimeler</h4>
+                    <p style="margin: 0; color: #666;">${order.keywords}</p>
+                </div>
+                ` : ''}
+
+                <div style="text-align: center; margin: 30px 0;">
+                    <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                        <strong style="color: #856404;">⏳ Sipariş durumunu takip etmek için dashboard'unuzu kontrol edin</strong>
+                    </div>
+                    <a href="${process.env.FRONTEND_URL || 'https://revumesh.com'}/dashboard" 
+                       style="display: inline-block; background: #667eea; color: white; padding: 12px 30px; text-decoration: none; border-radius: 8px; font-weight: bold;">
+                        📊 Dashboard'a Git
+                    </a>
+                </div>
+
+                <div style="border-top: 1px solid #eee; padding-top: 20px; text-align: center; color: #666; font-size: 14px;">
+                    <p>Sorularınız için bizimle iletişime geçebilirsiniz.</p>
+                    <p style="margin: 0;">
+                        📧 <a href="mailto:support@revumesh.com" style="color: #667eea;">support@revumesh.com</a> | 
+                        🌐 <a href="${process.env.FRONTEND_URL || 'https://revumesh.com'}" style="color: #667eea;">revumesh.com</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+  `;
+
+  await sendEmail(
+    user.email,
+    `🎉 Sipariş Onayı #${order.id} - Revumesh`,
+    htmlTemplate
+  );
+}
+
+async function sendOrderUpdateEmail(user, order) {
+  const statusMessages = {
+    'pending': { emoji: '⏳', text: 'Bekleniyor', color: '#ffc107' },
+    'processing': { emoji: '🔄', text: 'İşleniyor', color: '#17a2b8' },
+    'completed': { emoji: '✅', text: 'Tamamlandı', color: '#28a745' },
+    'cancelled': { emoji: '❌', text: 'İptal Edildi', color: '#dc3545' }
+  };
+
+  const statusInfo = statusMessages[order.status] || { emoji: '📋', text: order.status, color: '#6c757d' };
+
+  const htmlTemplate = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Sipariş Güncelleme - Revumesh</title>
+    </head>
+    <body style="margin: 0; padding: 20px; font-family: Arial, sans-serif; background-color: #f8f9fa;">
+        <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, ${statusInfo.color}, ${statusInfo.color}dd); color: white; padding: 30px; text-align: center;">
+                <h1 style="margin: 0; font-size: 28px;">${statusInfo.emoji} Sipariş Güncellemesi</h1>
+                <p style="margin: 10px 0 0 0; opacity: 0.9;">Sipariş #${order.id} durumu güncellendi</p>
+            </div>
+
+            <!-- Progress Bar -->
+            <div style="padding: 30px;">
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="margin: 0 0 15px 0; color: #333;">📊 İlerleme Durumu</h3>
+                    <div style="background: #e9ecef; height: 20px; border-radius: 10px; overflow: hidden; margin-bottom: 10px;">
+                        <div style="background: linear-gradient(90deg, #667eea, #764ba2); height: 100%; width: ${order.progress}%; transition: width 0.3s ease;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: bold; color: ${statusInfo.color};">${statusInfo.text}</span>
+                        <span style="font-weight: bold; color: #667eea;">${order.progress}%</span>
+                    </div>
+                </div>
+
+                ${order.progress === 100 ? `
+                <div style="background: #d4edda; border: 1px solid #c3e6cb; border-radius: 8px; padding: 20px; margin-bottom: 20px; text-align: center;">
+                    <h3 style="margin: 0 0 10px 0; color: #155724;">🎉 Siparişiniz Tamamlandı!</h3>
+                    <p style="margin: 0; color: #155724;">Tüm yorumlarınız başarıyla gönderildi. Teşekkür ederiz!</p>
+                </div>
+                ` : ''}
+
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="${process.env.FRONTEND_URL || 'https://revumesh.com'}/dashboard" 
+                       style="display: inline-block; background: #667eea; color: white; padding: 12px 30px; text-decoration: none; border-radius: 8px; font-weight: bold;">
+                        📊 Detayları Görüntüle
+                    </a>
+                </div>
+
+                <div style="border-top: 1px solid #eee; padding-top: 20px; text-align: center; color: #666; font-size: 14px;">
+                    <p>Sorularınız için bizimle iletişime geçebilirsiniz.</p>
+                    <p style="margin: 0;">
+                        📧 <a href="mailto:support@revumesh.com" style="color: #667eea;">support@revumesh.com</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+  `;
+
+  await sendEmail(
+    user.email,
+    `${statusInfo.emoji} Sipariş #${order.id} Güncellendi - ${statusInfo.text}`,
+    htmlTemplate
+  );
+}
 
 // Migrate existing orders from localStorage to database
 router.post('/migrate-existing', async (req, res) => {
