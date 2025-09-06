@@ -1695,24 +1695,42 @@ function updateOrdersDisplay() {
                     </div>
 
                     <div class="order-actions">
-                        <button class="btn-details" onclick="viewOrderDetails('${order.id}')" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
+                        <button class="btn-details" data-order-id="${order.id}" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
                             <i class="fas fa-eye"></i>
                             Detaylar
                         </button>
-                        <button class="btn-outline btn-small" onclick="downloadOrderReport('${order.id}')">
+                        <button class="btn-download-report btn-outline btn-small" data-order-id="${order.id}">
                             <i class="fas fa-download"></i>
                             Rapor
                         </button>
-                    </div>
+                    </div></old_str>
                 </div>
             `;
         });
 
         if (ordersContainer) {
             ordersContainer.innerHTML = ordersHTML;
+
+            // Add event listeners for order action buttons
+            const detailButtons = ordersContainer.querySelectorAll('.btn-details');
+            const downloadButtons = ordersContainer.querySelectorAll('.btn-download-report');
+
+            detailButtons.forEach(btn => {
+                const orderId = btn.getAttribute('data-order-id');
+                btn.addEventListener('click', function() {
+                    viewOrderDetails(orderId);
+                });
+            });
+
+            downloadButtons.forEach(btn => {
+                const orderId = btn.getAttribute('data-order-id');
+                btn.addEventListener('click', function() {
+                    downloadOrderReport(orderId);
+                });
+            });
         }
 
-        updateOrderStats(orders);
+        updateOrderStats(orders);</old_str>
 
     } catch (error) {
         console.error('❌ Sipariş görüntüleme hatası:', error);
@@ -1803,10 +1821,10 @@ function showOrderDetailsModal(order) {
                         <i class="fas fa-receipt" style="color: #00d4aa;"></i> 
                         Sipariş Detayları - #${order.id}
                     </h3>
-                    <button onclick="closeOrderDetailsModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(220, 53, 69, 0.1)'; this.style.color='#dc3545';" onmouseout="this.style.background='none'; this.style.color='#a0a0a0';">
+                    <button class="order-details-close-btn" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: all 0.3s ease;">
                         <i class="fas fa-times"></i>
                     </button>
-                </div>
+                </div></old_str>
 
                 <div class="modal-body" style="padding: 2rem;">
                     <div class="order-details-grid" style="display: grid; gap: 1.5rem;">
@@ -1950,16 +1968,16 @@ function showOrderDetailsModal(order) {
 
                 <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid rgba(51, 51, 68, 0.4); display: flex; justify-content: space-between; align-items: center; background: rgba(0, 212, 170, 0.02);">
                     <div style="display: flex; gap: 1rem;">
-                        <button onclick="downloadOrderReport('${order.id}')" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem;">
+                        <button class="download-report-btn" data-order-id="${order.id}" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-download"></i>
                             Rapor İndir
                         </button>
                     </div>
-                    <button onclick="closeOrderDetailsModal()" style="background: #00d4aa; color: #ffffff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem;">
+                    <button class="order-details-ok-btn" style="background: #00d4aa; color: #ffffff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fas fa-check"></i>
                         Tamam
                     </button>
-                </div>
+                </div></old_str>
             </div>
         </div>
     `;
@@ -1967,8 +1985,39 @@ function showOrderDetailsModal(order) {
     // Add modal to body
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 
-    // Add click outside to close
+    // Add event listeners for buttons
     const modal = document.getElementById('orderDetailsModal');
+    const closeBtn = modal.querySelector('.order-details-close-btn');
+    const okBtn = modal.querySelector('.order-details-ok-btn');
+    const downloadBtn = modal.querySelector('.download-report-btn');
+
+    // Close button event
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeOrderDetailsModal);
+        closeBtn.addEventListener('mouseenter', function() {
+            this.style.background = 'rgba(220, 53, 69, 0.1)';
+            this.style.color = '#dc3545';
+        });
+        closeBtn.addEventListener('mouseleave', function() {
+            this.style.background = 'none';
+            this.style.color = '#a0a0a0';
+        });
+    }
+
+    // OK button event
+    if (okBtn) {
+        okBtn.addEventListener('click', closeOrderDetailsModal);
+    }
+
+    // Download button event
+    if (downloadBtn) {
+        const orderId = downloadBtn.getAttribute('data-order-id');
+        downloadBtn.addEventListener('click', function() {
+            downloadOrderReport(orderId);
+        });
+    }
+
+    // Add click outside to close
     modal.addEventListener('click', function(e) {
         if (e.target === modal) {
             closeOrderDetailsModal();
@@ -1980,7 +2029,7 @@ function showOrderDetailsModal(order) {
         if (e.key === 'Escape') {
             closeOrderDetailsModal();
         }
-    });
+    });</old_str>
 }
 
 function closeOrderDetailsModal() {
