@@ -1706,9 +1706,6 @@ function updateOrdersDisplay() {
                     </div>
                 </div>
             `;
-        });</old_str>
-                </div>
-            `;
         });
 
         if (ordersContainer) {
@@ -1734,10 +1731,6 @@ function updateOrdersDisplay() {
         }
 
         updateOrderStats(orders);
-    } catch (error) {
-        console.error('❌ Sipariş görüntüleme hatası:', error);
-        showAlert('Siparişler yüklenirken hata oluştu', 'error');</old_str>
-
     } catch (error) {
         console.error('❌ Sipariş görüntüleme hatası:', error);
         showAlert('Siparişler yüklenirken hata oluştu', 'error');
@@ -1796,11 +1789,11 @@ function updateOrderStats(orders) {
 
 function viewOrderDetails(orderId) {
     console.log('🔍 Sipariş detayı görüntüleniyor:', orderId);
-    
+
     try {
         const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         const order = orders.find(o => o.id === orderId);
-        
+
         if (!order) {
             showAlert('Sipariş bulunamadı!', 'error');
             return;
@@ -1828,14 +1821,7 @@ function showOrderDetailsModal(order) {
                 </div>
                 <div class="modal-body" style="padding: 2rem;">
                     <div class="order-details-grid" style="display: grid; gap: 1.5rem;">
-                        
-                        <!-- Genel Bilgiler -->
-                        <div class="detail-section">
-                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"></old_str>
 
-                <div class="modal-body" style="padding: 2rem;">
-                    <div class="order-details-grid" style="display: grid; gap: 1.5rem;">
-                        
                         <!-- Genel Bilgiler -->
                         <div class="detail-section">
                             <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
@@ -1961,7 +1947,7 @@ function showOrderDetailsModal(order) {
                                     <strong style="color: #a0a0a0;">Kullanıcı:</strong>
                                     <span style="color: #ffffff;">${order.user}</span>
                                     ` : ''}
-                                    
+
                                     ${order.userEmail ? `
                                     <strong style="color: #a0a0a0;">E-posta:</strong>
                                     <span style="color: #ffffff;">${order.userEmail}</span>
@@ -1985,9 +1971,6 @@ function showOrderDetailsModal(order) {
                         Tamam
                     </button>
                 </div>
-            </div>
-        </div>
-    `;</old_str>
             </div>
         </div>
     `;
@@ -2040,9 +2023,6 @@ function showOrderDetailsModal(order) {
             closeOrderDetailsModal();
         }
     });
-}
-
-function closeOrderDetailsModal() {</old_str>
 }
 
 function closeOrderDetailsModal() {
