@@ -1703,7 +1703,10 @@ function updateOrdersDisplay() {
                             <i class="fas fa-download"></i>
                             Rapor
                         </button>
-                    </div></old_str>
+                    </div>
+                </div>
+            `;
+        });</old_str>
                 </div>
             `;
         });
@@ -1730,7 +1733,10 @@ function updateOrdersDisplay() {
             });
         }
 
-        updateOrderStats(orders);</old_str>
+        updateOrderStats(orders);
+    } catch (error) {
+        console.error('❌ Sipariş görüntüleme hatası:', error);
+        showAlert('Siparişler yüklenirken hata oluştu', 'error');</old_str>
 
     } catch (error) {
         console.error('❌ Sipariş görüntüleme hatası:', error);
@@ -1790,11 +1796,6 @@ function updateOrderStats(orders) {
 
 function viewOrderDetails(orderId) {
     console.log('🔍 Sipariş detayı görüntüleniyor:', orderId);
-    showAlert('Sipariş detayları yakında eklenecek!', 'info');
-}
-
-function viewOrderDetails(orderId) {
-    console.log('🔍 Sipariş detayı görüntüleniyor:', orderId);
     
     try {
         const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
@@ -1824,7 +1825,13 @@ function showOrderDetailsModal(order) {
                     <button class="order-details-close-btn" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: all 0.3s ease;">
                         <i class="fas fa-times"></i>
                     </button>
-                </div></old_str>
+                </div>
+                <div class="modal-body" style="padding: 2rem;">
+                    <div class="order-details-grid" style="display: grid; gap: 1.5rem;">
+                        
+                        <!-- Genel Bilgiler -->
+                        <div class="detail-section">
+                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"></old_str>
 
                 <div class="modal-body" style="padding: 2rem;">
                     <div class="order-details-grid" style="display: grid; gap: 1.5rem;">
@@ -1977,7 +1984,10 @@ function showOrderDetailsModal(order) {
                         <i class="fas fa-check"></i>
                         Tamam
                     </button>
-                </div></old_str>
+                </div>
+            </div>
+        </div>
+    `;</old_str>
             </div>
         </div>
     `;
@@ -2029,7 +2039,10 @@ function showOrderDetailsModal(order) {
         if (e.key === 'Escape') {
             closeOrderDetailsModal();
         }
-    });</old_str>
+    });
+}
+
+function closeOrderDetailsModal() {</old_str>
 }
 
 function closeOrderDetailsModal() {
