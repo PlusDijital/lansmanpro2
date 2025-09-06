@@ -1,4 +1,3 @@
-
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -70,18 +69,17 @@ app.use('/api/', limiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Static files middleware - HTML dosyalarını serve et
-app.use(express.static('.', {
-  index: ['index.html'],
-  extensions: ['html', 'css', 'js'],
-  setHeaders: (res, filePath) => {
-    console.log('📁 Static file served:', filePath);
-    if (filePath.endsWith('.html')) {
-      res.setHeader('Cache-Control', 'no-cache');
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+// Static files middleware - public klasörünü öncelikli olarak serve et
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
+
+// Serve static files with explicit path logging
+app.use((req, res, next) => {
+    if (req.url.includes('.') && !req.url.includes('/api/')) {
+        console.log(`📁 Static file served: ${req.path}`);
     }
-  }
-}));
+    next();
+});
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -313,53 +311,62 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Root route - serve index.html
+// Root route - serve index.html from public directory
 app.get('/', (req, res) => {
   console.log('📱 Ana sayfa istendi:', req.url);
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
+// Serve index.html explicitly if requested
 app.get('/index.html', (req, res) => {
   console.log('📱 Index sayfa istendi:', req.url);
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Serve admin page
+// Admin ve dashboard sayfaları için public klasöründen serve et
 app.get('/admin.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'admin.html'));
+    res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
 app.get('/admin', (req, res) => {
-    res.sendFile(path.join(__dirname, 'admin.html'));
+    res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+app.get('/dashboard', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+app.get('/auth', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'auth.html'));
 });
 
 // Language-specific routes
 app.get('/tr', (req, res) => {
   console.log('📱 TR sayfa istendi:', req.url);
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.get('/de', (req, res) => {
   console.log('📱 DE sayfa istendi:', req.url);
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.get('/es', (req, res) => {
   console.log('📱 ES sayfa istendi:', req.url);
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Language-specific sub-routes
 app.get('/tr/*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.get('/de/*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.get('/es/*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Catch-all route for SPA routing - HTML dosyaları için
@@ -374,7 +381,8 @@ app.get('*', (req, res, next) => {
   // HTML dosyası istekleri için index.html serve et
   if (req.path.endsWith('.html') || !req.path.includes('.')) {
     console.log('📱 Serving index.html for:', req.path);
-    return res.sendFile(path.join(__dirname, 'index.html'));
+    // Ensure we serve from the public directory
+    return res.sendFile(path.join(__dirname, 'public', 'index.html'));
   }
 
   // Diğer static dosyalar için next()
