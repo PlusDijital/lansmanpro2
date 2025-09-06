@@ -3703,14 +3703,32 @@ function generateCommentDetailsHTML(commentCount) {
     let html = '';
     for (let i = 1; i <= commentCount; i++) {
         html += `
-            <div class="comment-detail-card" style="background: rgba(51, 51, 68, 0.3); border-radius: 12px; padding: 1.5rem; border: 1px solid rgba(0, 212, 170, 0.2);">
-                <h4 style="color: #00d4aa; margin: 0 0 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fas fa-comment"></i>
-                    ${i}. Yorum Detayları
-                </h4>
+            <div class="comment-detail-card" style="background: rgba(51, 51, 68, 0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; border: 2px solid rgba(51, 51, 68, 0.4); position: relative; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">
+                <!-- Header Section -->
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 2px solid rgba(255, 255, 255, 0.1);">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.25rem; box-shadow: 0 6px 20px rgba(0, 212, 170, 0.25);">
+                            ${i}
+                        </div>
+                        <div>
+                            <h4 style="color: #ffffff; margin: 0; font-size: 1.2rem; font-weight: 700;">${i}. Yorum Bilgileri</h4>
+                            <span style="color: #a0a0a0; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+                                <i class="fas fa-comment" style="color: #00d4aa;"></i>
+                                ${i}/${commentCount} - Yorum Detayı
+                            </span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 193, 7, 0.25)); border: 2px solid rgba(255, 193, 7, 0.4); border-radius: 25px; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="width: 10px; height: 10px; background: #ffc107; border-radius: 50%; animation: pulse 2s infinite;"></div>
+                            <span style="color: #ffc107; font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">⏳ Bekliyor</span>
+                        </div>
+                    </div>
+                </div>
 
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
-                    <div class="form-group">
+                <!-- Form Fields -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div style="position: relative;">
                         <label style="display: block; color: #a0a0a0; margin-bottom: 0.75rem; font-weight: 600; font-size: 0.95rem;">
                             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
                                 <div style="width: 30px; height: 30px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
@@ -3724,7 +3742,7 @@ function generateCommentDetailsHTML(commentCount) {
                         <input type="text" id="orderNumber_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; font-family: 'Courier New', monospace; transition: all 0.3s ease; box-shadow: none;" placeholder="örn: TR123456789" oninput="this.style.borderColor = this.value.trim() ? '#00d4aa' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(0, 212, 170, 0.1)' : 'none'; markFormChanged();">
                     </div>
 
-                    <div class="form-group">
+                    <div style="position: relative;">
                         <label style="display: block; color: #a0a0a0; margin-bottom: 0.75rem; font-weight: 600; font-size: 0.95rem;">
                             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
                                 <div style="width: 30px; height: 30px; background: linear-gradient(135deg, #17a2b8, #138496); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
@@ -3738,9 +3756,9 @@ function generateCommentDetailsHTML(commentCount) {
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
-                    <div class="form-group">
-                        <label style="display: block; color: #a0a0a0; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.95rem;">
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+                    <div>
+                        <label style="display: block; color: #a0a0a0; margin-bottom: 0.75rem; font-weight: 600; font-size: 0.95rem;">
                             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
                                 <div style="width: 30px; height: 30px; background: linear-gradient(135deg, #6c757d, #5a6268); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
                                     <i class="fas fa-shipping-fast" style="color: white; font-size: 0.8rem;"></i>
@@ -3756,9 +3774,8 @@ function generateCommentDetailsHTML(commentCount) {
                             <option value="delivered">✅ Teslim Edildi</option>
                         </select>
                     </div>
-
-                    <div class="form-group">
-                        <label style="display: block; color: #a0a0a0; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.95rem;">
+                    <div>
+                        <label style="display: block; color: #a0a0a0; margin-bottom: 0.75rem; font-weight: 600; font-size: 0.95rem;">
                             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
                                 <div style="width: 30px; height: 30px; background: linear-gradient(135deg, #6c757d, #5a6268); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
                                     <i class="fas fa-sticky-note" style="color: white; font-size: 0.8rem;"></i>
@@ -4090,9 +4107,7 @@ function showOrderDetailsModal(order) {
                         </div>
                         ` : ''}
                     </div>
-                </div>
 
-                <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color);">
                     <!-- Manual Order Info Section -->
                     <div class="manual-order-info" style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
                         <h4 style="color: #00d4aa; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; font-size: 1.2rem; font-weight: 700;">
@@ -4113,12 +4128,16 @@ function showOrderDetailsModal(order) {
 
                             if (commentCount === 0) {
                                 return `
-                                <div style="text-align: center; padding: 3rem; background: linear-gradient(135deg, rgba(255, 193, 7, 0.08), rgba(255, 193, 7, 0.15)); border: 2px dashed rgba(255, 193, 7, 0.3); border-radius: 16px;">
-                                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem; border: 3px solid rgba(255, 193, 7, 0.3); animation: pulse 2s infinite;">
-                                        <i class="fas fa-comment-slash" style="font-size: 2.5rem; color: #ffc107;"></i>
+                                <div style="text-align: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                                    <div style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem;">
+                                        <p style="color: #00d4aa; margin: 0 0 0.5rem 0; font-size: 0.9rem; font-weight: 600;">
+                                            <i class="fas fa-user-cog" style="margin-right: 0.5rem;"></i>
+                                            Admin Görev Alanı
+                                        </p>
+                                        <p style="color: #a0a0a0; margin: 0; font-size: 0.8rem; line-height: 1.4;">
+                                            Her yorum için sipariş numarası ve kargo takip bilgilerini girerek müşteri memnuniyetini artırın
+                                        </p>
                                     </div>
-                                    <h4 style="color: #ffffff; margin-bottom: 1rem; font-size: 1.3rem; font-weight: 600;">Henüz Yorum Bilgisi Yok</h4>
-                                    <p style="color: #a0a0a0; margin: 0; line-height: 1.6; font-size: 1rem;">Bu sipariş için henüz yorum sayısı belirtilmemiş.<br>Sipariş başlatıldığında yorum detayları burada görünecek.</p>
                                 </div>
                                 `;
                             }
@@ -4183,7 +4202,7 @@ function showOrderDetailsModal(order) {
                                                 </div>
                                                 <small style="color: #a0a0a0; opacity: 0.8; line-height: 1.4;">Müşteriye gösterilecek sipariş numarası</small>
                                             </label>
-                                            <input type="text" id="manualOrderNumber_${order.id}_${i}" value="${currentOrderNumber}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid ${currentOrderNumber ? '#00d4aa' : 'rgba(51, 51, 68, 0.6)'}; border-radius: 12px; color: #ffffff; font-size: 1rem; font-family: 'Courier New', monospace; transition: all 0.3s ease; box-shadow: ${currentOrderNumber ? '0 0 0 3px rgba(0, 212, 170, 0.1)' : 'none'};" placeholder="örn: TR123456789" oninput="this.style.borderColor = this.value.trim() ? '#00d4aa' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(0, 212, 170, 0.1)' : 'none'; markFormChanged();">
+                                            <input type="text" id="orderNumber_${i}" value="${currentOrderNumber}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid ${currentOrderNumber ? '#00d4aa' : 'rgba(51, 51, 68, 0.6)'}; border-radius: 12px; color: #ffffff; font-size: 1rem; font-family: 'Courier New', monospace; transition: all 0.3s ease; box-shadow: ${currentOrderNumber ? '0 0 0 3px rgba(0, 212, 170, 0.1)' : 'none'};" placeholder="örn: TR123456789" oninput="this.style.borderColor = this.value.trim() ? '#00d4aa' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(0, 212, 170, 0.1)' : 'none'; markFormChanged();">
                                         </div>
 
                                         <div style="position: relative;">
@@ -4196,7 +4215,7 @@ function showOrderDetailsModal(order) {
                                                 </div>
                                                 <small style="color: #a0a0a0; opacity: 0.8; line-height: 1.4;">Kargo şirketi takip numarası</small>
                                             </label>
-                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="${currentTrackingNumber}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid ${currentTrackingNumber ? '#17a2b8' : 'rgba(51, 51, 68, 0.6)'}; border-radius: 12px; color: #ffffff; font-size: 1rem; font-family: 'Courier New', monospace; transition: all 0.3s ease; box-shadow: ${currentTrackingNumber ? '0 0 0 3px rgba(23, 162, 184, 0.1)' : 'none'};" placeholder="örn: 1234567890123" oninput="this.style.borderColor = this.value.trim() ? '#17a2b8' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(23, 162, 184, 0.1)' : 'none'; markFormChanged();">
+                                            <input type="text" id="manualTrackingNumber_${i}" value="${currentTrackingNumber}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid ${currentTrackingNumber ? '#17a2b8' : 'rgba(51, 51, 68, 0.6)'}; border-radius: 12px; color: #ffffff; font-size: 1rem; font-family: 'Courier New', monospace; transition: all 0.3s ease; box-shadow: ${currentTrackingNumber ? '0 0 0 3px rgba(23, 162, 184, 0.1)' : 'none'};" placeholder="örn: 1234567890123" oninput="this.style.borderColor = this.value.trim() ? '#17a2b8' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(23, 162, 184, 0.1)' : 'none'; markFormChanged();">
                                         </div>
                                     </div>
 
@@ -4210,7 +4229,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #ffffff; font-weight: 700;">Kargo Durumu</span>
                                                 </div>
                                             </label>
-                                            <select id="manualShippingStatus_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged();">
+                                            <select id="shippingStatus_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged();">
                                                 <option value="not_shipped">🔸 Henüz Kargoya Verilmedi</option>
                                                 <option value="preparing">📦 Hazırlanıyor</option>
                                                 <option value="shipped" selected>🚚 Kargoya Verildi</option>
@@ -4228,7 +4247,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #a0a0a0; font-size: 0.8rem; opacity: 0.7; font-weight: 400;">(Opsiyonel)</span>
                                                 </div>
                                             </label>
-                                            <textarea id="shippingNotes_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
+                                            <textarea id="shippingNotes_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
                                         </div>
                                     </div>
                                 </div>

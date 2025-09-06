@@ -2052,8 +2052,12 @@ function showOrderDetailsModal(order) {
                                                 ` : ''}
                                             ` : `
                                                 <div style="text-align: center; padding: 2rem; color: #a0a0a0;">
-                                                    <i class="fas fa-clock" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
-                                                    <p style="margin: 0;">Henüz manuel bilgi girilmedi</p>
+                                                    <i class="fas fa-clock" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5; color: #00d4aa;"></i>
+                                                    <h4 style="margin: 0 0 0.5rem 0; color: #ffffff; font-size: 1rem;">Sipariş İşleme Alındı</h4>
+                                                    <p style="margin: 0; line-height: 1.5; font-size: 0.9rem;">Yorumunuz işleme alınmıştır. Kargo ve takip bilgileri admin tarafından en kısa sürede güncellenecektir.</p>
+                                                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(0, 212, 170, 0.1); border-radius: 8px; border: 1px solid rgba(0, 212, 170, 0.2);">
+                                                        <small style="color: #00d4aa; font-weight: 600;">💡 Bu bilgiler hazır olduğunda size bildirim gönderilecektir</small>
+                                                    </div>
                                                 </div>
                                             `}
                                         </div>
