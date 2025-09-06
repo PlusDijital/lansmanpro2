@@ -436,9 +436,15 @@ function startServer(port = PORT, retries = 3) {
     console.log(`🚀 Revumesh Backend Server running on port ${port}`);
     console.log(`📊 Health check: http://0.0.0.0:${port}/api/health`);
     console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:' + port}`);
-    console.log(`🌐 Repl URL: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
+    
+    // Get actual Replit environment variables
+    const replSlug = process.env.REPL_SLUG || process.env.REPLIT_SLUG || 'revumesh-backend';
+    const replOwner = process.env.REPL_OWNER || process.env.REPLIT_OWNER || 'plusdijital54';
+    
+    console.log(`🌐 Repl URL: https://${replSlug}.${replOwner}.replit.dev`);
     console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
-    console.log(`🔗 Web interface: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
+    console.log(`🔗 Web interface: https://${replSlug}.${replOwner}.replit.dev`);
+    console.log(`🔧 Port ${port} -> External Port 80`);
 
     // Prevent multiple instances
     process.title = `revumesh-server-${port}`;
