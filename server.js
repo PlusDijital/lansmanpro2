@@ -430,48 +430,36 @@ function killExistingProcesses() {
 
 // Function to start server with retry mechanism
 function startServer(port = PORT, retries = 3) {
-  // Kill existing processes before starting
-  killExistingProcesses();
+  console.log(`🔄 Starting server on port ${port}...`);
   
-  // Wait a moment for processes to fully terminate
-  setTimeout(() => {
-    const server = app.listen(port, '0.0.0.0', () => {
-      console.log(`🚀 Revumesh Backend Server running on port ${port}`);
-      console.log(`📊 Health check: http://0.0.0.0:${port}/api/health`);
-      console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:' + port}`);
-      console.log(`🌐 Repl URL: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
-      console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
-      console.log(`🔗 Web interface: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
+  const server = app.listen(port, '0.0.0.0', () => {
+    console.log(`🚀 Revumesh Backend Server running on port ${port}`);
+    console.log(`📊 Health check: http://0.0.0.0:${port}/api/health`);
+    console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:' + port}`);
+    console.log(`🌐 Repl URL: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
+    console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
+    console.log(`🔗 Web interface: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
 
-      // Prevent multiple instances
-      process.title = `revumesh-server-${port}`;
-    });
+    // Prevent multiple instances
+    process.title = `revumesh-server-${port}`;
+  });
 
-    server.on('error', (error) => {
-      console.error(`❌ Server error on port ${port}:`, error.message);
+  server.on('error', (error) => {
+    console.error(`❌ Server error on port ${port}:`, error.message);
 
-      if (error.code === 'EADDRINUSE' && retries > 0) {
-        // Try a different approach - use a random available port
-        const newPort = port + Math.floor(Math.random() * 1000) + 1;
-        console.log(`🔄 Port ${port} in use, trying port ${newPort}...`);
+    if (error.code === 'EADDRINUSE' && retries > 0) {
+      console.log(`🔄 Port ${port} in use, trying port ${port + 1}...`);
+      server.close();
+      setTimeout(() => {
+        startServer(port + 1, retries - 1);
+      }, 1000);
+    } else if (retries <= 0) {
+      console.error('❌ All port attempts failed. Exiting...');
+      process.exit(1);
+    }
+  });
 
-        if (newPort > 65535) {
-          console.error('❌ Geçerli port aralığı aşıldı');
-          process.exit(1);
-        }
-        server.close();
-
-        setTimeout(() => {
-          startServer(newPort, retries - 1);
-        }, 2000);
-      } else if (retries <= 0) {
-        console.error('❌ All port attempts failed. Exiting...');
-        process.exit(1);
-      }
-    });
-
-    return server;
-  }, 1000);
+  return server;
 }
 
 // Start server with retry mechanism
