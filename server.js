@@ -428,47 +428,73 @@ function killExistingProcesses() {
   }
 }
 
+// Debug startup
+console.log('🚀 Revumesh Server Starting...');
+console.log('📁 Current working directory:', process.cwd());
+console.log('🔢 Node version:', process.version);
+console.log('🌐 Environment:', process.env.NODE_ENV || 'development');
+
 // Function to start server with retry mechanism
 function startServer(port = PORT, retries = 3) {
-  console.log(`🔄 Starting server on port ${port}...`);
+  console.log(`🔄 Attempting to start server on port ${port}...`);
   
-  const server = app.listen(port, '0.0.0.0', () => {
-    console.log(`🚀 Revumesh Backend Server running on port ${port}`);
-    console.log(`📊 Health check: http://0.0.0.0:${port}/api/health`);
-    console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:' + port}`);
-    
-    // Get actual Replit environment variables
-    const replSlug = process.env.REPL_SLUG || process.env.REPLIT_SLUG || 'revumesh-backend';
-    const replOwner = process.env.REPL_OWNER || process.env.REPLIT_OWNER || 'plusdijital54';
-    
-    console.log(`🌐 Repl URL: https://${replSlug}.${replOwner}.replit.dev`);
-    console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
-    console.log(`🔗 Web interface: https://${replSlug}.${replOwner}.replit.dev`);
-    console.log(`🔧 Port ${port} -> External Port 80`);
+  try {
+    const server = app.listen(port, '0.0.0.0', () => {
+      console.log(`🚀 ✅ Revumesh Backend Server running on port ${port}`);
+      console.log(`📊 Health check: http://0.0.0.0:${port}/api/health`);
+      console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:' + port}`);
+      
+      // Get actual Replit environment variables
+      const replSlug = process.env.REPL_SLUG || process.env.REPLIT_SLUG || 'revumesh-backend';
+      const replOwner = process.env.REPL_OWNER || process.env.REPLIT_OWNER || 'plusdijital54';
+      
+      console.log(`🌐 Repl URL: https://${replSlug}.${replOwner}.replit.dev`);
+      console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
+      console.log(`🔗 Web interface: https://${replSlug}.${replOwner}.replit.dev`);
+      console.log(`🔧 Port ${port} -> External Port 80`);
+      console.log(`🎯 Server is ready and accepting connections!`);
 
-    // Prevent multiple instances
-    process.title = `revumesh-server-${port}`;
-  });
+      // Prevent multiple instances
+      process.title = `revumesh-server-${port}`;
+    });
 
-  server.on('error', (error) => {
-    console.error(`❌ Server error on port ${port}:`, error.message);
+    server.on('error', (error) => {
+      console.error(`❌ Server error on port ${port}:`, error.message);
+      console.error(`❌ Error code:`, error.code);
+      console.error(`❌ Full error:`, error);
 
-    if (error.code === 'EADDRINUSE' && retries > 0) {
-      console.log(`🔄 Port ${port} in use, trying port ${port + 1}...`);
-      server.close();
-      setTimeout(() => {
-        startServer(port + 1, retries - 1);
-      }, 1000);
-    } else if (retries <= 0) {
-      console.error('❌ All port attempts failed. Exiting...');
-      process.exit(1);
-    }
-  });
+      if (error.code === 'EADDRINUSE' && retries > 0) {
+        console.log(`🔄 Port ${port} in use, trying port ${port + 1}...`);
+        server.close();
+        setTimeout(() => {
+          startServer(port + 1, retries - 1);
+        }, 2000);
+      } else if (retries <= 0) {
+        console.error('❌ All port attempts failed. Exiting...');
+        process.exit(1);
+      }
+    });
 
-  return server;
+    return server;
+  } catch (error) {
+    console.error('❌ Critical error starting server:', error);
+    process.exit(1);
+  }
 }
 
+// Add process error handlers
+process.on('uncaughtException', (error) => {
+  console.error('❌ Uncaught Exception:', error);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
+  process.exit(1);
+});
+
 // Start server with retry mechanism
+console.log('🎯 Starting server initialization...');
 const server = startServer();
 
 process.on('SIGTERM', () => {
