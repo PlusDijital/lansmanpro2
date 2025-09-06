@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com data:; img-src 'self' data: https:;"></meta>
+    <title>TrustReviewz - Admin Panel</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="admin-login-screen" class="login-overlay">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h2>Admin Panel</h2>
+                    <p>TrustReviewz Yönetim Paneli</p>
+                </div>
+            </div>
+
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-username">Kullanıcı Adı</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="admin-username" placeholder="Admin kullanıcı adı" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-password">Şifre</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="admin-password" placeholder="Admin şifresi" required>
+                        <button type="button" class="password-toggle" onclick="toggleAdminPassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Giriş Yap
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-main-container" class="admin-dashboard" style="display: none;">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="logo-text">TrustReviewz</div>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Genel Ayarlar</div>
+
+                    <a href="#" class="nav-item active" data-section="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-section="users">
+                        <i class="fas fa-users"></i>
+                        <span>Kullanıcılar</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-section="new-members">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Yeni Üyeler</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-section="orders">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Siparişler</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-section="content">
+                        <i class="fas fa-edit"></i>
+                        <span>İçerik Yönetimi</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-section="packages">
+                        <i class="fas fa-box"></i>
+                        <span>Paket Yönetimi</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-section="delivery">
+                        <i class="fas fa-shipping-fast"></i>
+                        <span>Teslimat Ayarları</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-section="live-support">
+                        <i class="fas fa-comments"></i>
+                        <span>Canlı Destek</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Destek</div>
+
+                    <a href="#" class="nav-item" data-section="live-chat">
+                        <i class="fas fa-comments"></i>
+                        <span>Canlı Destek</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-section="tickets">
+                        <i class="fas fa-ticket-alt"></i>
+                        <span>Destek Talepleri</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Sayfa Yönetimi</div>
+
+                    <a href="#" class="nav-item" data-section="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Site Ayarları</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-section="seo">
+                        <i class="fas fa-search"></i>
+                        <span>SEO Ayarları</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="index.html" class="back-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Siteye Dön</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Real-time Notifications Panel (moved outside sidebar) -->
+        <div class="notification-panel" id="adminNotificationPanel" style="position: fixed; top: 80px; right: 20px; width: 350px; max-height: 400px; background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); z-index: 9999; overflow-y: auto; display: none;">
+            <div class="notification-header" style="padding: 1rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                <h4 style="color: #00d4aa; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-bell"></i>
+                    Canlı Bildirimler
+                </h4>
+                <button onclick="closeAdminNotifications()" style="background: none; border: none; color: #a0a0a0; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="notification-list" id="adminNotificationList" style="padding: 1rem;">
+                <div class="empty-notification" style="text-align: center; color: #a0a0a0; padding: 2rem;">
+                    <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                    <p>Henüz bildirim yok</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-outline" onclick="toggleAdminNotifications()" style="position: relative;">
+                        <i class="fas fa-bell"></i>
+                        <span id="adminNotificationBadge" class="notification-badge" style="position: absolute; top: -5px; right: -5px; background: #ff4757; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: none; align-items: center; justify-content: center;">0</span>
+                    </button>
+                    <button class="btn btn-primary" id="save-btn">
+                        <i class="fas fa-save"></i>
+                        Kaydet
+                    </button>
+                    <button class="btn btn-outline" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Çıkış
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="content-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number" id="admin-total-users">0</div>
+                                <div class="stat-label">Toplam Kullanıcı</div>
+                                <div class="stat-change positive">+12% bu ay</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number" id="admin-total-orders">0</div>
+                                <div class="stat-label">Toplam Sipariş</div>
+                                <div class="stat-change positive">+8% bu ay</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number" id="admin-total-revenue">$0</div>
+                                <div class="stat-label">Toplam Gelir</div>
+                                <div class="stat-change positive">+15% bu ay</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number" id="admin-total-comments">0</div>
+                                <div class="stat-label">Toplam Yorum</div>
+                                <div class="stat-change positive">+20% bu ay</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="activity-section">
+                        <div class="activity-card">
+                            <h3>Son Aktiviteler</h3>
+                            <div class="activity-list" id="admin-activity-list">
+                                <!-- Activities will be loaded here -->
+                            </div>
+                        </div>
+
+                        <div class="quick-actions-card">
+                            <h3>Hızlı İşlemler</h3>
+                            <div class="quick-actions">
+                                <a href="#" class="quick-action-btn" data-section="new-members">
+                                    <i class="fas fa-user-plus"></i>
+                                    <span>Yeni Üyeler</span>
+                                </a>
+                                <a href="#" class="quick-action-btn" data-section="orders">
+                                    <i class="fas fa-eye"></i>
+                                    <span>Siparişleri Görüntüle</span>
+                                </a>
+                                <a href="#" class="quick-action-btn" data-section="live-chat">
+                                    <i class="fas fa-comments"></i>
+                                    <span>Canlı Destek</span>
+                                </a>
+                                <a href="#" class="quick-action-btn" data-section="settings">
+                                    <i class="fas fa-cog"></i>
+                                    <span>Ayarları Düzenle</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New Members Section -->
+                <div id="new-members" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Yeni Üyeler</h2>
+                            <p class="section-subtitle">Son 7 gün içinde kayıt olan üyeleri görüntüleyin</p>
+                        </div>
+                        <div class="new-members-stats">
+                            <div class="stat-badge">
+                                <span class="stat-number" id="new-members-today">0</span>
+                                <span class="stat-label">Bugün</span>
+                            </div>
+                            <div class="stat-badge">
+                                <span class="stat-number" id="new-members-week">0</span>
+                                <span class="stat-label">Bu Hafta</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="new-members-container">
+                        <div class="new-members-filters">
+                            <div class="filter-group">
+                                <button class="filter-btn active" data-filter="all">
+                                    <i class="fas fa-users"></i>
+                                    Tümü
+                                </button>
+                                <button class="filter-btn" data-filter="today">
+                                    <i class="fas fa-calendar-day"></i>
+                                    Bugün
+                                </button>
+                                <button class="filter-btn" data-filter="week">
+                                    <i class="fas fa-calendar-week"></i>
+                                    Bu Hafta
+                                </button>
+                                <button class="filter-btn" data-filter="pending">
+                                    <i class="fas fa-clock"></i>
+                                    Onay Bekleyen
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="new-members-grid" id="new-members-grid">
+                            <!-- New members will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Section -->
+                <div id="users" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Kullanıcı Yönetimi</h2>
+                            <p class="section-subtitle">Kayıtlı kullanıcıları görüntüleyin ve yönetin</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="showAddUserModal()">
+                            <i class="fas fa-plus"></i>
+                            Yeni Kullanıcı
+                        </button>
+                    </div>
+
+                    <div class="users-table-container">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Kullanıcı</th>
+                                    <th>İletişim</th>
+                                    <th>Plan</th>
+                                    <th>Kayıt Tarihi</th>
+                                    <th>Durum</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Orders Section -->
+                <div id="orders" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Sipariş Yönetimi</h2>
+                            <p class="section-subtitle">Kullanıcı siparişlerini görüntüleyin ve yönetin</p>
+                        </div>
+                    </div>
+
+                    <div class="orders-stats">
+                        <div class="order-stat-card">
+                            <div class="order-stat-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="order-stat-info">
+                                <h3 id="admin-orders-total">0</h3>
+                                <p>Toplam Sipariş</p>
+                            </div>
+                        </div>
+
+                        <div class="order-stat-card">
+                            <div class="order-stat-icon pending">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="order-stat-info">
+                                <h3 id="admin-orders-pending">0</h3>
+                                <p>Bekleyen</p>
+                            </div>
+                        </div>
+
+                        <div class="order-stat-card">
+                            <div class="order-stat-icon processing">
+                                <i class="fas fa-cog fa-spin"></i>
+                            </div>
+                            <div class="order-stat-info">
+                                <h3 id="admin-orders-processing">0</h3>
+                                <p>İşlemde</p>
+                            </div>
+                        </div>
+
+                        <div class="order-stat-card">
+                            <div class="order-stat-icon completed">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="order-stat-info">
+                                <h3 id="admin-orders-completed">0</h3>
+                                <p>Tamamlandı</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Siparişler Listesi -->
+                    <div id="admin-orders-container" class="admin-orders-list">
+                        <div class="loading-orders">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Siparişler yükleniyor...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Management Section -->
+                <div id="content" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>İçerik Yönetimi</h2>
+                            <p class="section-subtitle">Site içeriklerini düzenleyin</p>
+                        </div>
+                    </div>
+
+                    <div class="content-cards">
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3>Ana Sayfa İçeriği</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="hero-title">Ana Başlık</label>
+                                    <input type="text" id="hero-title" class="form-control" value="TrustReviewz ile E-ticaret Başarısı">
+                                </div>
+                                <div class="form-group">
+                                    <label for="hero-description">Ana Açıklama</label>
+                                    <textarea id="hero-description" class="form-control" rows="4">Etsy, eBay ve Fiverr'da satışlarınızı Artırın.</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3>Site Bilgileri</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="site-title">Site Başlığı</label>
+                                    <input type="text" id="site-title" class="form-control" value="TrustReviewz">
+                                </div>
+                                <div class="form-group">
+                                    <label for="site-description">Site Açıklaması</label>
+                                    <textarea id="site-description" class="form-control" rows="3">E-ticaret Platformlarında Mağazanızın Satışlarını Artırın.</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Chat Section -->
+                <div id="live-chat" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Canlı Destek</h2>
+                            <p class="section-subtitle">Aktif sohbetleri yönetin</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-stats">
+                        <div class="chat-stat-card">
+                            <div class="chat-stat-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <div class="chat-stat-info">
+                                <h3 id="chat-count">0</h3>
+                                <p>Aktif Sohbet</p>
+                            </div>
+                        </div>
+
+                        <div class="chat-stat-card">
+                            <div class="chat-stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="chat-stat-info">
+                                <h3 id="pending-chats">0</h3>
+                                <p>Bekleyen</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="active-chats-container">
+                        <!-- Active chats will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Tickets Section -->
+                <div id="tickets" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Destek Talepleri</h2>
+                            <p class="section-subtitle">Kullanıcı destek taleplerini yönetin</p>
+                        </div>
+                    </div>
+
+                    <div class="tickets-stats">
+                        <div class="ticket-stat-card">
+                            <div class="ticket-stat-icon">
+                                <i class="fas fa-ticket-alt"></i>
+                            </div>
+                            <div class="ticket-stat-info">
+                                <h3 id="total-tickets">0</h3>
+                                <p>Toplam Ticket</p>
+                            </div>
+                        </div>
+
+                        <div class="ticket-stat-card">
+                            <div class="ticket-stat-icon">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            <div class="ticket-stat-info">
+                                <h3 id="open-tickets">0</h3>
+                                <p>Açık Ticket</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="admin-tickets-container">
+                        <!-- Tickets will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Site Ayarları</h2>
+                            <p class="section-subtitle">Genel site ayarlarını düzenleyin</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-cards">
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3>İletişim Bilgileri</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="contact-email">E-posta Adresi</label>
+                                    <input type="email" id="contact-email" class="form-control" value="info@trustreviewz.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="contact-phone">Telefon Numarası</label>
+                                    <input type="tel" id="contact-phone" class="form-control" value="+90 XXX XXX XX XX">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Packages Section -->
+                <div id="packages" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Paket Yönetimi</h2>
+                            <p class="section-subtitle">Yorum paketleri ve fiyatlandırma ayarları</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="addNewPackage()">
+                            <i class="fas fa-plus"></i>
+                            Yeni Paket Ekle
+                        </button>
+                    </div>
+
+                    <div class="packages-container">
+                        <div class="packages-grid" id="packagesGrid">
+                            <!-- Packages will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Management Section -->
+                <div id="delivery" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Teslimat Süreleri Yönetimi</h2>
+                            <p class="section-subtitle">Teslimat sürelerini ve fiyatlarını yönetin</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="addNewDeliveryOption()">
+                            <i class="fas fa-plus"></i>
+                            Yeni Teslimat Seçeneği
+                        </button>
+                    </div>
+
+                    <div class="delivery-options-container">
+                        <div class="delivery-options-grid" id="deliveryOptionsGrid">
+                            <!-- Delivery options will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Support Settings Section -->
+                <div id="live-support" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Canlı Destek Ayarları</h2>
+                            <p class="section-subtitle">Dashboard canlı destek özelliklerini yönetin</p>
+                        </div>
+                    </div>
+
+                    <div class="live-support-cards">
+                        <div class="live-support-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-comments"></i> Canlı Destek Durumu</h3>
+                            </div>
+                            <div class="card-body">
+                                <!-- Ana Toggle - Büyük ve Görünür -->
+                                <div class="main-toggle-container">
+                                    <div class="main-toggle-header">
+                                        <h4>Dashboard Canlı Destek</h4>
+                                        <div class="status-indicator" id="liveSupportStatusIndicator">
+                                            <span class="status-dot offline"></span>
+                                            <span class="status-text">Pasif</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="main-toggle-wrapper">
+                                        <label class="main-toggle-label">
+                                            <input type="checkbox" id="liveSupportEnabled" class="main-toggle-checkbox">
+                                            <span class="main-toggle-slider"></span>
+                                        </label>
+                                        <div class="toggle-description">
+                                            <p><strong>Dashboard'da Canlı Destek Butonunu Göster/Gizle</strong></p>
+                                            <p class="help-text">Bu seçenek kapatıldığında dashboard'daki canlı destek butonu tamamen gizlenecek</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Ayarlar -->
+                                <div class="support-settings" id="supportSettings" style="display: none;">
+                                    <div class="form-group">
+                                        <label for="liveSupportMessage">Aktif Durum Mesajı</label>
+                                        <input type="text" id="liveSupportMessage" class="form-control" placeholder="Örn: Şu anda çevrimiçiyiz" value="Şu anda çevrimiçiyiz! Size nasıl yardımcı olabiliriz?">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="liveSupportOfflineMessage">Pasif Durum Mesajı</label>
+                                        <textarea id="liveSupportOfflineMessage" class="form-control" rows="3" placeholder="Canlı destek şu anda çevrimdışı. Lütfen ticket oluşturun.">Canlı destek şu anda çevrimdışı. Lütfen destek talebi oluşturun veya e-posta gönderin.</textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Anlık Önizleme -->
+                                <div class="preview-section">
+                                    <h5><i class="fas fa-eye"></i> Dashboard Önizleme</h5>
+                                    <div class="preview-box" id="liveSupportPreview">
+                                        <div class="preview-chat-button disabled">
+                                            <i class="fas fa-comments"></i>
+                                            <span>Canlı Destek (GİZLİ)</span>
+                                        </div>
+                                        <p class="preview-note">Canlı destek şu anda dashboard'da görünmüyor</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="live-support-card">
+                            <div class="card-header">
+                                <h3>Destek Saatleri</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="supportStartTime">Başlangıç Saati</label>
+                                    <input type="time" id="supportStartTime" class="form-control" value="09:00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="supportEndTime">Bitiş Saati</label>
+                                    <input type="time" id="supportEndTime" class="form-control" value="18:00">
+                                </div>
+                                <div class="form-group">
+                                    <label class="toggle-label">
+                                        <input type="checkbox" id="supportWeekendEnabled" class="toggle-checkbox">
+                                        <span class="toggle-slider"></span>
+                                        Hafta Sonu Destek
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEO Section -->
+                <div id="seo" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>SEO Ayarları</h2>
+                            <p class="section-subtitle">Arama motoru optimizasyonu ayarları</p>
+                        </div>
+                    </div>
+
+                    <div class="seo-cards">
+                        <div class="seo-card">
+                            <div class="card-header">
+                                <h3>Meta Bilgiler</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="meta-title">Meta Başlık</label>
+                                    <input type="text" id="meta-title" class="form-control" value="TrustReviewz - E-ticaret Başarısı">
+                                </div>
+                                <div class="form-group">
+                                    <label for="meta-description">Meta Açıklama</label>
+                                    <textarea id="meta-description" class="form-control" rows="3">Etsy, eBay ve Fiverr'da satışlarınızı artırın! Hemen Bize Ulaşın.</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
