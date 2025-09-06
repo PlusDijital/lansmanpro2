@@ -1717,7 +1717,11 @@ function updateOrdersDisplay() {
 
             detailButtons.forEach(btn => {
                 const orderId = btn.getAttribute('data-order-id');
-                btn.addEventListener('click', function() {
+                console.log('🔗 Event listener ekleniyor, Order ID:', orderId);
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('🖱️ Detay butonu tıklandı, Order ID:', orderId);
                     viewOrderDetails(orderId);
                 });
             });
@@ -1792,13 +1796,20 @@ function viewOrderDetails(orderId) {
 
     try {
         const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const order = orders.find(o => o.id === orderId);
+        console.log('📦 Mevcut siparişler:', orders.map(o => ({ id: o.id, type: typeof o.id })));
+        console.log('🔎 Aranan sipariş ID:', orderId, 'type:', typeof orderId);
+        
+        // ID'leri string olarak karşılaştır
+        const order = orders.find(o => String(o.id) === String(orderId));
 
         if (!order) {
+            console.error('❌ Sipariş bulunamadı! Aranan ID:', orderId);
+            console.error('❌ Mevcut sipariş ID\'leri:', orders.map(o => o.id));
             showAlert('Sipariş bulunamadı!', 'error');
             return;
         }
 
+        console.log('✅ Sipariş bulundu:', order);
         showOrderDetailsModal(order);
     } catch (error) {
         console.error('❌ Sipariş detayı yükleme hatası:', error);
