@@ -436,6 +436,7 @@ console.log('🌐 Environment:', process.env.NODE_ENV || 'development');
 
 // Function to start server with retry mechanism
 function startServer(port = PORT, retries = 3) {
+  port = parseInt(port); // Ensure port is always a number
   console.log(`🔄 Attempting to start server on port ${port}...`);
   
   try {
@@ -465,6 +466,10 @@ function startServer(port = PORT, retries = 3) {
 
       if (error.code === 'EADDRINUSE' && retries > 0) {
         const nextPort = parseInt(port) + 1;
+        if (nextPort > 65535) {
+          console.error('❌ Port range exceeded. Exiting...');
+          process.exit(1);
+        }
         console.log(`🔄 Port ${port} in use, trying port ${nextPort}...`);
         server.close();
         setTimeout(() => {
