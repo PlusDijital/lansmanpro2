@@ -2494,8 +2494,15 @@ function updateDashboardPackages(packages) {
         detail: { packages: packages, activePackages: activePackages } 
     }));
 
-    // Set a flag for dashboard to reload packages
+    // Set a flag for dashboard to reload packages with timestamp
     localStorage.setItem('packages-updated-flag', Date.now().toString());
+
+    // Dashboard'a paket güncellemesi bildir
+    localStorage.setItem('admin-packages-sync', JSON.stringify({
+        action: 'packages-updated',
+        activePackages: activePackages,
+        timestamp: Date.now()
+    }));
 
     console.log('✅ Dashboard paketleri güncellendi:', activePackages.length, 'aktif paket');
 }
@@ -2777,10 +2784,23 @@ function updateDashboardDeliveryOptions(deliveryOptions) {
     console.log('🚚 Dashboard teslimat seçenekleri güncelleniyor...', deliveryOptions.length, 'seçenek');
 
     // Store delivery options for dashboard.js to use
-    localStorage.setItem('dashboard-delivery-options', JSON.stringify(deliveryOptions.filter(opt => opt.active)));
+    const activeOptions = deliveryOptions.filter(opt => opt.active);
+    localStorage.setItem('dashboard-delivery-options', JSON.stringify(activeOptions));
+
+    // Set flag for dashboard to reload delivery options
+    localStorage.setItem('delivery-options-updated-flag', Date.now().toString());
+
+    // Dashboard'a teslimat seçenekleri güncellemesi bildir
+    localStorage.setItem('admin-delivery-sync', JSON.stringify({
+        action: 'delivery-options-updated',
+        activeOptions: activeOptions,
+        timestamp: Date.now()
+    }));
 
     // Trigger update event for dashboard if it's open
     window.dispatchEvent(new CustomEvent('deliveryOptionsUpdated', { detail: deliveryOptions }));
+
+    console.log('✅ Dashboard teslimat seçenekleri güncellendi:', activeOptions.length, 'aktif seçenek');
 }
 
 // Live Support Data Functions
@@ -3505,6 +3525,17 @@ async function updateOrderStatus(orderId, newStatus) {
     console.log('🔄 Sipariş durumu güncelleniyor:', orderId, '->', newStatus);
 
     try {
+        // Local storage'ı hemen güncelle
+        updateOrderStatusLocal(orderId, newStatus);
+
+        // Dashboard'a durum güncelleme bildirimi gönder
+        localStorage.setItem('admin-order-status-update', JSON.stringify({
+            action: 'status-updated',
+            orderId: orderId,
+            newStatus: newStatus,
+            timestamp: Date.now()
+        }));
+
         // Backend API'ye gönder
         const response = await fetch('/api/admin/orders/status', {
             method: 'PUT',
@@ -3519,18 +3550,8 @@ async function updateOrderStatus(orderId, newStatus) {
 
         if (response.ok) {
             showAlert(`Sipariş durumu ${getStatusText(newStatus)} olarak güncellendi!`, 'success');
-
-            // Dashboard'a güncelleme bildirimi gönder
-            localStorage.setItem('admin-order-update', JSON.stringify({
-                action: 'status-updated',
-                orderId: orderId,
-                newStatus: newStatus,
-                timestamp: Date.now()
-            }));
-
         } else {
-            // Fallback: Local storage güncelle
-            updateOrderStatusLocal(orderId, newStatus);
+            console.log('⚠️ API güncelleme başarısız, local değişiklik korundu');
         }
 
         // Verileri yenile
@@ -3544,8 +3565,8 @@ async function updateOrderStatus(orderId, newStatus) {
 
     } catch (error) {
         console.error('❌ Sipariş durum güncelleme hatası:', error);
-        // Fallback: Local storage güncelle
-        updateOrderStatusLocal(orderId, newStatus);
+        // Local değişiklik zaten yapıldı, hata bildirimi yeterli
+        showAlert('Sipariş durumu güncellendi (offline)', 'warning');
     }
 }
 
@@ -3775,6 +3796,46 @@ function saveCommentDetails(orderId, commentCount) {
     }
 
     console.log('📝 Yorum detayları kaydediliyor:', { orderId, commentDetails });
+
+    // Local storage'ı hemen güncelle
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+
+    // User orders güncelle
+    const userOrderIndex = userOrders.findIndex(order => String(order.id) === String(orderId));
+    if (userOrderIndex !== -1) {
+        userOrders[userOrderIndex].comment_details = commentDetails;
+        userOrders[userOrderIndex].manual_order_number = commentDetails[0]?.orderNumber || null;
+        userOrders[userOrderIndex].shipping_tracking_number = commentDetails[0]?.trackingNumber || null;
+        userOrders[userOrderIndex].shipping_status = commentDetails[0]?.shippingStatus || 'not_shipped';
+        userOrders[userOrderIndex].shipping_notes = commentDetails[0]?.shippingNotes || null;
+        userOrders[userOrderIndex].updated_at = new Date().toISOString();
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+    }
+
+    // Admin orders güncelle
+    const adminOrderIndex = adminOrders.findIndex(order => String(order.id) === String(orderId));
+    if (adminOrderIndex !== -1) {
+        adminOrders[adminOrderIndex].comment_details = commentDetails;
+        adminOrders[adminOrderIndex].manual_order_number = commentDetails[0]?.orderNumber || null;
+        adminOrders[adminOrderIndex].shipping_tracking_number = commentDetails[0]?.trackingNumber || null;
+        adminOrders[adminOrderIndex].shipping_status = commentDetails[0]?.shippingStatus || 'not_shipped';
+        adminOrders[adminOrderIndex].shipping_notes = commentDetails[0]?.shippingNotes || null;
+        adminOrders[adminOrderIndex].updated_at = new Date().toISOString();
+        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+    }
+
+    // Dashboard'a manuel bilgi güncellemesi bildir
+    localStorage.setItem('admin-manual-info-update', JSON.stringify({
+        action: 'manual-info-updated',
+        orderId: orderId,
+        manual_order_number: commentDetails[0]?.orderNumber || null,
+        shipping_tracking_number: commentDetails[0]?.trackingNumber || null,
+        shipping_status: commentDetails[0]?.shippingStatus || 'not_shipped',
+        shipping_notes: commentDetails[0]?.shippingNotes || null,
+        comment_details: commentDetails,
+        timestamp: Date.now()
+    }));
 
     // API endpoint'e gönder
     fetch('/api/admin/orders/manual-info-multiple', {

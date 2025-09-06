@@ -2540,6 +2540,7 @@ function initializeRealTimeOrderUpdates() {
     
     // Listen for admin progress updates
     window.addEventListener('storage', function(e) {
+        // Progress güncellemeleri
         if (e.key === 'admin-progress-update') {
             try {
                 const updateData = JSON.parse(e.newValue || '{}');
@@ -2576,7 +2577,130 @@ function initializeRealTimeOrderUpdates() {
                 console.error('Progress update parse error:', error);
             }
         }
+
+        // Manuel bilgi güncellemeleri
+        if (e.key === 'admin-manual-info-update') {
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                if (updateData.action === 'manual-info-updated') {
+                    console.log(`📝 Admin'den manuel bilgi güncellesi: ${updateData.orderId}`);
+                    
+                    // Update local orders with manual info
+                    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                    const orderIndex = orders.findIndex(o => String(o.id) === String(updateData.orderId));
+                    
+                    if (orderIndex !== -1) {
+                        orders[orderIndex].manual_order_number = updateData.manual_order_number;
+                        orders[orderIndex].shipping_tracking_number = updateData.shipping_tracking_number;
+                        orders[orderIndex].shipping_status = updateData.shipping_status;
+                        orders[orderIndex].shipping_notes = updateData.shipping_notes;
+                        orders[orderIndex].comment_details = updateData.comment_details;
+                        orders[orderIndex].updated_at = new Date().toISOString();
+                        
+                        localStorage.setItem('userOrders', JSON.stringify(orders));
+                        
+                        // Update UI if on orders section
+                        if (currentSection === 'orders') {
+                            updateOrdersDisplay();
+                        }
+                        
+                        // Show notification
+                        addLiveNotification(`📋 Sipariş #${updateData.orderId} kargo bilgileri güncellendi`, 'info');
+                    }
+                }
+            } catch (error) {
+                console.error('Manual info update parse error:', error);
+            }
+        }
+
+        // Sipariş durumu güncellemeleri
+        if (e.key === 'admin-order-status-update') {
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                if (updateData.action === 'status-updated') {
+                    console.log(`🔄 Admin'den durum güncellesi: ${updateData.orderId} -> ${updateData.newStatus}`);
+                    
+                    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                    const orderIndex = orders.findIndex(o => String(o.id) === String(updateData.orderId));
+                    
+                    if (orderIndex !== -1) {
+                        orders[orderIndex].status = updateData.newStatus;
+                        orders[orderIndex].updated_at = new Date().toISOString();
+                        localStorage.setItem('userOrders', JSON.stringify(orders));
+                        
+                        // Update UI
+                        if (currentSection === 'orders') {
+                            updateOrdersDisplay();
+                        }
+                        updateSpentBudget();
+                        
+                        // Show notification
+                        const statusText = getStatusText(updateData.newStatus);
+                        addLiveNotification(`🔄 Sipariş #${updateData.orderId} durumu: ${statusText}`, 'info');
+                    }
+                }
+            } catch (error) {
+                console.error('Status update parse error:', error);
+            }
+        }
+
+        // Paket güncellemeleri
+        if (e.key === 'packages-updated-flag') {
+            console.log('📦 Admin'den paket güncelleme sinyali alındı');
+            loadPackageOptions();
+            updatePrice();
+            addLiveNotification('📦 Paket seçenekleri güncellendi', 'info');
+        }
+
+        // Teslimat seçenekleri güncellemeleri
+        if (e.key === 'delivery-options-updated-flag') {
+            console.log('🚚 Admin'den teslimat güncelleme sinyali alındı');
+            loadDeliveryOptions();
+            updatePrice();
+            addLiveNotification('🚚 Teslimat seçenekleri güncellendi', 'info');
+        }
     });
+
+    // Periodic sync check (her 10 saniyede bir)
+    setInterval(async () => {
+        try {
+            // API'den sipariş güncellemelerini kontrol et
+            const response = await fetch('/api/orders/sync', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
+                }
+            });
+
+            if (response.ok) {
+                const syncData = await response.json();
+                if (syncData.updates && syncData.updates.length > 0) {
+                    console.log('📡 API\'den sipariş güncellemeleri alındı:', syncData.updates.length);
+                    
+                    // Process updates
+                    syncData.updates.forEach(update => {
+                        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                        const orderIndex = orders.findIndex(o => String(o.id) === String(update.orderId));
+                        
+                        if (orderIndex !== -1) {
+                            Object.assign(orders[orderIndex], update.data);
+                            orders[orderIndex].updated_at = new Date().toISOString();
+                        }
+                        
+                        localStorage.setItem('userOrders', JSON.stringify(orders));
+                    });
+                    
+                    // Update UI
+                    if (currentSection === 'orders') {
+                        updateOrdersDisplay();
+                    }
+                    updateSpentBudget();
+                }
+            }
+        } catch (error) {
+            console.log('📡 Periodic sync check failed (normal):', error.message);
+        }
+    }, 10000); // 10 saniyede bir
 }
 
 function showToastNotification(message, type = 'info') {
