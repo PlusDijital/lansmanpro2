@@ -155,6 +155,27 @@ document.addEventListener('DOMContentLoaded', function() {
     loadLiveSupportSettings();
 });
 
+// Admin panel senkronizasyonu
+function initializeAdminSync() {
+    console.log('📡 Admin panel senkronizasyonu başlatılıyor...');
+    
+    // Admin panel ile localStorage sync
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'admin-orders-sync') {
+            try {
+                const syncData = JSON.parse(e.newValue || '{}');
+                if (syncData.action === 'orders-updated') {
+                    console.log('📦 Admin panelden sipariş güncellemesi alındı');
+                    updateOrdersDisplay();
+                    updateDashboardStats();
+                }
+            } catch (error) {
+                console.error('Admin sync error:', error);
+            }
+        }
+    });
+}
+
 // Dashboard başlatma
 function initializeDashboard() {
     console.log('🚀 Dashboard başlatılıyor...');
