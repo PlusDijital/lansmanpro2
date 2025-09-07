@@ -1330,6 +1330,9 @@ function initializeSearch() {
         });
     }
 }
+        });
+    }
+}
 
 function initializeMobileNavigation() {
     console.log('📱 Mobil navigasyon hazır');
