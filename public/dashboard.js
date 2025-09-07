@@ -1695,7 +1695,7 @@ function updateOrdersDisplay() {
                     </div>
 
                     <div class="order-actions">
-                        <button class="btn-details" data-order-id="${orderId}" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
+                        <button class="btn-details" data-order-id="${order.id}" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
                             <i class="fas fa-eye"></i>
                             Detaylar
                         </button>
