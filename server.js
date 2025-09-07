@@ -333,6 +333,12 @@ app.get('/admin', (req, res) => {
 });
 
 app.get('/dashboard', (req, res) => {
+    console.log('📊 Dashboard sayfa istendi');
+    res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+app.get('/dashboard.html', (req, res) => {
+    console.log('📊 Dashboard.html sayfa istendi');
     res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 

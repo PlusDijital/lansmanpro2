@@ -1330,6 +1330,12 @@ function initializeSearch() {
         });
     }
 }
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            console.log('🔍 Arama yapılıyor:', searchTerm);
+        });
+    }
+}
 
 function initializeMobileNavigation() {
     console.log('📱 Mobil navigasyon hazır');
