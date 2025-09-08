@@ -1414,8 +1414,17 @@ async function loadOrdersData() {
 function attachOrderButtonListeners() {
     console.log('🔗 Sipariş butonları için event listener\'lar ekleniyor...');
     
+    // Debug: Butonları say
+    const startBtns = document.querySelectorAll('.start-order-btn');
+    const completeBtns = document.querySelectorAll('.complete-order-btn'); 
+    const cancelBtns = document.querySelectorAll('.cancel-order-btn');
+    const viewBtns = document.querySelectorAll('.view-details-btn');
+    
+    console.log(`📊 Buton sayıları: Başlat=${startBtns.length}, Tamamla=${completeBtns.length}, İptal=${cancelBtns.length}, Detaylar=${viewBtns.length}`);
+    
     // Start order buttons
-    document.querySelectorAll('.start-order-btn').forEach(button => {
+    startBtns.forEach((button, index) => {
+        console.log(`🔗 Başlat butonu ${index + 1} için listener ekleniyor...`);
         button.addEventListener('click', function() {
             const orderId = this.getAttribute('data-order-id');
             console.log('▶️ Başlat butonu tıklandı:', orderId);
@@ -1424,7 +1433,8 @@ function attachOrderButtonListeners() {
     });
     
     // Complete order buttons  
-    document.querySelectorAll('.complete-order-btn').forEach(button => {
+    completeBtns.forEach((button, index) => {
+        console.log(`🔗 Tamamla butonu ${index + 1} için listener ekleniyor...`);
         button.addEventListener('click', function() {
             const orderId = this.getAttribute('data-order-id');
             console.log('✅ Tamamla butonu tıklandı:', orderId);
@@ -1433,7 +1443,8 @@ function attachOrderButtonListeners() {
     });
     
     // Cancel order buttons
-    document.querySelectorAll('.cancel-order-btn').forEach(button => {
+    cancelBtns.forEach((button, index) => {
+        console.log(`🔗 İptal butonu ${index + 1} için listener ekleniyor...`);
         button.addEventListener('click', function() {
             const orderId = this.getAttribute('data-order-id');
             console.log('❌ İptal butonu tıklandı:', orderId);
@@ -1442,10 +1453,14 @@ function attachOrderButtonListeners() {
     });
     
     // View details buttons
-    document.querySelectorAll('.view-details-btn').forEach(button => {
-        button.addEventListener('click', function() {
+    viewBtns.forEach((button, index) => {
+        console.log(`🔗 Detaylar butonu ${index + 1} için listener ekleniyor...`);
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
             const orderId = this.getAttribute('data-order-id');
             console.log('👁️ Detaylar butonu tıklandı:', orderId);
+            console.log('📋 Buton elementi:', this);
+            console.log('🔍 viewOrderDetails fonksiyonu çağrılıyor...');
             viewOrderDetails(orderId);
         });
     });
