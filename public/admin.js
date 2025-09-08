@@ -4360,31 +4360,43 @@ function showOrderDetailsModal(order) {
         // Bilgileri Kaydet butonu
         const saveBtn = modal.querySelector('#saveManualInfo');
         if (saveBtn) {
+            console.log('💾 "Bilgileri Kaydet" butonu bulundu, event listener ekleniyor...');
             saveBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 const orderId = this.getAttribute('data-order-id');
+                console.log('💾 Bilgileri Kaydet butonu tıklandı! Order ID:', orderId);
                 saveManualOrderInfo(orderId);
             });
+        } else {
+            console.log('❌ saveManualInfo butonu bulunamadı!');
         }
 
         // İşleme Al butonu
         const processBtn = modal.querySelector('#processOrder');
         if (processBtn) {
+            console.log('🔄 "İşleme Al" butonu bulundu, event listener ekleniyor...');
             processBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 const orderId = this.getAttribute('data-order-id');
+                console.log('🔄 İşleme Al butonu tıklandı! Order ID:', orderId);
                 updateOrderStatus(orderId, 'processing');
             });
+        } else {
+            console.log('❌ processOrder butonu bulunamadı!');
         }
 
         // Tamamla butonu
         const completeBtn = modal.querySelector('#completeOrder');
         if (completeBtn) {
+            console.log('✅ "Tamamla" butonu bulundu, event listener ekleniyor...');
             completeBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 const orderId = this.getAttribute('data-order-id');
+                console.log('✅ Tamamla butonu tıklandı! Order ID:', orderId);
                 updateOrderStatus(orderId, 'completed');
             });
+        } else {
+            console.log('❌ completeOrder butonu bulunamadı!');
         }
 
         // Kapat butonu
