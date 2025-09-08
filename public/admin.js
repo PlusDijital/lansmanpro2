@@ -1371,22 +1371,21 @@ async function loadOrdersData() {
 
                     <div class="order-actions">
                         <button class="btn ${order.status === 'pending' ? 'btn-success' : 'btn-outline'} btn-small" 
-                                onclick="startOrderProcessing('${orderId}')" 
-                                ${order.status !== 'pending' ? 'disabled' : ''}>
+                                onclick="startOrderProcessing('${orderId}')" style="cursor: pointer;">
                             <i class="fas fa-play"></i>
-                            ${order.status === 'pending' ? 'Başlat' : 'Başlatıldı'}
+                            ${order.status === 'pending' ? 'Başlat' : 'Yeniden Başlat'}
                         </button>
-                        <button class="btn btn-primary btn-small" onclick="updateOrderStatus('${orderId}', 'completed')">
+                        <button class="btn btn-primary btn-small" onclick="updateOrderStatus('${orderId}', 'completed')" style="cursor: pointer;">
                             <i class="fas fa-check"></i>
                             Tamamla
                         </button>
-                        <button class="btn btn-danger btn-small" onclick="updateOrderStatus('${orderId}', 'cancelled')">
+                        <button class="btn btn-danger btn-small" onclick="updateOrderStatus('${orderId}', 'cancelled')" style="cursor: pointer;">
                             <i class="fas fa-times"></i>
                             İptal Et
                         </button>
-                        <button class="btn btn-outline btn-small" onclick="updateShippingInfo('${orderId}')">
-                            <i class="fas fa-truck"></i>
-                            Kargo
+                        <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${orderId}')" style="cursor: pointer;">
+                            <i class="fas fa-eye"></i>
+                            Detaylar
                         </button>
                     </div>
                 </div>
