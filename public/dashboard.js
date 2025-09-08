@@ -2650,7 +2650,7 @@ function initializeRealTimeOrderUpdates() {
 
         // Paket güncellemeleri
         if (e.key === 'packages-updated-flag') {
-            console.log('📦 Admin'den paket güncelleme sinyali alındı');
+            console.log('📦 Admin\'den paket güncelleme sinyali alındı');
             loadPackageOptions();
             updatePrice();
             addLiveNotification('📦 Paket seçenekleri güncellendi', 'info');
@@ -2658,7 +2658,7 @@ function initializeRealTimeOrderUpdates() {
 
         // Teslimat seçenekleri güncellemeleri
         if (e.key === 'delivery-options-updated-flag') {
-            console.log('🚚 Admin'den teslimat güncelleme sinyali alındı');
+            console.log('🚚 Admin\'den teslimat güncelleme sinyali alındı');
             loadDeliveryOptions();
             updatePrice();
             addLiveNotification('🚚 Teslimat seçenekleri güncellendi', 'info');
