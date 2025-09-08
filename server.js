@@ -16,30 +16,12 @@ const PORT = process.env.PORT || 3000;
 // Trust proxy for rate limiting
 app.set('trust proxy', 1);
 
-// Security middleware
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https:", "data:", "blob:"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https:", "data:"],
-      imgSrc: ["'self'", "data:", "https:", "blob:", "*.qrserver.com", "*.ipify.org"],
-      fontSrc: ["'self'", "https:", "data:", "*.googleapis.com", "*.gstatic.com", "*.stripe.com"],
-      connectSrc: ["'self'", "https:", "wss:", "ws:", "*.ipify.org", "api.qrserver.com"],
-      mediaSrc: ["'self'", "https:", "data:"],
-      objectSrc: ["'none'"],
-      childSrc: ["'self'", "https:"],
-      workerSrc: ["'self'", "blob:"],
-      frameAncestors: ["'self'", "https://*.replit.dev", "https://*.replit.app"],
-      frameSrc: ["'self'", "https://*.replit.dev", "https://*.replit.app"],
-      baseUri: ["'self'"],
-      formAction: ["'self'"]
-    },
-    reportOnly: false
-  },
-  crossOriginEmbedderPolicy: false,
-  frameguard: { action: 'sameorigin' }
-}));
+// Security middleware - geçici olarak tamamen devre dışı (onclick butonları için)
+// app.use(helmet({
+//   contentSecurityPolicy: false,
+//   crossOriginEmbedderPolicy: false,
+//   frameguard: { action: 'sameorigin' }
+// }));
 
 app.use(cors({
   origin: [

@@ -1370,20 +1370,20 @@ async function loadOrdersData() {
                     ` : ''}
 
                     <div class="order-actions">
-                        <button class="btn ${order.status === 'pending' ? 'btn-success' : 'btn-outline'} btn-small" 
-                                onclick="startOrderProcessing('${orderId}')" style="cursor: pointer;">
+                        <button class="btn ${order.status === 'pending' ? 'btn-success' : 'btn-outline'} btn-small start-order-btn" 
+                                data-order-id="${orderId}" style="cursor: pointer;">
                             <i class="fas fa-play"></i>
                             ${order.status === 'pending' ? 'Başlat' : 'Yeniden Başlat'}
                         </button>
-                        <button class="btn btn-primary btn-small" onclick="updateOrderStatus('${orderId}', 'completed')" style="cursor: pointer;">
+                        <button class="btn btn-primary btn-small complete-order-btn" data-order-id="${orderId}" style="cursor: pointer;">
                             <i class="fas fa-check"></i>
                             Tamamla
                         </button>
-                        <button class="btn btn-danger btn-small" onclick="updateOrderStatus('${orderId}', 'cancelled')" style="cursor: pointer;">
+                        <button class="btn btn-danger btn-small cancel-order-btn" data-order-id="${orderId}" style="cursor: pointer;">
                             <i class="fas fa-times"></i>
                             İptal Et
                         </button>
-                        <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${orderId}')" style="cursor: pointer;">
+                        <button class="btn btn-outline btn-small view-details-btn" data-order-id="${orderId}" style="cursor: pointer;">
                             <i class="fas fa-eye"></i>
                             Detaylar
                         </button>
@@ -1400,11 +1400,57 @@ async function loadOrdersData() {
         `;
 
         ordersContainer.innerHTML = ordersHTML;
+        
+        // Event listeners for order buttons (CSP-compatible approach)
+        attachOrderButtonListeners();
 
     } catch (error) {
         console.error('❌ Sipariş verileri yükleme hatası:', error);
         showAlert('Sipariş verileri yüklenirken hata oluştu', 'error');
     }
+}
+
+// CSP-compatible event listeners for order buttons
+function attachOrderButtonListeners() {
+    console.log('🔗 Sipariş butonları için event listener\'lar ekleniyor...');
+    
+    // Start order buttons
+    document.querySelectorAll('.start-order-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const orderId = this.getAttribute('data-order-id');
+            console.log('▶️ Başlat butonu tıklandı:', orderId);
+            startOrderProcessing(orderId);
+        });
+    });
+    
+    // Complete order buttons  
+    document.querySelectorAll('.complete-order-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const orderId = this.getAttribute('data-order-id');
+            console.log('✅ Tamamla butonu tıklandı:', orderId);
+            updateOrderStatus(orderId, 'completed');
+        });
+    });
+    
+    // Cancel order buttons
+    document.querySelectorAll('.cancel-order-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const orderId = this.getAttribute('data-order-id');
+            console.log('❌ İptal butonu tıklandı:', orderId);
+            updateOrderStatus(orderId, 'cancelled');
+        });
+    });
+    
+    // View details buttons
+    document.querySelectorAll('.view-details-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const orderId = this.getAttribute('data-order-id');
+            console.log('👁️ Detaylar butonu tıklandı:', orderId);
+            viewOrderDetails(orderId);
+        });
+    });
+    
+    console.log('✅ Tüm sipariş butonları için event listener\'lar eklendi!');
 }
 
 // Chat Data Functions
