@@ -3676,6 +3676,12 @@ function updateShippingInfo(orderId) {
         e.preventDefault();
         saveCommentDetails(orderId, commentCount);
     });
+
+    // Form başlangıç durumu - kaydet butonu disabled
+    setTimeout(() => {
+        formChanged = false;
+        validateCommentForm(commentCount);
+    }, 100);
 }
 
 function generateCommentDetailsHTML(commentCount) {
@@ -3700,7 +3706,7 @@ function generateCommentDetailsHTML(commentCount) {
                             </div>
                             <small style="color: #a0a0a0; opacity: 0.8; line-height: 1.4;">Müşteriye gösterilecek sipariş numarası</small>
                         </label>
-                        <input type="text" id="orderNumber_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; font-family: 'Courier New', monospace; transition: all 0.3s ease; box-shadow: none;" placeholder="örn: TR123456789" oninput="this.style.borderColor = this.value.trim() ? '#00d4aa' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(0, 212, 170, 0.1)' : 'none'; markFormChanged();">
+                        <input type="text" id="orderNumber_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; font-family: 'Courier New', monospace; transition: all 0.3s ease; box-shadow: none;" placeholder="örn: TR123456789" oninput="this.style.borderColor = this.value.trim() ? '#00d4aa' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(0, 212, 170, 0.1)' : 'none'; markFormChanged(); validateCommentForm(${commentCount});">
                     </div>
 
                     <div class="form-group">
@@ -3713,7 +3719,7 @@ function generateCommentDetailsHTML(commentCount) {
                             </div>
                             <small style="color: #a0a0a0; opacity: 0.8; line-height: 1.4;">Kargo şirketi takip numarası</small>
                         </label>
-                        <input type="text" id="trackingNumber_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; font-family: 'Courier New', monospace; transition: all 0.3s ease; box-shadow: none;" placeholder="örn: 1234567890123" oninput="this.style.borderColor = this.value.trim() ? '#17a2b8' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(23, 162, 184, 0.1)' : 'none'; markFormChanged();">
+                        <input type="text" id="trackingNumber_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; font-family: 'Courier New', monospace; transition: all 0.3s ease; box-shadow: none;" placeholder="örn: 1234567890123" oninput="this.style.borderColor = this.value.trim() ? '#17a2b8' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(23, 162, 184, 0.1)' : 'none'; markFormChanged(); validateCommentForm(${commentCount});">
                     </div>
                 </div>
 
@@ -3727,7 +3733,7 @@ function generateCommentDetailsHTML(commentCount) {
                                 <span style="color: #ffffff; font-weight: 700;">Kargo Durumu</span>
                             </div>
                         </label>
-                        <select id="shippingStatus_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged();">
+                        <select id="shippingStatus_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;" onchange="this.style.borderColor = '#ffc107'; this.style.boxShadow = '0 0 0 3px rgba(255, 193, 7, 0.1)'; markFormChanged(); validateCommentForm(${commentCount});">
                             <option value="not_shipped">🔸 Henüz Kargoya Verilmedi</option>
                             <option value="preparing">📦 Hazırlanıyor</option>
                             <option value="shipped" selected>🚚 Kargoya Verildi</option>
@@ -3746,7 +3752,7 @@ function generateCommentDetailsHTML(commentCount) {
                                 <span style="color: #a0a0a0; font-size: 0.8rem; opacity: 0.7; font-weight: 400;">(Opsiyonel)</span>
                             </div>
                         </label>
-                        <textarea id="shippingNotes_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
+                        <textarea id="shippingNotes_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..." oninput="markFormChanged(); validateCommentForm(${commentCount});"></textarea>
                     </div>
                 </div>
             </div>
@@ -3755,8 +3761,66 @@ function generateCommentDetailsHTML(commentCount) {
     return html;
 }
 
+// Form değişiklik takibi için global değişken
+let formChanged = false;
+
+// Form değişiklik takibi fonksiyonu
+function markFormChanged() {
+    formChanged = true;
+    const saveButton = document.querySelector('#commentDetailsForm button[type="submit"]');
+    if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.style.opacity = '1';
+        saveButton.style.cursor = 'pointer';
+        console.log('📝 Form değişti, kaydet butonu aktif edildi');
+    }
+}
+
+// Form validation fonksiyonu
+function validateCommentForm(commentCount) {
+    let isValid = false;
+    let hasOrderNumber = false;
+    
+    for (let i = 1; i <= commentCount; i++) {
+        const orderNumber = document.getElementById(`orderNumber_${i}`);
+        if (orderNumber && orderNumber.value.trim()) {
+            hasOrderNumber = true;
+            isValid = true;
+            break;
+        }
+    }
+    
+    const saveButton = document.querySelector('#commentDetailsForm button[type="submit"]');
+    if (saveButton) {
+        if (isValid && formChanged) {
+            saveButton.disabled = false;
+            saveButton.style.opacity = '1';
+            saveButton.style.cursor = 'pointer';
+            saveButton.innerHTML = '<i class="fas fa-save"></i> Tüm Detayları Kaydet';
+        } else {
+            saveButton.disabled = true;
+            saveButton.style.opacity = '0.5';
+            saveButton.style.cursor = 'not-allowed';
+            if (!hasOrderNumber) {
+                saveButton.innerHTML = '<i class="fas fa-exclamation-triangle"></i> En az 1 Order No gerekli';
+            } else {
+                saveButton.innerHTML = '<i class="fas fa-save"></i> Tüm Detayları Kaydet';
+            }
+        }
+    }
+    
+    return isValid;
+}
+
 function saveCommentDetails(orderId, commentCount) {
+    // Validation kontrolü
+    if (!validateCommentForm(commentCount)) {
+        showAlert('En az bir yorum için Order No girilmesi gerekiyor!', 'error');
+        return;
+    }
+
     const commentDetails = [];
+    let validDetailsCount = 0;
 
     // Her yorum için bilgileri topla
     for (let i = 1; i <= commentCount; i++) {
@@ -3764,6 +3828,11 @@ function saveCommentDetails(orderId, commentCount) {
         const trackingNumber = document.getElementById(`trackingNumber_${i}`).value.trim();
         const shippingStatus = document.getElementById(`shippingStatus_${i}`).value;
         const shippingNotes = document.getElementById(`shippingNotes_${i}`).value.trim();
+
+        // En az Order No veya Tracking No varsa kaydet
+        if (orderNumber || trackingNumber) {
+            validDetailsCount++;
+        }
 
         commentDetails.push({
             commentIndex: i,
@@ -3774,7 +3843,14 @@ function saveCommentDetails(orderId, commentCount) {
         });
     }
 
-    console.log('📝 Yorum detayları kaydediliyor:', { orderId, commentDetails });
+    console.log('📝 Yorum detayları kaydediliyor:', { orderId, commentDetails, validDetailsCount });
+
+    // Kaydet butonunu loading durumuna getir
+    const saveButton = document.querySelector('#commentDetailsForm button[type="submit"]');
+    if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
+    }
 
     // API endpoint'e gönder
     fetch('/api/admin/orders/manual-info-multiple', {
@@ -3791,7 +3867,7 @@ function saveCommentDetails(orderId, commentCount) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            showAlert(data.message, 'success');
+            showAlert(`${validDetailsCount} yorum için bilgiler başarıyla kaydedildi! 📝`, 'success');
             console.log('✅ Yorum detayları başarıyla kaydedildi');
 
             // Modal'ı kapat
@@ -3806,6 +3882,12 @@ function saveCommentDetails(orderId, commentCount) {
     .catch(error => {
         console.error('❌ Yorum detayları kaydetme hatası:', error);
         showAlert('Yorum detayları kaydedilirken hata oluştu: ' + error.message, 'error');
+        
+        // Hata durumunda butonu eski haline getir
+        if (saveButton) {
+            saveButton.disabled = false;
+            saveButton.innerHTML = '<i class="fas fa-save"></i> Tüm Detayları Kaydet';
+        }
     });
 }
 
