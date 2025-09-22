@@ -957,25 +957,10 @@ function updatePrice() {
         discountAmount = originalPrice - packagePrice;
     }
 
-    const deliveryRadios = document.querySelectorAll('input[name="delivery"]:checked');
-    const selectedDelivery = deliveryRadios[0]?.value || '3days';
+    // Tax fee hesaplaması: yorum adedi başına $1
+    const taxFee = commentCount * 1; // Her yorum için $1 tax fee
 
-    // Get delivery price from admin settings
-    let deliveryPrice = 0;
-    const adminDeliveryOptions = localStorage.getItem('admin-delivery-data');
-    if (adminDeliveryOptions) {
-        const deliveryOptions = JSON.parse(adminDeliveryOptions);
-        const selectedDeliveryOption = deliveryOptions.find(opt => {
-            const optionValue = opt.duration.toLowerCase().includes('24') || opt.duration.toLowerCase().includes('saat') ? '24h' : '3days';
-            return optionValue === selectedDelivery && opt.active;
-        });
-        deliveryPrice = selectedDeliveryOption ? selectedDeliveryOption.price : 0;
-    } else {
-        // Fallback to default pricing
-        deliveryPrice = selectedDelivery === '24h' ? 20 : 0;
-    }
-
-    const totalPrice = basePrice + deliveryPrice;
+    const totalPrice = basePrice + taxFee;
 
     const basePriceElement = document.getElementById('basePrice');
     const deliveryPriceElement = document.getElementById('deliveryPrice');
@@ -1007,7 +992,7 @@ function updatePrice() {
     }
 
     if (deliveryPriceElement) {
-        deliveryPriceElement.textContent = `$${deliveryPrice}`;
+        deliveryPriceElement.textContent = `$${taxFee}`;
     }
 
     if (totalPriceElement) {
@@ -3065,25 +3050,10 @@ function updatePriceFromProduct(productPrice) {
         discountAmount = originalPrice - packagePrice;
     }
 
-    const deliveryRadios = document.querySelectorAll('input[name="delivery"]:checked');
-    const selectedDelivery = deliveryRadios[0]?.value || '3days';
+    // Tax fee hesaplaması: yorum adedi başına $1
+    const taxFee = commentCount * 1; // Her yorum için $1 tax fee
 
-    // Get delivery price from admin settings
-    let deliveryPrice = 0;
-    const adminDeliveryOptions = localStorage.getItem('admin-delivery-data');
-    if (adminDeliveryOptions) {
-        const deliveryOptions = JSON.parse(adminDeliveryOptions);
-        const selectedDeliveryOption = deliveryOptions.find(opt => {
-            const optionValue = opt.duration.toLowerCase().includes('24') || opt.duration.toLowerCase().includes('saat') ? '24h' : '3days';
-            return optionValue === selectedDelivery && opt.active;
-        });
-        deliveryPrice = selectedDeliveryOption ? selectedDeliveryOption.price : 0;
-    } else {
-        // Fallback to default pricing
-        deliveryPrice = selectedDelivery === '24h' ? 20 : 0;
-    }
-
-    const totalPrice = basePrice + deliveryPrice;
+    const totalPrice = basePrice + taxFee;
 
     const basePriceElement = document.getElementById('basePrice');
     const deliveryPriceElement = document.getElementById('deliveryPrice');
@@ -3115,7 +3085,7 @@ function updatePriceFromProduct(productPrice) {
     }
 
     if (deliveryPriceElement) {
-        deliveryPriceElement.textContent = `$${deliveryPrice}`;
+        deliveryPriceElement.textContent = `$${taxFee}`;
     }
 
     if (totalPriceElement) {
