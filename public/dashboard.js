@@ -438,6 +438,7 @@ function initializeRatingMaker() {
     initializeProductFetcher();
     // Comment package seçim işlemleri
     setupCommentPackageSelection();
+    setupPackageDropdown();
 }
 
 function initializeProductFetcher() {
@@ -881,42 +882,44 @@ window.addEventListener('deliveryOptionsUpdated', function(event) {
 });
 
 function updatePrice() {
-    // Get selected package from the new UI
-    const selectedPackage = document.querySelector('.comment-package.selected');
-    if (!selectedPackage) {
-        // If no package selected, try to select the default (15 comments)
-        const defaultPackage = document.querySelector('.comment-package[data-count="15"]');
-        if (defaultPackage) {
-            defaultPackage.classList.add('selected');
-            return updatePrice(); // Recursive call after selection
-        } else {
-            // Fallback to first package
-            const firstPackage = document.querySelector('.comment-package');
-            if (firstPackage) {
-                firstPackage.classList.add('selected');
-                return updatePrice();
-            }
-        }
-        return;
-    }
-
-    const commentCount = parseInt(selectedPackage.getAttribute('data-count')) || 5;
-    const packagePrice = parseFloat(selectedPackage.getAttribute('data-price')) || 40;
+    // Get selected package data from dropdown or fallback
+    let commentCount, packagePrice, originalPrice, discountPercent;
     
-    // Get discount info from the package
-    const discountBadge = selectedPackage.querySelector('.discount-badge');
-    const originalPriceElement = selectedPackage.querySelector('.original-price');
+    if (window.selectedPackageData) {
+        commentCount = window.selectedPackageData.count;
+        packagePrice = window.selectedPackageData.price;
+        originalPrice = window.selectedPackageData.originalPrice;
+        discountPercent = window.selectedPackageData.discount || 0;
+    } else {
+        // Fallback for old grid system
+        const selectedPackage = document.querySelector('.comment-package.selected');
+        if (!selectedPackage) {
+            // Default to 15 comments if nothing selected
+            commentCount = 15;
+            packagePrice = 114;
+            originalPrice = 120;
+            discountPercent = 5;
+            
+            // Set default package data
+            window.selectedPackageData = {
+                count: commentCount,
+                price: packagePrice,
+                originalPrice: originalPrice,
+                discount: discountPercent
+            };
+        } else {
+            commentCount = parseInt(selectedPackage.getAttribute('data-count')) || 5;
+            packagePrice = parseFloat(selectedPackage.getAttribute('data-price')) || 40;
+            originalPrice = parseFloat(selectedPackage.getAttribute('data-original-price'));
+            discountPercent = parseInt(selectedPackage.getAttribute('data-discount')) || 0;
+        }
+    }
     
     let basePrice = packagePrice;
     let discountAmount = 0;
-    let discountPercent = 0;
-    let originalPrice = packagePrice;
 
-    if (discountBadge && originalPriceElement) {
-        const originalPriceText = originalPriceElement.textContent.replace('$', '');
-        originalPrice = parseFloat(originalPriceText) || packagePrice;
+    if (originalPrice && originalPrice > packagePrice) {
         discountAmount = originalPrice - packagePrice;
-        discountPercent = Math.round((discountAmount / originalPrice) * 100);
     }
 
     // Tax fee hesaplaması: yorum adedi başına $1
@@ -1928,6 +1931,74 @@ function initializeSupportFunctions() {
     }
 
     console.log('✅ Destek merkezi fonksiyonları aktive edildi');
+}
+
+// Package Dropdown Functions
+function setupPackageDropdown() {
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('packageDropdown');
+        const dropdownMenu = document.getElementById('packageDropdownMenu');
+        
+        if (dropdown && !dropdown.contains(e.target)) {
+            dropdown.querySelector('.selected-package').classList.remove('active');
+            dropdownMenu.classList.remove('active');
+        }
+    });
+
+    // Set default selection (15 comments)
+    selectPackage(15, 114, 'Önerilen - %5 İndirim', 'fas fa-star', 120, 5);
+}
+
+function togglePackageDropdown() {
+    const selectedPackage = document.querySelector('.selected-package');
+    const dropdownMenu = document.getElementById('packageDropdownMenu');
+    
+    selectedPackage.classList.toggle('active');
+    dropdownMenu.classList.toggle('active');
+}
+
+function selectPackage(count, price, badge, icon, originalPrice = null, discount = 0) {
+    // Update selected package display
+    const selectedIcon = document.querySelector('.selected-package-icon i');
+    const selectedTitle = document.querySelector('.selected-package-title');
+    const selectedPriceEl = document.querySelector('.selected-package-price');
+    const selectedBadge = document.querySelector('.selected-package-badge');
+    
+    if (selectedIcon) selectedIcon.className = icon;
+    if (selectedTitle) selectedTitle.textContent = `${count} Yorum`;
+    if (selectedBadge) selectedBadge.textContent = badge;
+    
+    if (selectedPriceEl) {
+        if (originalPrice && originalPrice > price) {
+            selectedPriceEl.innerHTML = `$${price} <span class="original-price">$${originalPrice}</span>`;
+        } else {
+            selectedPriceEl.textContent = `$${price}`;
+        }
+    }
+
+    // Update hidden input
+    const commentCountInput = document.getElementById('commentCount');
+    if (commentCountInput) {
+        commentCountInput.value = count;
+    }
+
+    // Store package data for price calculation
+    window.selectedPackageData = {
+        count: count,
+        price: price,
+        originalPrice: originalPrice,
+        discount: discount
+    };
+
+    // Close dropdown
+    document.querySelector('.selected-package').classList.remove('active');
+    document.getElementById('packageDropdownMenu').classList.remove('active');
+
+    // Update price calculation
+    updatePrice();
+    
+    console.log('📦 Paket seçildi:', { count, price, originalPrice, discount });
 }
 
 function initializeLiveChat() {

@@ -271,110 +271,101 @@
                                 kullanılacaktır</small>
                         </div>
 
-                        <!-- Comment Count -->
+                        <!-- Comment Count Dropdown -->
                         <div class="form-group">
                             <label class="form-label">
                                 <i class="fas fa-comments"></i>
                                 Yorum Paketi Seçin
                             </label>
-                            <div class="comment-packages-grid">
-                                <div class="comment-package" data-count="5" data-price="40">
-                                    <div class="package-header">
-                                        <div class="package-icon">
-                                            <i class="fas fa-comment"></i>
+                            <div class="package-dropdown-container">
+                                <div class="package-dropdown" id="packageDropdown">
+                                    <div class="selected-package" onclick="togglePackageDropdown()">
+                                        <div class="selected-package-info">
+                                            <div class="selected-package-icon">
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="selected-package-details">
+                                                <span class="selected-package-title">15 Yorum</span>
+                                                <span class="selected-package-price">$114 <span class="original-price">$120</span></span>
+                                                <span class="selected-package-badge">Önerilen - %5 İndirim</span>
+                                            </div>
                                         </div>
-                                        <div class="package-badge">Başlangıç</div>
+                                        <i class="fas fa-chevron-down dropdown-arrow"></i>
                                     </div>
-                                    <div class="package-info">
-                                        <h4>5 Yorum</h4>
-                                        <div class="package-price">
-                                            <span class="price">$40</span>
+                                    
+                                    <div class="package-dropdown-menu" id="packageDropdownMenu">
+                                        <div class="package-option" data-count="5" data-price="40" onclick="selectPackage(5, 40, 'Başlangıç', 'fas fa-comment')">
+                                            <div class="package-option-icon">
+                                                <i class="fas fa-comment"></i>
+                                            </div>
+                                            <div class="package-option-details">
+                                                <span class="package-option-title">5 Yorum</span>
+                                                <span class="package-option-price">$40</span>
+                                                <span class="package-option-badge">Başlangıç</span>
+                                            </div>
                                         </div>
-                                    </div>
-                                    </div>
-
-                                <div class="comment-package" data-count="10" data-price="80">
-                                    <div class="package-header">
-                                        <div class="package-icon">
-                                            <i class="fas fa-comments"></i>
+                                        
+                                        <div class="package-option" data-count="10" data-price="80" onclick="selectPackage(10, 80, 'Popüler', 'fas fa-comments')">
+                                            <div class="package-option-icon">
+                                                <i class="fas fa-comments"></i>
+                                            </div>
+                                            <div class="package-option-details">
+                                                <span class="package-option-title">10 Yorum</span>
+                                                <span class="package-option-price">$80</span>
+                                                <span class="package-option-badge">Popüler</span>
+                                            </div>
                                         </div>
-                                        <div class="package-badge">Popüler</div>
-                                    </div>
-                                    <div class="package-info">
-                                        <h4>10 Yorum</h4>
-                                        <div class="package-price">
-                                            <span class="price">$80</span>
+                                        
+                                        <div class="package-option recommended" data-count="15" data-price="114" data-original-price="120" data-discount="5" onclick="selectPackage(15, 114, 'Önerilen - %5 İndirim', 'fas fa-star', 120, 5)">
+                                            <div class="package-option-icon">
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div class="package-option-details">
+                                                <span class="package-option-title">15 Yorum</span>
+                                                <span class="package-option-price">$114 <span class="original-price">$120</span></span>
+                                                <span class="package-option-badge">Önerilen - %5 İndirim</span>
+                                            </div>
+                                            <div class="package-option-discount">%5</div>
                                         </div>
-                                    </div>
-                                </div>
-
-                                <div class="comment-package recommended" data-count="15" data-price="114">
-                                    <div class="package-header">
-                                        <div class="package-icon">
-                                            <i class="fas fa-star"></i>
+                                        
+                                        <div class="package-option" data-count="20" data-price="160" onclick="selectPackage(20, 160, 'Güçlü', 'fas fa-fire')">
+                                            <div class="package-option-icon">
+                                                <i class="fas fa-fire"></i>
+                                            </div>
+                                            <div class="package-option-details">
+                                                <span class="package-option-title">20 Yorum</span>
+                                                <span class="package-option-price">$160</span>
+                                                <span class="package-option-badge">Güçlü</span>
+                                            </div>
                                         </div>
-                                        <div class="package-badge recommended-badge">Önerilen</div>
-                                        <div class="discount-badge">%5 İndirim</div>
-                                    </div>
-                                    <div class="package-info">
-                                        <h4>15 Yorum</h4>
-                                        <div class="package-price">
-                                            <span class="price">$114</span>
-                                            <span class="original-price">$120</span>
+                                        
+                                        <div class="package-option premium" data-count="25" data-price="180" data-original-price="200" data-discount="10" onclick="selectPackage(25, 180, 'Premium - %10 İndirim', 'fas fa-rocket', 200, 10)">
+                                            <div class="package-option-icon">
+                                                <i class="fas fa-rocket"></i>
+                                            </div>
+                                            <div class="package-option-details">
+                                                <span class="package-option-title">25 Yorum</span>
+                                                <span class="package-option-price">$180 <span class="original-price">$200</span></span>
+                                                <span class="package-option-badge">Premium - %10 İndirim</span>
+                                            </div>
+                                            <div class="package-option-discount">%10</div>
                                         </div>
-                                    </div>
-                                </div>
-
-                                <div class="comment-package" data-count="20" data-price="160">
-                                    <div class="package-header">
-                                        <div class="package-icon">
-                                            <i class="fas fa-fire"></i>
-                                        </div>
-                                        <div class="package-badge">Güçlü</div>
-                                    </div>
-                                    <div class="package-info">
-                                        <h4>20 Yorum</h4>
-                                        <div class="package-price">
-                                            <span class="price">$160</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="comment-package premium" data-count="25" data-price="180">
-                                    <div class="package-header">
-                                        <div class="package-icon">
-                                            <i class="fas fa-rocket"></i>
-                                        </div>
-                                        <div class="package-badge premium-badge">Premium</div>
-                                        <div class="discount-badge">%10 İndirim</div>
-                                    </div>
-                                    <div class="package-info">
-                                        <h4>25 Yorum</h4>
-                                        <div class="package-price">
-                                            <span class="price">$180</span>
-                                            <span class="original-price">$200</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="comment-package enterprise" data-count="30" data-price="204">
-                                    <div class="package-header">
-                                        <div class="package-icon">
-                                            <i class="fas fa-gem"></i>
-                                        </div>
-                                        <div class="package-badge enterprise-badge">Kurumsal</div>
-                                        <div class="discount-badge">%15 İndirim</div>
-                                    </div>
-                                    <div class="package-info">
-                                        <h4>30 Yorum</h4>
-                                        <div class="package-price">
-                                            <span class="price">$204</span>
-                                            <span class="original-price">$240</span>
+                                        
+                                        <div class="package-option enterprise" data-count="30" data-price="204" data-original-price="240" data-discount="15" onclick="selectPackage(30, 204, 'Kurumsal - %15 İndirim', 'fas fa-gem', 240, 15)">
+                                            <div class="package-option-icon">
+                                                <i class="fas fa-gem"></i>
+                                            </div>
+                                            <div class="package-option-details">
+                                                <span class="package-option-title">30 Yorum</span>
+                                                <span class="package-option-price">$204 <span class="original-price">$240</span></span>
+                                                <span class="package-option-badge">Kurumsal - %15 İndirim</span>
+                                            </div>
+                                            <div class="package-option-discount">%15</div>
                                         </div>
                                     </div>
                                 </div>
+                                <input type="hidden" id="commentCount" value="15">
                             </div>
-                            <input type="hidden" id="commentCount" value="15">
                             <small class="form-hint">
                                 <i class="fas fa-info-circle"></i>
                                 Paket seçiminize göre otomatik fiyatlandırma yapılır

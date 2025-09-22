@@ -2753,7 +2753,246 @@ td {
     gap: 0.5rem;
 }
 
-/* Comment Packages Design */
+/* Package Dropdown Design */
+.package-dropdown-container {
+    position: relative;
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+.package-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+.selected-package {
+    background: linear-gradient(135deg, rgba(51, 51, 68, 0.4), rgba(37, 38, 64, 0.4));
+    border: 2px solid rgba(51, 51, 68, 0.6);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.selected-package:hover {
+    border-color: rgba(0, 212, 170, 0.5);
+    box-shadow: 0 4px 20px rgba(0, 212, 170, 0.1);
+}
+
+.selected-package.active {
+    border-color: #00d4aa;
+    box-shadow: 0 0 20px rgba(0, 212, 170, 0.2);
+}
+
+.selected-package-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.selected-package-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 212, 170, 0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #00d4aa;
+    font-size: 16px;
+}
+
+.selected-package-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.selected-package-title {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.selected-package-price {
+    color: #00d4aa;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.selected-package-price .original-price {
+    color: #a0a0a0;
+    text-decoration: line-through;
+    font-weight: 400;
+    font-size: 12px;
+    margin-left: 8px;
+}
+
+.selected-package-badge {
+    color: #a0a0a0;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.dropdown-arrow {
+    color: #a0a0a0;
+    font-size: 14px;
+    transition: transform 0.3s ease;
+}
+
+.selected-package.active .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.package-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
+    border: 1px solid rgba(51, 51, 68, 0.4);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    max-height: 400px;
+    overflow-y: auto;
+    margin-top: 4px;
+}
+
+.package-dropdown-menu.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.package-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-bottom: 1px solid rgba(51, 51, 68, 0.3);
+    position: relative;
+}
+
+.package-option:hover {
+    background: rgba(0, 212, 170, 0.1);
+    border-left: 3px solid #00d4aa;
+}
+
+.package-option:last-child {
+    border-bottom: none;
+}
+
+.package-option.recommended {
+    background: rgba(255, 193, 7, 0.05);
+    border-left: 3px solid #ffc107;
+}
+
+.package-option.premium {
+    background: rgba(138, 43, 226, 0.05);
+    border-left: 3px solid #8a2be2;
+}
+
+.package-option.enterprise {
+    background: rgba(255, 20, 147, 0.05);
+    border-left: 3px solid #ff1493;
+}
+
+.package-option-icon {
+    width: 32px;
+    height: 32px;
+    background: rgba(0, 212, 170, 0.2);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #00d4aa;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.package-option.recommended .package-option-icon {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+
+.package-option.premium .package-option-icon {
+    background: rgba(138, 43, 226, 0.2);
+    color: #8a2be2;
+}
+
+.package-option.enterprise .package-option-icon {
+    background: rgba(255, 20, 147, 0.2);
+    color: #ff1493;
+}
+
+.package-option-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.package-option-title {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.package-option-price {
+    color: #00d4aa;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.package-option.recommended .package-option-price {
+    color: #ffc107;
+}
+
+.package-option.premium .package-option-price {
+    color: #8a2be2;
+}
+
+.package-option.enterprise .package-option-price {
+    color: #ff1493;
+}
+
+.package-option-price .original-price {
+    color: #a0a0a0;
+    text-decoration: line-through;
+    font-weight: 400;
+    font-size: 12px;
+    margin-left: 6px;
+}
+
+.package-option-badge {
+    color: #a0a0a0;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.package-option-discount {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Comment Packages Design (keep for backward compatibility) */
 .comment-packages-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
