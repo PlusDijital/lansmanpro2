@@ -2313,22 +2313,17 @@ function showPaymentWhatsAppPopup(orderData, totalPrice) {
     const modalHTML = `
         <div class="whatsapp-payment-popup-overlay" id="whatsappPaymentPopup" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
             <div class="whatsapp-payment-popup" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 500px; padding: 2rem; text-align: center; position: relative; animation: slideUp 0.3s ease;">
-                <div class="popup-icon" style="width: 80px; height: 80px; background: linear-gradient(135deg, #f7931a, #ff6b00); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 8px 30px rgba(247, 147, 26, 0.3);">
-                    <i class="fab fa-bitcoin" style="font-size: 2.5rem; color: white;"></i>
+                <div class="popup-icon" style="width: 80px; height: 80px; background: linear-gradient(135deg, #28a745, #20c997); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 8px 30px rgba(40, 167, 69, 0.3);">
+                    <i class="fas fa-dollar-sign" style="font-size: 2.5rem; color: white;"></i>
                 </div>
 
                 <h3 style="color: var(--text-primary); margin-bottom: 1rem; font-size: 1.5rem;">Siparişiniz Başarıyla Oluşturuldu! 🎉</h3>
 
                 <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
-                    Ödeme yönteminizi seçin ve güvenli ödemenizi tamamlayın.
+                    Ödeme için WhatsApp üzerinden bizimle iletişime geçin.
                 </p>
 
                 <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
-                    <button onclick="startCryptoPayment('${orderData.id}', '${totalPrice}')" style="background: linear-gradient(135deg, #f7931a, #ff6b00); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(247, 147, 26, 0.3);">
-                        <i class="fab fa-bitcoin"></i>
-                        Kripto Para ile Öde
-                    </button>
-
                     <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
                         <i class="fab fa-whatsapp"></i>
                         WhatsApp ile İletişim
