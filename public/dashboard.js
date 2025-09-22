@@ -436,6 +436,8 @@ function initializeRatingMaker() {
     setupPriceCalculator();
     initializeSubmitButton();
     initializeProductFetcher();
+    // Comment package seçim işlemleri
+    setupCommentPackageSelection();
 }
 
 function initializeProductFetcher() {
@@ -1400,45 +1402,45 @@ function addDashboardStats(stats) {
         <div class="extra-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0;">
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="fas fa-box"></i>
+                    <i class="fas fa-comment"></i>
                 </div>
                 <div class="stat-info">
-                    <h3 class="stat-number">${stats.totalProducts}</h3>
-                    <p class="stat-label">Toplam Ürün</p>
+                    <h3 class="stat-number">${stats.allTimeComments}</h3>
+                    <p class="stat-label">Toplam Yorum</p>
                     <span class="stat-change neutral">Tüm zamanlar</span>
                 </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                    <i class="fas fa-star" style="color: #ffd700;"></i>
                 </div>
                 <div class="stat-info">
-                    <h3 class="stat-number">${stats.completedOrders}</h3>
-                    <p class="stat-label">Tamamlanan</p>
-                    <span class="stat-change positive">+${stats.completedOrders} sipariş</span>
+                    <h3 class="stat-number">${calculateAverageRating(JSON.parse(localStorage.getItem('userOrders') || '[]')).toFixed(1)}</h3>
+                    <p class="stat-label">Ortalama Rating</p>
+                    <span class="stat-change positive">+${calculateAverageRating(JSON.parse(localStorage.getItem('userOrders') || '[]')).toFixed(1)}</span>
                 </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">
-                    <i class="fas fa-clock" style="color: #ffc107;"></i>
-                </div>
-                <div class="stat-info">
-                    <h3 class="stat-number">${stats.pendingOrders}</h3>
-                    <p class="stat-label">Bekleyen</p>
-                    <span class="stat-change neutral">Devam eden</span>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-chart-pie"></i>
+                    <i class="fas fa-credit-card" style="color: #007bff;"></i>
                 </div>
                 <div class="stat-info">
                     <h3 class="stat-number">$${stats.totalSpent.toFixed(0)}</h3>
-                    <p class="stat-label">Toplam Harcama</p>
-                    <span class="stat-change positive">Tüm zamanlar</span>
+                    <p class="stat-label">Bu Ay Harcanan</p>
+                    <span class="stat-change positive">+${stats.totalSpent.toFixed(0)} TL</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 class="stat-number">${stats.totalProducts}</h3>
+                    <p class="stat-label">Toplam Sipariş</p>
+                    <span class="stat-change neutral">Tüm zamanlar</span>
                 </div>
             </div>
         </div>
@@ -3768,4 +3770,62 @@ function updateLiveSupportUI(settings) {
         chatWidget.style.display = 'none';
         console.log('✅ Canlı destek pasif edildi.');
     }
+}
+
+// Comment package selection functionality
+function setupCommentPackageSelection() {
+    const packages = document.querySelectorAll('.comment-package');
+    const commentCountInput = document.getElementById('commentCount');
+
+    // Varsayılan olarak 15 yorumlu paketi seç (önerilen paket)
+    const defaultPackage = document.querySelector('.comment-package[data-count="15"]');
+    if (defaultPackage) {
+        defaultPackage.classList.add('selected');
+        if (commentCountInput) {
+            commentCountInput.value = '15';
+        }
+    }
+
+    packages.forEach(packageElement => { // Renamed to avoid conflict with 'package' keyword
+        packageElement.addEventListener('click', function() {
+            // Tüm paketlerden selected class'ını kaldır
+            packages.forEach(p => p.classList.remove('selected'));
+
+            // Seçilen pakete selected class'ı ekle
+            this.classList.add('selected');
+
+            // Değerleri al
+            const count = this.dataset.count;
+            const price = this.dataset.price;
+
+            // Hidden input'u güncelle
+            if (commentCountInput) {
+                commentCountInput.value = count;
+            }
+
+            // Fiyat hesaplamasını güncelle
+            updatePrice(); // Changed to call the correct updatePrice function
+
+            console.log(`Yorum paketi seçildi: ${count} yorum - $${price}`);
+
+            // Görsel feedback
+            this.style.transform = 'translateY(-4px) scale(1.02)';
+            setTimeout(() => {
+                this.style.transform = 'translateY(-4px)';
+            }, 150);
+        });
+
+        // Hover efektleri
+        packageElement.addEventListener('mouseenter', function() {
+            if (!this.classList.contains('selected')) {
+                this.style.transform = 'translateY(-2px)';
+            }
+        });
+
+        packageElement.addEventListener('mouseleave', function() {
+            if (!this.classList.contains('selected')) {
+                this.style.transform = 'translateY(0)';
+            }
+        });
+    });
 }

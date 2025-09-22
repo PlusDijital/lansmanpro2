@@ -2753,6 +2753,301 @@ td {
     gap: 0.5rem;
 }
 
+/* Comment Packages Design */
+.comment-packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.comment-package {
+    background: linear-gradient(135deg, rgba(51, 51, 68, 0.4), rgba(37, 38, 64, 0.4));
+    border: 2px solid rgba(51, 51, 68, 0.6);
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.comment-package::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.comment-package:hover {
+    border-color: rgba(0, 212, 170, 0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 212, 170, 0.2);
+}
+
+.comment-package:hover::before {
+    background: linear-gradient(90deg, #00d4aa, #00b894);
+}
+
+.comment-package.selected {
+    border-color: #00d4aa;
+    background: linear-gradient(135deg, rgba(0, 212, 170, 0.15), rgba(0, 184, 148, 0.15));
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 212, 170, 0.3);
+}
+
+.comment-package.selected::before {
+    background: linear-gradient(90deg, #00d4aa, #00b894);
+}
+
+.comment-package.recommended {
+    border-color: rgba(255, 193, 7, 0.6);
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 165, 0, 0.1));
+}
+
+.comment-package.recommended::before {
+    background: linear-gradient(90deg, #ffc107, #ff8c00);
+}
+
+.comment-package.premium {
+    border-color: rgba(138, 43, 226, 0.6);
+    background: linear-gradient(135deg, rgba(138, 43, 226, 0.1), rgba(147, 112, 219, 0.1));
+}
+
+.comment-package.premium::before {
+    background: linear-gradient(90deg, #8a2be2, #9370db);
+}
+
+.comment-package.enterprise {
+    border-color: rgba(255, 20, 147, 0.6);
+    background: linear-gradient(135deg, rgba(255, 20, 147, 0.1), rgba(219, 112, 147, 0.1));
+}
+
+.comment-package.enterprise::before {
+    background: linear-gradient(90deg, #ff1493, #db7093);
+}
+
+.package-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    position: relative;
+}
+
+.package-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(0, 212, 170, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #00d4aa;
+    font-size: 20px;
+    transition: all 0.3s ease;
+}
+
+.comment-package.recommended .package-icon {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+
+.comment-package.premium .package-icon {
+    background: rgba(138, 43, 226, 0.2);
+    color: #8a2be2;
+}
+
+.comment-package.enterprise .package-icon {
+    background: rgba(255, 20, 147, 0.2);
+    color: #ff1493;
+}
+
+.package-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(0, 212, 170, 0.2);
+    color: #00d4aa;
+    border: 1px solid rgba(0, 212, 170, 0.3);
+}
+
+.recommended-badge {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.premium-badge {
+    background: rgba(138, 43, 226, 0.2);
+    color: #8a2be2;
+    border: 1px solid rgba(138, 43, 226, 0.3);
+}
+
+.enterprise-badge {
+    background: rgba(255, 20, 147, 0.2);
+    color: #ff1493;
+    border: 1px solid rgba(255, 20, 147, 0.3);
+}
+
+.discount-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.package-info {
+    margin-bottom: 16px;
+}
+
+.package-info h4 {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.package-price {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.price {
+    font-size: 24px;
+    font-weight: 700;
+    color: #00d4aa;
+}
+
+.comment-package.recommended .price {
+    color: #ffc107;
+}
+
+.comment-package.premium .price {
+    color: #8a2be2;
+}
+
+.comment-package.enterprise .price {
+    color: #ff1493;
+}
+
+.original-price {
+    font-size: 14px;
+    color: #a0a0a0;
+    text-decoration: line-through;
+    font-weight: 500;
+}
+
+.price-per {
+    font-size: 12px;
+    color: #a0a0a0;
+    font-weight: 500;
+}
+
+.package-features {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #a0a0a0;
+    font-size: 13px;
+}
+
+.feature i {
+    color: #00d4aa;
+    font-size: 11px;
+    width: 12px;
+}
+
+.comment-package.recommended .feature i {
+    color: #ffc107;
+}
+
+.comment-package.premium .feature i {
+    color: #8a2be2;
+}
+
+.comment-package.enterprise .feature i {
+    color: #ff1493;
+}
+
+/* Responsive Comment Packages */
+@media (max-width: 1200px) {
+    .comment-packages-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .comment-packages-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    
+    .comment-package {
+        padding: 16px;
+    }
+    
+    .package-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+    
+    .package-info h4 {
+        font-size: 16px;
+    }
+    
+    .price {
+        font-size: 20px;
+    }
+    
+    .feature {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .comment-packages-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .comment-package {
+        padding: 12px;
+    }
+    
+    .package-header {
+        margin-bottom: 12px;
+    }
+    
+    .package-info {
+        margin-bottom: 12px;
+    }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 8px;
