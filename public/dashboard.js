@@ -853,82 +853,23 @@ function loadDeliveryOptions() {
 
 // Package price calculation and UI update
 function setupPriceCalculator() {
-    const commentCountSelect = document.getElementById('commentCount');
-
-    if (commentCountSelect) {
-        // Load packages from admin settings
-        loadPackageOptions();
-
-        commentCountSelect.addEventListener('change', function() {
-            updatePrice();
-        });
-    }
-
+    // Initialize with default package (15 comments)
     updatePrice();
+    
+    // Listen for package selection changes
+    document.addEventListener('packageSelected', function(event) {
+        updatePrice();
+    });
 }
 
 function loadPackageOptions() {
-    const commentCountSelect = document.getElementById('commentCount');
-    if (!commentCountSelect) return;
-
-    // Get packages from admin panel
-    const adminPackages = localStorage.getItem('admin-packages-data');
-    const dashboardPackages = localStorage.getItem('dashboard-packages');
-
-    let packages = [];
-
-    if (dashboardPackages) {
-        packages = JSON.parse(dashboardPackages);
-    } else if (adminPackages) {
-        // Fallback to admin packages if dashboard packages not set
-        const allPackages = JSON.parse(adminPackages);
-        packages = allPackages.filter(pkg => pkg.active);
-    } else {
-        // Default packages if none exist
-        packages = [
-            { id: 1, count: 5, price: 40, discount: 0 },
-            { id: 2, count: 10, price: 80, discount: 0 },
-            { id: 3, count: 15, price: 114, originalPrice: 120, discount: 5 },
-            { id: 4, count: 20, price: 160, discount: 0 },
-            { id: 5, count: 25, price: 180, originalPrice: 200, discount: 10 },
-            { id: 6, count: 30, price: 204, originalPrice: 240, discount: 15 }
-        ];
-    }
-
-    // Clear existing options
-    commentCountSelect.innerHTML = '';
-
-    // Add options from packages
-    packages.forEach((pkg, index) => {
-        const option = document.createElement('option');
-        option.value = pkg.count;
-        option.setAttribute('data-price', pkg.price);
-        option.setAttribute('data-original-price', pkg.originalPrice || pkg.price);
-        option.setAttribute('data-discount', pkg.discount);
-
-        let optionText = `${pkg.count} Yorum - $${pkg.price}`;
-
-        if (pkg.discount > 0) {
-            optionText += ` (%${pkg.discount} İndirim: $${pkg.originalPrice})`;
-        }
-
-        option.textContent = optionText;
-
-        // Select first option by default
-        if (index === 0) {
-            option.selected = true;
-        }
-
-        commentCountSelect.appendChild(option);
-    });
-
-    console.log('📦 Dashboard paket seçenekleri güncellendi:', packages.length, 'paket yüklendi');
+    // This function is no longer needed as packages are handled by the new UI
+    console.log('📦 Package options loaded from new UI system');
 }
 
 // Listen for package updates from admin panel
 window.addEventListener('packagesUpdated', function(event) {
     console.log('📦 Admin panelden paket güncellemesi alındı');
-    loadPackageOptions();
     updatePrice();
 });
 
@@ -939,24 +880,43 @@ window.addEventListener('deliveryOptionsUpdated', function(event) {
     updatePrice();
 });
 
-
 function updatePrice() {
-    const commentCountSelect = document.getElementById('commentCount');
-    if (!commentCountSelect) return;
+    // Get selected package from the new UI
+    const selectedPackage = document.querySelector('.comment-package.selected');
+    if (!selectedPackage) {
+        // If no package selected, try to select the default (15 comments)
+        const defaultPackage = document.querySelector('.comment-package[data-count="15"]');
+        if (defaultPackage) {
+            defaultPackage.classList.add('selected');
+            return updatePrice(); // Recursive call after selection
+        } else {
+            // Fallback to first package
+            const firstPackage = document.querySelector('.comment-package');
+            if (firstPackage) {
+                firstPackage.classList.add('selected');
+                return updatePrice();
+            }
+        }
+        return;
+    }
 
-    const selectedOption = commentCountSelect.options[commentCountSelect.selectedIndex];
-    if (!selectedOption) return;
-
-    const commentCount = parseInt(selectedOption.value);
-    const packagePrice = parseFloat(selectedOption.getAttribute('data-price'));
-    const originalPrice = parseFloat(selectedOption.getAttribute('data-original-price'));
-    const discountPercent = parseInt(selectedOption.getAttribute('data-discount')) || 0;
-
+    const commentCount = parseInt(selectedPackage.getAttribute('data-count')) || 5;
+    const packagePrice = parseFloat(selectedPackage.getAttribute('data-price')) || 40;
+    
+    // Get discount info from the package
+    const discountBadge = selectedPackage.querySelector('.discount-badge');
+    const originalPriceElement = selectedPackage.querySelector('.original-price');
+    
     let basePrice = packagePrice;
     let discountAmount = 0;
+    let discountPercent = 0;
+    let originalPrice = packagePrice;
 
-    if (discountPercent > 0 && originalPrice > packagePrice) {
+    if (discountBadge && originalPriceElement) {
+        const originalPriceText = originalPriceElement.textContent.replace('$', '');
+        originalPrice = parseFloat(originalPriceText) || packagePrice;
         discountAmount = originalPrice - packagePrice;
+        discountPercent = Math.round((discountAmount / originalPrice) * 100);
     }
 
     // Tax fee hesaplaması: yorum adedi başına $1
@@ -964,6 +924,7 @@ function updatePrice() {
 
     const totalPrice = basePrice + taxFee;
 
+    // Update price summary
     const basePriceElement = document.getElementById('basePrice');
     const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
@@ -1000,6 +961,20 @@ function updatePrice() {
     if (totalPriceElement) {
         totalPriceElement.textContent = `$${totalPrice}`;
     }
+
+    // Update hidden input for form submission
+    const commentCountInput = document.getElementById('commentCount');
+    if (commentCountInput) {
+        commentCountInput.value = commentCount;
+    }
+
+    console.log('💰 Fiyat güncellendi:', {
+        commentCount,
+        basePrice,
+        taxFee,
+        totalPrice,
+        discountAmount
+    });
 }
 
 function initializeSubmitButton() {
@@ -3804,7 +3779,12 @@ function setupCommentPackageSelection() {
             }
 
             // Fiyat hesaplamasını güncelle
-            updatePrice(); // Changed to call the correct updatePrice function
+            updatePrice();
+
+            // Custom event dispatch for other listeners
+            document.dispatchEvent(new CustomEvent('packageSelected', {
+                detail: { count, price }
+            }));
 
             console.log(`Yorum paketi seçildi: ${count} yorum - $${price}`);
 
@@ -3828,4 +3808,9 @@ function setupCommentPackageSelection() {
             }
         });
     });
+
+    // Initial price calculation after setup
+    setTimeout(() => {
+        updatePrice();
+    }, 100);
 }
