@@ -2960,37 +2960,7 @@ td {
     font-weight: 500;
 }
 
-.package-features {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
 
-.feature {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #a0a0a0;
-    font-size: 13px;
-}
-
-.feature i {
-    color: #00d4aa;
-    font-size: 11px;
-    width: 12px;
-}
-
-.comment-package.recommended .feature i {
-    color: #ffc107;
-}
-
-.comment-package.premium .feature i {
-    color: #8a2be2;
-}
-
-.comment-package.enterprise .feature i {
-    color: #ff1493;
-}
 
 /* Responsive Comment Packages */
 @media (max-width: 1200px) {
