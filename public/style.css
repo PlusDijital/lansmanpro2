@@ -398,7 +398,7 @@ img, video {
 
 /* Hero Section */
 .hero {
-    padding: 300px 0 80px;
+    padding: 120px 0 80px;
     text-align: center;
     background: linear-gradient(135deg, #0a0b1e 0%, #1a1b2e 50%, #0a0b1e 100%);
 }
@@ -1699,7 +1699,7 @@ img, video {
     }
 
     .hero {
-        padding: 150px 0 20px;
+        padding: 100px 0 20px;
         text-align: center;
         width: 100%;
         overflow-x: hidden;
@@ -2016,7 +2016,7 @@ img, video {
     }
 
     .hero {
-        padding: 30px 0 20px;
+        padding: 90px 0 20px;
         width: 100%;
         overflow-x: hidden;
     }
