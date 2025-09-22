@@ -1778,7 +1778,7 @@ function openVideoGuides() {
 }
 
 function openWhatsApp() {
-    const phoneNumber = "905444328433";
+    const phoneNumber = "905327319541";
     const message = "Merhaba! TrustReviewz hakkında destek almak istiyorum.";
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
@@ -2341,7 +2341,7 @@ function showPaymentWhatsAppPopup(orderData, totalPrice) {
                         Müşteri Hizmetleri
                     </p>
                     <p style="color: #25D366; font-size: 1.25rem; font-weight: 700; margin: 0;">
-                        0544 432 84 33
+                        0532 731 95 41
                     </p>
                 </div>
 
@@ -2363,7 +2363,7 @@ function showPaymentWhatsAppPopup(orderData, totalPrice) {
 
 function openPaymentWhatsApp() {
     const message = "Merhaba! Siparişim için ödeme yapmak istiyorum.";
-    const phoneNumber = "905444328433";
+    const phoneNumber = "905327319541";
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
     closePaymentWhatsAppPopup();
