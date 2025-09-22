@@ -62,6 +62,12 @@ app.use((req, res, next) => {
     next();
 });
 
+// Main route for homepage
+app.get('/', (req, res) => {
+  console.log('🏠 Ana sayfa isteği alındı');
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
