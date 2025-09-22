@@ -4383,6 +4383,94 @@ function closeOrderDetailsModal() {
     }
 }
 
+// Save manual order info function
+function saveManualOrderInfo(orderId) {
+    console.log('💾 Manuel sipariş bilgileri kaydediliyor:', orderId);
+
+    // Form verilerini topla
+    const commentDetails = [];
+    const commentCards = document.querySelectorAll('.comment-manual-info');
+    
+    if (commentCards.length === 0) {
+        showAlert('Kaydedilecek yorum bilgisi bulunamadı!', 'error');
+        return;
+    }
+
+    let hasValidData = false;
+
+    commentCards.forEach((card, index) => {
+        const commentIndex = index + 1;
+        const orderNumber = document.getElementById(`manualOrderNumber_${orderId}_${commentIndex}`)?.value?.trim();
+        const trackingNumber = document.getElementById(`manualTrackingNumber_${orderId}_${commentIndex}`)?.value?.trim();
+        const shippingStatus = document.getElementById(`manualShippingStatus_${orderId}_${commentIndex}`)?.value || 'not_shipped';
+        const shippingNotes = document.getElementById(`manualShippingNotes_${commentIndex}`)?.value?.trim();
+
+        // En az Order No veya Tracking No varsa kaydet
+        if (orderNumber || trackingNumber) {
+            hasValidData = true;
+        }
+
+        commentDetails.push({
+            commentIndex: commentIndex,
+            orderNumber: orderNumber || null,
+            trackingNumber: trackingNumber || null,
+            shippingStatus: shippingStatus,
+            shippingNotes: shippingNotes || null
+        });
+    });
+
+    if (!hasValidData) {
+        showAlert('En az bir yorum için Order No veya Kargo Takip No girilmelidir!', 'error');
+        return;
+    }
+
+    // Save butonunu loading durumuna getir
+    const saveButton = document.querySelector('#saveManualInfo');
+    if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
+    }
+
+    // API endpoint'e gönder
+    fetch('/api/admin/orders/manual-info-multiple', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token') || 'admin-token'}`
+        },
+        body: JSON.stringify({
+            orderId: orderId,
+            commentDetails: commentDetails
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const validDetailsCount = commentDetails.filter(detail => detail.orderNumber || detail.trackingNumber).length;
+            showAlert(`${validDetailsCount} yorum için bilgiler başarıyla kaydedildi! 📝`, 'success');
+            console.log('✅ Manuel sipariş bilgileri başarıyla kaydedildi');
+
+            // Modal'ı kapat
+            closeOrderDetailsModal();
+
+            // Siparişleri yeniden yükle
+            loadOrdersData();
+        } else {
+            throw new Error(data.error || 'Kaydetme başarısız');
+        }
+    })
+    .catch(error => {
+        console.error('❌ Manuel sipariş bilgileri kaydetme hatası:', error);
+        showAlert('Manuel bilgiler kaydedilirken hata oluştu: ' + error.message, 'error');
+        
+        // Hata durumunda butonu eski haline getir
+        if (saveButton) {
+            saveButton.disabled = false;
+            saveButton.innerHTML = '<i class="fas fa-save"></i> Bilgileri Kaydet';
+        }
+    });
+}
+
 // Mark form as changed helper
 function markFormChanged() {
     formChanged = true;
