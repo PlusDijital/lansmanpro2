@@ -3761,9 +3761,6 @@ function generateCommentDetailsHTML(commentCount) {
     return html;
 }
 
-// Form değişiklik takibi için global değişken
-let formChanged = false;
-
 // Form değişiklik takibi fonksiyonu
 function markFormChanged() {
     formChanged = true;
