@@ -285,22 +285,27 @@
                             <small class="form-hint">Yorum sayısına göre fiyatlandırma yapılır</small>
                         </div>
 
-                        
+
 
 
                         <!-- Price Summary -->
                         <div class="price-summary">
+                            <h4><i class="fas fa-calculator"></i> Fiyat Özeti</h4>
                             <div class="price-row">
-                                <span>Yorum Ücreti (5 yorum × $8)</span>
-                                <span id="basePrice">$40</span>
+                                <span class="price-label" id="basePrice">5 Yorum Ücreti</span>
+                                <span class="price-value">$40</span>
                             </div>
-                            <div class="price-row" id="discountRow" style="display: none;">
-                                <span>İndirim</span>
-                                <span id="discountPrice" style="color: #00d4aa;">$0</span>
+                            <div class="price-row discount" id="discountRow" style="display: none;">
+                                <span class="price-label">İndirim</span>
+                                <span class="price-value" id="discountPrice">-$0</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="price-label">Teslimat Ücreti</span>
+                                <span class="price-value" id="deliveryPrice">$0</span>
                             </div>
                             <div class="price-row total">
-                                <span>Toplam</span>
-                                <span id="totalPrice">$40</span>
+                                <span class="price-label">Toplam Tutar</span>
+                                <span class="price-value" id="totalPrice">$40</span>
                             </div>
                         </div>
 

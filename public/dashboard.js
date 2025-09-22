@@ -984,16 +984,22 @@ function updatePrice() {
     const discountRowElement = document.getElementById('discountRow');
 
     if (basePriceElement) {
+        basePriceElement.textContent = `${commentCount} Yorum Ücreti`;
+    }
+
+    // Base price value update
+    const basePriceValueElement = basePriceElement?.nextElementSibling;
+    if (basePriceValueElement) {
         if (discountPercent > 0 && originalPrice > packagePrice) {
-            basePriceElement.innerHTML = `<span style="text-decoration: line-through; color: #a0a0a0;">$${originalPrice}</span> $${basePrice}`;
+            basePriceValueElement.innerHTML = `<span style="text-decoration: line-through; color: #a0a0a0;">$${originalPrice}</span> $${basePrice}`;
         } else {
-            basePriceElement.textContent = `Yorum Ücreti (${commentCount} yorum × $${(basePrice / commentCount).toFixed(2)}) - $${basePrice}`;
+            basePriceValueElement.textContent = `$${basePrice}`;
         }
     }
 
     if (discountElement && discountRowElement) {
         if (discountPercent > 0 && discountAmount > 0) {
-            discountElement.textContent = `-$${discountAmount} (%${discountPercent} indirim)`;
+            discountElement.textContent = `-$${discountAmount}`;
             discountRowElement.style.display = 'flex';
         } else {
             discountRowElement.style.display = 'none';
@@ -2100,11 +2106,11 @@ function updateNotificationDisplay() {
     let html = '';
     dashboardNotifications.forEach(notification => {
         const timeAgo = getTimeAgo(notification.timestamp);
-        const typeIcon = notification.type === 'order' ? 'fas fa-shopping-cart' : 
-                        notification.type === 'success' ? 'fas fa-check-circle' : 
+        const typeIcon = notification.type === 'order' ? 'fas fa-shopping-cart' :
+                        notification.type === 'success' ? 'fas fa-check-circle' :
                         notification.type === 'info' ? 'fas fa-info-circle' : 'fas fa-bell';
-        const typeColor = notification.type === 'order' ? '#00d4aa' : 
-                         notification.type === 'success' ? '#28a745' : 
+        const typeColor = notification.type === 'order' ? '#00d4aa' :
+                         notification.type === 'success' ? '#28a745' :
                          notification.type === 'info' ? '#17a2b8' : '#ffc107';
 
         html += `
@@ -3086,16 +3092,22 @@ function updatePriceFromProduct(productPrice) {
     const discountRowElement = document.getElementById('discountRow');
 
     if (basePriceElement) {
+        basePriceElement.textContent = `${commentCount} Yorum Ücreti`;
+    }
+
+    // Base price value update
+    const basePriceValueElement = basePriceElement?.nextElementSibling;
+    if (basePriceValueElement) {
         if (discountPercent > 0 && originalPrice > packagePrice) {
-            basePriceElement.innerHTML = `<span style="text-decoration: line-through; color: #a0a0a0;">$${originalPrice}</span> $${basePrice}`;
+            basePriceValueElement.innerHTML = `<span style="text-decoration: line-through; color: #a0a0a0;">$${originalPrice}</span> $${basePrice}`;
         } else {
-            basePriceElement.textContent = `Yorum Ücreti (${commentCount} yorum × $${(basePrice / commentCount).toFixed(2)}) - $${basePrice}`;
+            basePriceValueElement.textContent = `$${basePrice}`;
         }
     }
 
     if (discountElement && discountRowElement) {
         if (discountPercent > 0 && discountAmount > 0) {
-            discountElement.textContent = `-$${discountAmount} (%${discountPercent} indirim)`;
+            discountElement.textContent = `-$${discountAmount}`;
             discountRowElement.style.display = 'flex';
         } else {
             discountRowElement.style.display = 'none';
@@ -3695,7 +3707,7 @@ function getNotificationIcon(type) {
     return icons[type] || 'fas fa-bell';
 }
 
-// Tek bildirimi okundu işaretle
+// Bildirimleri okundu olarak işaretle
 function markNotificationAsRead(notificationId) {
     const notifications = getStoredNotifications();
     const notification = notifications.find(n => n.id === notificationId);

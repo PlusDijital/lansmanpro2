@@ -1263,25 +1263,82 @@ body.dashboard-page {
 
 /* Price Summary */
 .price-summary {
-    background: rgba(51, 51, 68, 0.4);
-    border-radius: 12px;
-    padding: 20px;
+    background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(0, 184, 148, 0.1));
+    border: 1px solid rgba(0, 212, 170, 0.3);
+    border-radius: 16px;
+    padding: 24px;
     margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(0, 212, 170, 0.1);
+}
+
+.price-summary h4 {
+    color: #00d4aa;
+    margin: 0 0 16px 0;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .price-row {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.price-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.price-row .price-label {
     color: #a0a0a0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.price-row .price-value {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .price-row.total {
-    padding-top: 8px;
-    border-top: 1px solid rgba(51, 51, 68, 0.6);
-    font-weight: 600;
-    color: #ffffff;
-    font-size: 18px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 2px solid #00d4aa;
+    border-bottom: none;
+    background: rgba(0, 212, 170, 0.1);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.price-row.total .price-label {
+    color: #00d4aa;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.price-row.total .price-value {
+    color: #00d4aa;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.price-row.discount {
+    color: #28a745;
+}
+
+.price-row.discount .price-label {
+    color: #28a745;
+}
+
+.price-row.discount .price-value {
+    color: #28a745;
 }
 
 /* Preview Comment */
