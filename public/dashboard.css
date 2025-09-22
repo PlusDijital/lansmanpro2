@@ -1102,42 +1102,163 @@ body.dashboard-page {
 }
 
 /* Delivery Options */
-.delivery-options {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.delivery-options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 8px;
 }
 
-.delivery-option {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    background: rgba(51, 51, 68, 0.4);
-    border: 1px solid rgba(51, 51, 68, 0.6);
-    border-radius: 8px;
+.delivery-option-card {
+    background: linear-gradient(135deg, rgba(51, 51, 68, 0.4), rgba(37, 38, 64, 0.4));
+    border: 2px solid rgba(51, 51, 68, 0.6);
+    border-radius: 12px;
+    padding: 20px;
     cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.delivery-option-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
     transition: all 0.3s ease;
 }
 
-.delivery-option:hover {
+.delivery-option-card:hover {
     border-color: rgba(0, 212, 170, 0.5);
+    box-shadow: 0 4px 20px rgba(0, 212, 170, 0.1);
+    transform: translateY(-2px);
 }
 
-.delivery-option input[type="radio"] {
+.delivery-option-card:hover::before {
+    background: linear-gradient(90deg, #00d4aa, #00b894);
+}
+
+.delivery-option-card input[type="radio"]:checked + * .delivery-option-card,
+.delivery-option-card:has(input[type="radio"]:checked) {
+    border-color: #00d4aa;
+    background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(0, 184, 148, 0.1));
+    box-shadow: 0 0 25px rgba(0, 212, 170, 0.2);
+}
+
+.delivery-option-card:has(input[type="radio"]:checked)::before {
+    background: linear-gradient(90deg, #00d4aa, #00b894);
+}
+
+.delivery-option-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.delivery-option-header input[type="radio"] {
     accent-color: #00d4aa;
+    transform: scale(1.2);
 }
 
-.delivery-option label {
-    flex: 1;
-    cursor: pointer;
+.delivery-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.delivery-badge.recommended {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.delivery-badge.express {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.delivery-option-content h4 {
     color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.delivery-time {
+    color: #00d4aa;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
 }
 
 .delivery-price {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.delivery-price.free {
+    color: #28a745;
+}
+
+.delivery-price.premium {
+    color: #ffc107;
+}
+
+.delivery-features {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.delivery-features li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #a0a0a0;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.delivery-features li i {
     color: #00d4aa;
+    font-size: 10px;
+}
+
+.delivery-features li:last-child {
+    margin-bottom: 0;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .delivery-options-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .delivery-option-card {
+        padding: 16px;
+    }
+    
+    .delivery-option-content h4 {
+        font-size: 14px;
+    }
+    
+    .delivery-price {
+        font-size: 16px;
+    }
+    
+    .delivery-features li {
+        font-size: 11px;
+    }
 }
 
 /* Price Summary */
