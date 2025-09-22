@@ -1,8 +1,8 @@
 
 {
-  "name": "Revumesh Admin Panel",
-  "short_name": "Revumesh",
-  "description": "E-ticaret başarısı için güvenilir yorum ve rating yönetim paneli",
+  "name": "Lansman Pro Admin Panel",
+  "short_name": "Lansman Pro",
+  "description": "E-ticaret başarısı için güvenilir yorum ve rating yönetim paneli - Lansman Pro",
   "start_url": "/admin.html",
   "display": "standalone",
   "background_color": "#0a0b1e",

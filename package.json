@@ -1,7 +1,7 @@
 {
-  "name": "trustreviewz-backend",
+  "name": "lansmanpro-backend",
   "version": "1.0.0",
-  "description": "TrustReviewz Backend API",
+  "description": "Lansman Pro Backend API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

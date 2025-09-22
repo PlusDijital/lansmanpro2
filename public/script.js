@@ -422,8 +422,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Giriş durumu kontrolü
 function checkUserStatus() {
-    const token = localStorage.getItem('trustreviewz_token');
-    const user = localStorage.getItem('trustreviewz_user');
+    const token = localStorage.getItem('lansmanpro_token');
+    const user = localStorage.getItem('lansmanpro_user');
 
     const loginBtn = document.getElementById('loginBtn');
     const registerBtn = document.getElementById('registerBtn');
@@ -448,8 +448,8 @@ function checkUserStatus() {
 // Ana sayfadan çıkış yapma
 function logoutFromHome() {
     if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
-        localStorage.removeItem('trustreviewz_token');
-        localStorage.removeItem('trustreviewz_user');
+        localStorage.removeItem('lansmanpro_token');
+        localStorage.removeItem('lansmanpro_user');
         localStorage.removeItem('userOrders');
         localStorage.removeItem('notifications');
 
@@ -1073,7 +1073,7 @@ function toggleFAQ(element) {
 
 // Initialize site
 function initializeSite() {
-    console.log('Revumesh site initialized');
+    console.log('Lansman Pro site initialized');
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -1127,25 +1127,25 @@ function getValue(key) {
 
 // Set default values if they don't exist in local storage
 function setDefaultValues() {
-    const metaTitle = getValue('meta-title') || 'TrustReviewz - E-ticaret Başarısı';
-    const metaDescription = getValue('meta-description') || 'E-ticaret sitenizin başarısını TrustReviewz ile artırın.';
+    const metaTitle = getValue('meta-title') || 'Lansman Pro - E-ticaret Başarısı';
+    const metaDescription = getValue('meta-description') || 'E-ticaret sitenizin başarısını Lansman Pro ile artırın.';
     const heroBadge = getValue('hero-badge') || 'YENİ';
     const heroTitle = getValue('hero-title') || 'E-ticaret\nBaşarınızı\nKatlayın';
-    const heroDescription = getValue('hero-description') || 'TrustReviewz ile satışlarınızı artırın, müşteri memnuniyetini yükseltin ve markanızı güçlendirin.';
+    const heroDescription = getValue('hero-description') || 'Lansman Pro ile satışlarınızı artırın, müşteri memnuniyetini yükseltin ve markanızı güçlendirin.';
     const heroBtn1 = getValue('hero-btn1') || 'Ücretsiz Deneyin';
     const heroBtn2 = getValue('hero-btn2') || 'Daha Fazla Bilgi';
-    const featuresTitle = getValue('features-title') || 'Neden TrustReviewz?';
-    const featuresDescription = getValue('features-description') || 'İşte TrustReviewz kullanmanız için bazı nedenler:';
+    const featuresTitle = getValue('features-title') || 'Neden Lansman Pro?';
+    const featuresDescription = getValue('features-description') || 'İşte Lansman Pro kullanmanız için bazı nedenler:';
     const pricingTitle = getValue('pricing-title') || 'Fiyatlandırma';
     const pricingDescription = getValue('pricing-description') || 'İhtiyaçlarınıza uygun bir plan seçin:';
     const testimonialsTitle = getValue('testimonials-title') || 'Müşteri Yorumları';
-    const logoText = getValue('logo-text') || 'TrustReviewz';
+    const logoText = getValue('logo-text') || 'Lansman Pro';
     const headerBtn1 = getValue('header-btn1') || 'Giriş Yap';
     const headerBtn2 = getValue('header-btn2') || 'Kayıt Ol';
-    const footerDescription = getValue('footer-description') || 'TrustReviewz, e-ticaret işletmelerinin müşteri geri bildirimlerini daha iyi yönetmelerine ve işlerini büyütmelerine yardımcı olur.';
-    const copyrightText = getValue('copyright-text') || '© 2024 TrustReviewz. Tüm hakları saklıdır.';
+    const footerDescription = getValue('footer-description') || 'Lansman Pro, e-ticaret işletmelerinin müşteri geri bildirimlerini daha iyi yönetmelerine ve işlerini büyütmelerine yardımcı olur.';
+    const copyrightText = getValue('copyright-text') || '© 2024 Lansman Pro. Tüm hakları saklıdır.';
     const ctaTitle = getValue('cta-title') || 'Hemen Başlayın!';
-    const ctaDescription = getValue('cta-description') || 'TrustReviewz ile e-ticaret başarınızı katlayın.';
+    const ctaDescription = getValue('cta-description') || 'Lansman Pro ile e-ticaret başarınızı katlayın.';
     const ctaUrgency = getValue('cta-urgency') || 'Sınırlı Süre İçin!';
     const ctaGuarantee = getValue('cta-guarantee') || '30 Gün Para İade Garantisi';
 }

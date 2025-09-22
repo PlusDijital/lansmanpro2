@@ -113,7 +113,7 @@ async function sendOrderConfirmationEmail(user, order) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Sipariş Onayı - Revumesh</title>
+        <title>Sipariş Onayı - Lansman Pro</title>
     </head>
     <body style="margin: 0; padding: 20px; font-family: Arial, sans-serif; background-color: #f8f9fa;">
         <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
@@ -172,7 +172,7 @@ async function sendOrderConfirmationEmail(user, order) {
                     <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
                         <strong style="color: #856404;">⏳ Sipariş durumunu takip etmek için dashboard'unuzu kontrol edin</strong>
                     </div>
-                    <a href="${process.env.FRONTEND_URL || 'https://revumesh.com'}/dashboard" 
+                    <a href="${process.env.FRONTEND_URL || 'https://lansmanpro.com.tr'}/dashboard" 
                        style="display: inline-block; background: #667eea; color: white; padding: 12px 30px; text-decoration: none; border-radius: 8px; font-weight: bold;">
                         📊 Dashboard'a Git
                     </a>
@@ -181,8 +181,8 @@ async function sendOrderConfirmationEmail(user, order) {
                 <div style="border-top: 1px solid #eee; padding-top: 20px; text-align: center; color: #666; font-size: 14px;">
                     <p>Sorularınız için bizimle iletişime geçebilirsiniz.</p>
                     <p style="margin: 0;">
-                        📧 <a href="mailto:support@revumesh.com" style="color: #667eea;">support@revumesh.com</a> | 
-                        🌐 <a href="${process.env.FRONTEND_URL || 'https://revumesh.com'}" style="color: #667eea;">revumesh.com</a>
+                        📧 <a href="mailto:support@lansmanpro.com.tr" style="color: #667eea;">support@lansmanpro.com.tr</a> | 
+                        🌐 <a href="${process.env.FRONTEND_URL || 'https://lansmanpro.com.tr'}" style="color: #667eea;">lansmanpro.com.tr</a>
                     </p>
                 </div>
             </div>
@@ -193,7 +193,7 @@ async function sendOrderConfirmationEmail(user, order) {
 
   await sendEmail(
     user.email,
-    `🎉 Sipariş Onayı #${order.id} - Revumesh`,
+    `🎉 Sipariş Onayı #${order.id} - Lansman Pro`,
     htmlTemplate
   );
 }
@@ -214,7 +214,7 @@ async function sendOrderUpdateEmail(user, order) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Sipariş Güncelleme - Revumesh</title>
+        <title>Sipariş Güncelleme - Lansman Pro</title>
     </head>
     <body style="margin: 0; padding: 20px; font-family: Arial, sans-serif; background-color: #f8f9fa;">
         <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
@@ -246,7 +246,7 @@ async function sendOrderUpdateEmail(user, order) {
                 ` : ''}
 
                 <div style="text-align: center; margin: 30px 0;">
-                    <a href="${process.env.FRONTEND_URL || 'https://revumesh.com'}/dashboard" 
+                    <a href="${process.env.FRONTEND_URL || 'https://lansmanpro.com.tr'}/dashboard" 
                        style="display: inline-block; background: #667eea; color: white; padding: 12px 30px; text-decoration: none; border-radius: 8px; font-weight: bold;">
                         📊 Detayları Görüntüle
                     </a>
@@ -255,7 +255,7 @@ async function sendOrderUpdateEmail(user, order) {
                 <div style="border-top: 1px solid #eee; padding-top: 20px; text-align: center; color: #666; font-size: 14px;">
                     <p>Sorularınız için bizimle iletişime geçebilirsiniz.</p>
                     <p style="margin: 0;">
-                        📧 <a href="mailto:support@revumesh.com" style="color: #667eea;">support@revumesh.com</a>
+                        📧 <a href="mailto:support@lansmanpro.com.tr" style="color: #667eea;">support@lansmanpro.com.tr</a>
                     </p>
                 </div>
             </div>

@@ -1,6 +1,6 @@
 # Overview
 
-Revumesh (formerly TrustReviewz) is a comprehensive e-commerce review and rating management platform designed to help sellers boost their sales on platforms like Etsy, eBay, and Fiverr. The application provides a full-stack solution with user authentication, order management, admin controls, and real-time analytics for managing review campaigns and tracking performance metrics.
+Lansman Pro is a comprehensive e-commerce review and rating management platform designed to help sellers boost their sales on platforms like Etsy, eBay, and Fiverr. The application provides a full-stack solution with user authentication, order management, admin controls, and real-time analytics for managing review campaigns and tracking performance metrics.
 
 # User Preferences
 

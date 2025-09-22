@@ -1,12 +1,12 @@
 
-// Auth.js - TrustReviewz Authentication System
+// Auth.js - Lansman Pro Authentication System
 console.log('Auth.js loaded - Version 2.0');
 
 // Configuration
 const CONFIG = {
     API_BASE_URL: '/api',
-    TOKEN_KEY: 'trustreviewz_token',
-    USER_KEY: 'trustreviewz_user'
+    TOKEN_KEY: 'lansmanpro_token',
+    USER_KEY: 'lansmanpro_user'
 };
 
 console.log('API Base URL:', CONFIG.API_BASE_URL);

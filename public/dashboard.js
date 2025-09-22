@@ -5,8 +5,8 @@ const CONFIG = {
     API_BASE_URL: window.location.hostname.includes('replit.dev')
         ? '/api'
         : window.location.protocol + '//' + window.location.hostname + ':8080/api', // Changed port to 8080 as per common practice and potential server setup
-    TOKEN_KEY: 'trustreviewz_token',
-    USER_KEY: 'trustreviewz_user'
+    TOKEN_KEY: 'lansmanpro_token',
+    USER_KEY: 'lansmanpro_user'
 };
 
 // Global değişkenler
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function() {
     dashboardInitialized = true;
 
     // Check authentication on page load
-    const token = localStorage.getItem('trustreviewz_token');
+    const token = localStorage.getItem('lansmanpro_token');
     if (!token) {
         console.log('No auth token found, redirecting to login');
         setTimeout(() => {
@@ -44,15 +44,15 @@ document.addEventListener('DOMContentLoaded', function() {
         const payload = JSON.parse(atob(token.split('.')[1]));
         if (payload.exp && payload.exp * 1000 < Date.now()) {
             console.log('Token expired, redirecting to login');
-            localStorage.removeItem('trustreviewz_token');
-            localStorage.removeItem('trustreviewz_user');
+            localStorage.removeItem('lansmanpro_token');
+            localStorage.removeItem('lansmanpro_user');
             window.location.href = 'auth.html';
             return;
         }
     } catch (error) {
         console.error('Invalid token format:', error);
-        localStorage.removeItem('trustreviewz_token');
-        localStorage.removeItem('trustreviewz_user');
+        localStorage.removeItem('lansmanpro_token');
+        localStorage.removeItem('lansmanpro_user');
         window.location.href = 'auth.html';
         return;
     }
@@ -514,7 +514,7 @@ function initializeProductFetcher() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
+                    'Authorization': `Bearer ${localStorage.getItem('lansmanpro_token')}`
                 },
                 body: JSON.stringify({ url: url, platform: selectedPlatform }),
                 signal: controller.signal
@@ -1048,7 +1048,7 @@ async function handleOrderSubmission() {
 
     try {
         const totalPrice = document.getElementById('totalPrice')?.textContent?.replace('$', '') || '0';
-        const token = localStorage.getItem('trustreviewz_token');
+        const token = localStorage.getItem('lansmanpro_token');
 
         if (!token) {
             throw new Error('Oturum süresi dolmuş, lütfen tekrar giriş yapın');
@@ -2387,7 +2387,7 @@ function closePaymentWhatsAppPopup() {
 
 async function startCryptoPayment(orderId, amount) {
     try {
-        const token = localStorage.getItem('trustreviewz_token');
+        const token = localStorage.getItem('lansmanpro_token');
 
         showAlert('💰 Kripto ödeme oluşturuluyor...', 'info');
 
@@ -2440,7 +2440,7 @@ async function startCryptoPayment(orderId, amount) {
 }
 
 async function checkPaymentStatus(paymentId) {
-    const token = localStorage.getItem('trustreviewz_token');
+    const token = localStorage.getItem('lansmanpro_token');
     let attempts = 0;
     const maxAttempts = 60; // 5 dakika kontrol et
 
@@ -2701,12 +2701,12 @@ function displayProductInfo(product) {
 // Admin panel entegrasyonu için eksik fonksiyonlar
 function getUserData() {
     try {
-        const userData = localStorage.getItem('trustreviewz_user');
+        const userData = localStorage.getItem('lansmanpro_user');
         if (userData) {
             return JSON.parse(userData);
         }
         // Fallback - token'dan kullanıcı bilgisi çıkar
-        const token = localStorage.getItem('trustreviewz_token');
+        const token = localStorage.getItem('lansmanpro_token');
         if (token) {
             try {
                 const payload = JSON.parse(atob(token.split('.')[1]));
@@ -2855,7 +2855,7 @@ async function loadOrderCommentDetails(orderId) {
     try {
         const response = await fetch('/api/admin/orders', {
             headers: {
-                'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token') || 'guest-token'}`
+                'Authorization': `Bearer ${localStorage.getItem('lansmanpro_token') || 'guest-token'}`
             }
         });
 
@@ -3260,7 +3260,7 @@ function submitSupportTicket() {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
+            'Authorization': `Bearer ${localStorage.getItem('lansmanpro_token')}`
         },
         body: JSON.stringify(ticketData)
     })
@@ -3652,8 +3652,8 @@ function logoutUser() {
 
     if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
         // Token ve kullanıcı verilerini temizle
-        localStorage.removeItem('trustreviewz_token');
-        localStorage.removeItem('trustreviewz_user');
+        localStorage.removeItem('lansmanpro_token');
+        localStorage.removeItem('lansmanpro_user');
 
         showAlert('Başarıyla çıkış yapıldı!', 'success');
 

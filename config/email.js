@@ -62,7 +62,7 @@ module.exports = {
       const transporter = createTransporter();
       
       const mailOptions = {
-        from: `"${process.env.EMAIL_FROM_NAME || 'Revumesh'}" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
+        from: `"${process.env.EMAIL_FROM_NAME || 'Lansman Pro'}" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
         to: to,
         subject: subject,
         html: htmlContent,

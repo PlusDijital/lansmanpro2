@@ -1,6 +1,6 @@
 
 // Service Worker for PWA
-const CACHE_NAME = 'reviewboost-admin-v1';
+const CACHE_NAME = 'lansmanpro-admin-v2';
 const urlsToCache = [
     '/admin.html',
     '/admin.css',
@@ -67,7 +67,7 @@ self.addEventListener('push', (event) => {
         body: event.data ? event.data.text() : 'Yeni bildirim var!',
         icon: '/icon-192x192.png',
         badge: '/badge-72x72.png',
-        tag: 'reviewboost-notification',
+        tag: 'lansmanpro-notification',
         actions: [
             {
                 action: 'open',
@@ -83,7 +83,7 @@ self.addEventListener('push', (event) => {
     };
 
     event.waitUntil(
-        self.registration.showNotification('ReviewBoost Admin', options)
+        self.registration.showNotification('Lansman Pro Admin', options)
     );
 });
 

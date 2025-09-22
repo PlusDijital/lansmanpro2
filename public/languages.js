@@ -15,9 +15,9 @@ const LANGUAGES = {
         contact: 'İletişim',
         
         // Hero Section
-        hero_badge: '🚀 Revumesh\'e Hoş Geldiniz: Markanızı Büyütün ve Satışları Artırın',
+        hero_badge: '🚀 Lansman Pro\'ya Hoş Geldiniz: Markanızı Büyütün ve Satışları Artırın',
         hero_title: 'Yapay Zeka ile Tek Tıkla<br><span class="text-primary">E-ticaret Başarısı</span>',
-        hero_description: 'Revumesh\'u keşfettiğin için şanslısın! En başarılı satıcıların, en iyi mağazaların ve e-ticaret uzmanlarının tercihi olan Revumesh ile Etsy, eBay ve Fiverr\'da satışlarını artır!',
+        hero_description: 'Lansman Pro\'yu keşfettiğin için şanslısın! En başarılı satıcıların, en iyi mağazaların ve e-ticaret uzmanlarının tercihi olan Lansman Pro ile Etsy, eBay ve Fiverr\'da satışlarını artır!',
         
         // Live Stats
         active_users: 'Aktif Kullanıcı',
@@ -26,15 +26,15 @@ const LANGUAGES = {
         
         // Features
         features_title: 'Satışlarını Artır<br><span class="text-primary">Lansman Hizmeti</span>',
-        features_description: 'Tüm platformları tek panelde yönet. Revumesh ile Etsy, eBay ve Fiverr\'da satışlarını artır!',
+        features_description: 'Tüm platformları tek panelde yönet. Lansman Pro ile Etsy, eBay ve Fiverr\'da satışlarını artır!',
         
         // Footer
         footer_description: 'E-ticaret başarınız için güvenilir yorum ve rating hizmetleri',
-        footer_copyright: '© 2025 Revumesh. Tüm hakları saklıdır.',
+        footer_copyright: '© 2025 Lansman Pro. Tüm hakları saklıdır.',
         
         // CTA
         cta_title: 'Başarıya Giden Yolculuğunuz<br><span class="text-primary">Bugün Başlasın</span>',
-        cta_description: 'Hemen üye olun ve Revumesh\'un gücünü keşfedin',
+        cta_description: 'Hemen üye olun ve Lansman Pro\'nun gücünü keşfedin',
         
         // Buttons
         btn_register: 'Kayıt Ol',
@@ -71,9 +71,9 @@ const LANGUAGES = {
         contact: 'Contact',
         
         // Hero Section
-        hero_badge: '🚀 Welcome to Revumesh: Grow Your Brand and Boost Sales',
+        hero_badge: '🚀 Welcome to Lansman Pro: Grow Your Brand and Boost Sales',
         hero_title: 'One-Click E-commerce Success<br><span class="text-primary">with Artificial Intelligence</span>',
-        hero_description: 'You\'re lucky to discover Revumesh! Boost your sales on Etsy, eBay, and Fiverr with Revumesh, the choice of the most successful sellers, best stores, and e-commerce experts!',
+        hero_description: 'You\'re lucky to discover Lansman Pro! Boost your sales on Etsy, eBay, and Fiverr with Lansman Pro, the choice of the most successful sellers, best stores, and e-commerce experts!',
         
         // Live Stats
         active_users: 'Active Users',
@@ -82,15 +82,15 @@ const LANGUAGES = {
         
         // Features
         features_title: 'Boost Your Sales<br><span class="text-primary">Launch Service</span>',
-        features_description: 'Manage all platforms in one panel. Increase your sales on Etsy, eBay and Fiverr with Revumesh!',
+        features_description: 'Manage all platforms in one panel. Increase your sales on Etsy, eBay and Fiverr with Lansman Pro!',
         
         // Footer
         footer_description: 'Reliable review and rating services for your e-commerce success',
-        footer_copyright: '© 2025 Revumesh. All rights reserved.',
+        footer_copyright: '© 2025 Lansman Pro. All rights reserved.',
         
         // CTA
         cta_title: 'Your Journey to Success<br><span class="text-primary">Starts Today</span>',
-        cta_description: 'Sign up now and discover the power of Revumesh',
+        cta_description: 'Sign up now and discover the power of Lansman Pro',
         
         // Buttons
         btn_register: 'Sign Up',
@@ -127,9 +127,9 @@ const LANGUAGES = {
         contact: 'Kontakt',
         
         // Hero Section
-        hero_badge: '🚀 Willkommen bei Revumesh: Wachsen Sie Ihre Marke und Steigern Sie Verkäufe',
+        hero_badge: '🚀 Willkommen bei Lansman Pro: Wachsen Sie Ihre Marke und Steigern Sie Verkäufe',
         hero_title: 'Ein-Klick E-Commerce Erfolg<br><span class="text-primary">mit Künstlicher Intelligenz</span>',
-        hero_description: 'Sie haben Glück, Revumesh zu entdecken! Steigern Sie Ihre Verkäufe auf Etsy, eBay und Fiverr mit Revumesh, der Wahl der erfolgreichsten Verkäufer, besten Geschäfte und E-Commerce-Experten!',
+        hero_description: 'Sie haben Glück, Lansman Pro zu entdecken! Steigern Sie Ihre Verkäufe auf Etsy, eBay und Fiverr mit Lansman Pro, der Wahl der erfolgreichsten Verkäufer, besten Geschäfte und E-Commerce-Experten!',
         
         // Live Stats
         active_users: 'Aktive Benutzer',
@@ -138,15 +138,15 @@ const LANGUAGES = {
         
         // Features
         features_title: 'Steigern Sie Ihre Verkäufe<br><span class="text-primary">Launch-Service</span>',
-        features_description: 'Verwalten Sie alle Plattformen in einem Panel. Steigern Sie Ihre Verkäufe auf Etsy, eBay und Fiverr mit Revumesh!',
+        features_description: 'Verwalten Sie alle Plattformen in einem Panel. Steigern Sie Ihre Verkäufe auf Etsy, eBay und Fiverr mit Lansman Pro!',
         
         // Footer
         footer_description: 'Zuverlässige Bewertungs- und Rating-Services für Ihren E-Commerce-Erfolg',
-        footer_copyright: '© 2025 Revumesh. Alle Rechte vorbehalten.',
+        footer_copyright: '© 2025 Lansman Pro. Alle Rechte vorbehalten.',
         
         // CTA
         cta_title: 'Ihre Reise zum Erfolg<br><span class="text-primary">Beginnt Heute</span>',
-        cta_description: 'Melden Sie sich jetzt an und entdecken Sie die Kraft von Revumesh',
+        cta_description: 'Melden Sie sich jetzt an und entdecken Sie die Kraft von Lansman Pro',
         
         // Buttons
         btn_register: 'Registrieren',
@@ -183,9 +183,9 @@ const LANGUAGES = {
         contact: 'Contacto',
         
         // Hero Section
-        hero_badge: '🚀 Bienvenido a Revumesh: Haz Crecer Tu Marca y Aumenta las Ventas',
+        hero_badge: '🚀 Bienvenido a Lansman Pro: Haz Crecer Tu Marca y Aumenta las Ventas',
         hero_title: 'Éxito en E-commerce de Un Clic<br><span class="text-primary">con Inteligencia Artificial</span>',
-        hero_description: '¡Tienes suerte de descubrir Revumesh! Aumenta tus ventas en Etsy, eBay y Fiverr con Revumesh, la elección de los vendedores más exitosos, las mejores tiendas y expertos en e-commerce!',
+        hero_description: '¡Tienes suerte de descubrir Lansman Pro! Aumenta tus ventas en Etsy, eBay y Fiverr con Lansman Pro, la elección de los vendedores más exitosos, las mejores tiendas y expertos en e-commerce!',
         
         // Live Stats
         active_users: 'Usuarios Activos',
@@ -194,15 +194,15 @@ const LANGUAGES = {
         
         // Features
         features_title: 'Aumenta Tus Ventas<br><span class="text-primary">Servicio de Lanzamiento</span>',
-        features_description: 'Gestiona todas las plataformas en un panel. ¡Aumenta tus ventas en Etsy, eBay y Fiverr con Revumesh!',
+        features_description: 'Gestiona todas las plataformas en un panel. ¡Aumenta tus ventas en Etsy, eBay y Fiverr con Lansman Pro!',
         
         // Footer
         footer_description: 'Servicios confiables de reseñas y calificaciones para tu éxito en e-commerce',
-        footer_copyright: '© 2025 Revumesh. Todos los derechos reservados.',
+        footer_copyright: '© 2025 Lansman Pro. Todos los derechos reservados.',
         
         // CTA
         cta_title: 'Tu Viaje al Éxito<br><span class="text-primary">Comienza Hoy</span>',
-        cta_description: 'Regístrate ahora y descubre el poder de Revumesh',
+        cta_description: 'Regístrate ahora y descubre el poder de Lansman Pro',
         
         // Buttons
         btn_register: 'Registrarse',
@@ -293,10 +293,10 @@ function updateElementContent(selector, content) {
 
 function updatePageMeta() {
     const titles = {
-        tr: 'Revumesh - Tek Panelde E-ticaret Başarısı',
-        en: 'Revumesh - E-commerce Success in One Panel',
-        de: 'Revumesh - E-Commerce Erfolg in einem Panel',
-        es: 'Revumesh - Éxito en E-commerce en Un Panel'
+        tr: 'Lansman Pro - Tek Panelde E-ticaret Başarısı',
+        en: 'Lansman Pro - E-commerce Success in One Panel',
+        de: 'Lansman Pro - E-Commerce Erfolg in einem Panel',
+        es: 'Lansman Pro - Éxito en E-commerce en Un Panel'
     };
     
     const descriptions = {
@@ -403,10 +403,10 @@ function updatePageMetaForURL() {
     const lang = currentLanguage;
     
     const titles = {
-        tr: 'Revumesh - Tek Panelde E-ticaret Başarısı',
-        en: 'Revumesh - E-commerce Success in One Panel',
-        de: 'Revumesh - E-Commerce Erfolg in einem Panel',
-        es: 'Revumesh - Éxito en E-commerce en Un Panel'
+        tr: 'Lansman Pro - Tek Panelde E-ticaret Başarısı',
+        en: 'Lansman Pro - E-commerce Success in One Panel',
+        de: 'Lansman Pro - E-Commerce Erfolg in einem Panel',
+        es: 'Lansman Pro - Éxito en E-commerce en Un Panel'
     };
     
     const descriptions = {
@@ -442,7 +442,7 @@ function updatePageMetaForURL() {
     // Update canonical URL
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
-        const baseURL = 'https://revumesh.com';
+        const baseURL = 'https://lansmanpro.com.tr';
         const canonicalURL = lang === 'en' ? baseURL : `${baseURL}/${lang}`;
         canonical.setAttribute('href', canonicalURL);
     }

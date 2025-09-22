@@ -43,7 +43,7 @@ router.post('/login', async (req, res) => {
     // This part should ideally fetch admin credentials from the database and compare hashed passwords.
     // For the purpose of this example, we'll use hardcoded values, but they should be secured.
     const adminCredentials = {
-      email: 'admin@trustreviewz.com',
+      email: 'admin@lansmanpro.com.tr',
       password: 'admin123' // This should be a hashed password in a real application
     };
 

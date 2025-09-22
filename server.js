@@ -25,8 +25,8 @@ app.set('trust proxy', 1);
 
 app.use(cors({
   origin: [
-    'https://revumesh.com',
-    'https://www.revumesh.com',
+    'https://lansmanpro.com.tr',
+    'https://www.lansmanpro.com.tr',
     /\.replit\.dev$/,
     /\.replit\.app$/
   ],
@@ -289,7 +289,7 @@ app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'OK', 
     timestamp: new Date().toISOString(),
-    message: 'Revumesh Backend is running!'
+    message: 'Lansman Pro Backend is running!'
   });
 });
 
@@ -407,7 +407,7 @@ app.use('/api/*', (req, res) => {
 });
 
 // Debug startup
-console.log('🚀 Revumesh Server Starting...');
+console.log('🚀 Lansman Pro Server Starting...');
 console.log('📁 Current working directory:', process.cwd());
 console.log('🔢 Node version:', process.version);
 console.log('🌐 Environment:', process.env.NODE_ENV || 'development');
@@ -427,12 +427,12 @@ function startServer(port = PORT, retries = 3) {
 
   try {
     const server = app.listen(port, '0.0.0.0', () => {
-      console.log(`🚀 ✅ Revumesh Backend Server running on port ${port}`);
+      console.log(`🚀 ✅ Lansman Pro Backend Server running on port ${port}`);
       console.log(`📊 Health check: http://0.0.0.0:${port}/api/health`);
       console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:' + port}`);
 
       // Get actual Replit environment variables
-      const replSlug = process.env.REPL_SLUG || process.env.REPLIT_SLUG || 'revumesh-backend';
+      const replSlug = process.env.REPL_SLUG || process.env.REPLIT_SLUG || 'lansmanpro-backend';
       const replOwner = process.env.REPL_OWNER || process.env.REPLIT_OWNER || 'plusdijital54';
 
       console.log(`🌐 Repl URL: https://${replSlug}.${replOwner}.replit.dev`);
@@ -442,7 +442,7 @@ function startServer(port = PORT, retries = 3) {
       console.log(`🎯 Server is ready and accepting connections!`);
 
       // Prevent multiple instances
-      process.title = `revumesh-server-${port}`;
+      process.title = `lansmanpro-server-${port}`;
     });
 
     server.on('error', (error) => {
