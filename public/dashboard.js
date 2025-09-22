@@ -1979,10 +1979,10 @@ function initializeNotifications() {
     // DOM yüklendikten sonra bekle
     setTimeout(() => {
         const notificationBtn = document.querySelector('.notification-btn, #notificationButton');
-        
+
         if (notificationBtn) {
             console.log('✅ Notification button found:', notificationBtn);
-            
+
             // Event listener'ı ekle
             notificationBtn.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -2003,9 +2003,9 @@ let dashboardNotifications = [];
 
 function toggleNotifications() {
     console.log('🔔 toggleNotifications çağrıldı');
-    
+
     let panel = document.getElementById('notificationPanel');
-    
+
     if (!panel) {
         // Panel yoksa oluştur
         createNotificationPanel();
@@ -2044,7 +2044,7 @@ function createNotificationPanel() {
             </div>
         </div>
     `;
-    
+
     document.body.insertAdjacentHTML('beforeend', panelHTML);
     console.log('📋 Notification panel oluşturuldu');
 }
@@ -3526,11 +3526,14 @@ function addNotification(title, message, type = 'info') {
 }
 
 // Bildirimleri okundu olarak işaretle
-function markNotificationsAsRead() {
+function markNotificationAsRead(notificationId) {
     const notifications = getStoredNotifications();
-    notifications.forEach(n => n.read = true);
-    localStorage.setItem('user-notifications', JSON.stringify(notifications));
-    updateNotificationBadge();
+    const notification = notifications.find(n => n.id === notificationId);
+    if (notification) {
+        notification.read = true;
+        localStorage.setItem('user-notifications', JSON.stringify(notifications));
+        updateNotificationBadge();
+    }
 }
 
 // Kullanıcı menüsü işlevselliği
