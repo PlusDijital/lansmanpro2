@@ -669,9 +669,11 @@ body.dashboard-page {
 /* Rating Maker Styles */
 .rating-maker-container {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 32px;
     align-items: start;
+    max-width: 1000px;
+    margin: 0 auto;
 }
 
 .rating-form-card,
@@ -680,6 +682,7 @@ body.dashboard-page {
     border: 1px solid rgba(51, 51, 68, 0.4);
     border-radius: 16px;
     padding: 32px;
+    width: 100%;
 }
 
 .rating-form-card h3,
