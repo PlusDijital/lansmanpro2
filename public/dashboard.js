@@ -856,7 +856,7 @@ function loadDeliveryOptions() {
 function setupPriceCalculator() {
     // Initialize with default package (15 comments)
     updatePrice();
-    
+
     // Listen for package selection changes
     document.addEventListener('packageSelected', function(event) {
         updatePrice();
@@ -884,7 +884,7 @@ window.addEventListener('deliveryOptionsUpdated', function(event) {
 function updatePrice() {
     // Get selected package data from dropdown or fallback
     let commentCount, packagePrice, originalPrice, discountPercent;
-    
+
     if (window.selectedPackageData) {
         commentCount = window.selectedPackageData.count;
         packagePrice = window.selectedPackageData.price;
@@ -899,7 +899,7 @@ function updatePrice() {
             packagePrice = 225;
             originalPrice = null;
             discountPercent = 0;
-            
+
             // Set default package data
             window.selectedPackageData = {
                 count: commentCount,
@@ -914,7 +914,7 @@ function updatePrice() {
             discountPercent = parseInt(selectedPackage.getAttribute('data-discount')) || 0;
         }
     }
-    
+
     let basePrice = packagePrice;
     let discountAmount = 0;
 
@@ -1550,7 +1550,22 @@ function updateOrdersDisplay() {
 
             // Yorum detayları dinamik hesaplama
             const commentCount = order.commentCount || order.comment_count || 0;
-            const enteredComments = order.comment_details_count || 0;
+            let enteredComments = 0;
+
+            // Admin panelinden gerçek yorum detayı sayısını al
+            try {
+                const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+                const adminOrder = adminOrders.find(ao => ao.id == order.id);
+                if (adminOrder && adminOrder.comment_details_count !== undefined) {
+                    enteredComments = adminOrder.comment_details_count;
+                } else if (order.comment_details_count !== undefined) {
+                    enteredComments = order.comment_details_count;
+                }
+            } catch (error) {
+                console.error('Admin sipariş verisi okunamadı:', error);
+                enteredComments = order.comment_details_count || 0;
+            }
+
             const commentDetailsText = `${enteredComments}/${commentCount}`;
 
             ordersHTML += `
@@ -1588,7 +1603,7 @@ function updateOrdersDisplay() {
                         <div class="order-detail-row">
                             <span class="detail-label">Yorum Detayları:</span>
                             <span class="detail-value" style="color: ${enteredComments === commentCount ? '#28a745' : enteredComments > 0 ? '#ffc107' : '#6c757d'};">
-                                ${commentDetailsText} 
+                                ${commentDetailsText}
                                 ${enteredComments === commentCount ? '✓' : enteredComments > 0 ? '⏳' : '○'}
                             </span>
                         </div>
@@ -1951,7 +1966,7 @@ function setupPackageDropdown() {
     document.addEventListener('click', function(e) {
         const dropdown = document.getElementById('packageDropdown');
         const dropdownMenu = document.getElementById('packageDropdownMenu');
-        
+
         if (dropdown && !dropdown.contains(e.target)) {
             dropdown.querySelector('.selected-package').classList.remove('active');
             dropdownMenu.classList.remove('active');
@@ -1965,7 +1980,7 @@ function setupPackageDropdown() {
 function togglePackageDropdown() {
     const selectedPackage = document.querySelector('.selected-package');
     const dropdownMenu = document.getElementById('packageDropdownMenu');
-    
+
     selectedPackage.classList.toggle('active');
     dropdownMenu.classList.toggle('active');
 }
@@ -1976,11 +1991,11 @@ function selectPackage(count, price, badge, icon, originalPrice = null, discount
     const selectedTitle = document.querySelector('.selected-package-title');
     const selectedPriceEl = document.querySelector('.selected-package-price');
     const selectedBadge = document.querySelector('.selected-package-badge');
-    
+
     if (selectedIcon) selectedIcon.className = icon;
     if (selectedTitle) selectedTitle.textContent = `${count} Yorum`;
     if (selectedBadge) selectedBadge.textContent = badge;
-    
+
     if (selectedPriceEl) {
         if (originalPrice && originalPrice > price) {
             selectedPriceEl.innerHTML = `$${price} <span class="original-price">$${originalPrice}</span>`;
@@ -2009,7 +2024,7 @@ function selectPackage(count, price, badge, icon, originalPrice = null, discount
 
     // Update price calculation
     updatePrice();
-    
+
     console.log('📦 Paket seçildi:', { count, price, originalPrice, discount });
 }
 
