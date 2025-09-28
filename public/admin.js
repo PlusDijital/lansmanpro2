@@ -1,3 +1,4 @@
+replit_final_file>
 // Gerçek zamanlı senkronizasyon sistemi
 function initializeRealTimeSync() {
     console.log('🔄 Gerçek zamanlı senkronizasyon başlatılıyor...');
@@ -710,6 +711,13 @@ function initializeAdminPanel() {
                         showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
                         addAdminNotification('order', `🎉 Sipariş #${updateData.orderId} başarıyla tamamlandı!`, updateData.orderId);
                     }
+                } else if (updateData.action === 'comment-details-updated') {
+                    console.log(`✅ Sipariş ${updateData.orderId} yorum detayları güncellendi.`);
+                    // Sipariş listesini yeniden yükle
+                    if (currentSection === 'orders') {
+                        loadOrdersData();
+                    }
+                    loadDashboardData(); // Dashboard'daki yorum sayısını da güncellemek için
                 }
             } catch (error) {
                 console.error('Progress update parse error:', error);
@@ -933,7 +941,10 @@ async function loadDashboardData() {
 
     // Calculate total comments
     const totalComments = uniqueOrders.reduce((sum, order) => {
-        return sum + (parseInt(order.commentCount || order.comment_count) || 0);
+        // Yorum sayısı sipariş objesinden alınmalı, her yorum için değil
+        // Eğer sipariş objesinde comment_details_count varsa onu kullan, yoksa comment_count'u kullan
+        const commentCount = order.comment_details_count !== undefined ? order.comment_details_count : (order.commentCount || order.comment_count || 0);
+        return sum + (parseInt(commentCount) || 0);
     }, 0);
     updateElement('admin-total-comments', totalComments);
 
@@ -1190,6 +1201,7 @@ async function loadOrdersData() {
             user_email: order.user_email || 'email@yok.com',
             platform: order.platform || 'Bilinmiyor',
             comment_count: order.commentCount || order.comment_count || 0,
+            comment_details_count: order.comment_details_count || 0, // Yeni eklenen alan
             rating: order.rating || 5,
             total_price: order.totalPrice || order.total_price || 0,
             status: order.status || 'pending',
@@ -1265,10 +1277,14 @@ async function loadOrdersData() {
             const orderId = order.id || 'order_' + (order.timestamp || Date.now());
 
             // Kullanıcı verilerini al
-        const orderUser = order.user || order.first_name + ' ' + order.last_name || order.user_email || 'Bilinmeyen Kullanıcı';
-        const orderUserEmail = order.user_email || order.email || 'Email bulunamadı';
+            const orderUser = order.user || order.first_name + ' ' + order.last_name || order.user_email || 'Bilinmeyen Kullanıcı';
+            const orderUserEmail = order.user_email || order.email || 'Email bulunamadı';
 
-        ordersHTML += `
+            // Yorum sayısını doğru al
+            const commentCount = order.comment_details_count !== undefined ? order.comment_details_count : (order.commentCount || order.comment_count || 0);
+
+
+            ordersHTML += `
                 <div class="order-card" data-order-id="${orderId}" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 1px solid rgba(51, 51, 68, 0.4); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; transition: all 0.3s ease;">
                     <div class="order-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
                         <div class="order-info" style="flex: 1;">
@@ -1313,7 +1329,7 @@ async function loadOrdersData() {
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
                             <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px;">
                                 <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Yorum Sayısı:</span>
-                                <span class="detail-value" style="color: #ffffff; font-weight: 600;">${order.comment_count || order.commentCount || 0}</span>
+                                <span class="detail-value" style="color: #ffffff; font-weight: 600;">${commentCount}</span>
                             </div>
                             <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px;">
                                 <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Rating:</span>
@@ -2490,8 +2506,8 @@ function updateDashboardPackages(packages) {
     localStorage.setItem('admin-packages-data', JSON.stringify(packages));
 
     // Trigger multiple update events for different scenarios
-    window.dispatchEvent(new CustomEvent('packagesUpdated', { 
-        detail: { packages: packages, activePackages: activePackages } 
+    window.dispatchEvent(new CustomEvent('packagesUpdated', 
+        { detail: { packages: packages, activePackages: activePackages } 
     }));
 
     // Set a flag for dashboard to reload packages
@@ -3637,7 +3653,8 @@ function updateShippingInfo(orderId) {
         return;
     }
 
-    const commentCount = order.commentCount || order.comment_count || 5;
+    // Yorum sayısını doğru al
+    const commentCount = order.comment_details_count !== undefined ? order.comment_details_count : (order.commentCount || order.comment_count || 0);
 
     const modalHTML = `
         <div class="shipping-modal-overlay" id="shippingModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; overflow-y: auto;">
@@ -3681,7 +3698,7 @@ function updateShippingInfo(orderId) {
     setTimeout(() => {
         formChanged = false;
         validateCommentForm(commentCount);
-        
+
         // Her input'a change event listener ekle
         for (let i = 1; i <= commentCount; i++) {
             const inputs = [
@@ -3690,7 +3707,7 @@ function updateShippingInfo(orderId) {
                 `shippingStatus_${i}`,
                 `shippingNotes_${i}`
             ];
-            
+
             inputs.forEach(inputId => {
                 const input = document.getElementById(inputId);
                 if (input) {
@@ -3703,7 +3720,7 @@ function updateShippingInfo(orderId) {
                 }
             });
         }
-        
+
         console.log('📝 Form event listener\'ları eklendi');
     }, 200);
 }
@@ -3789,13 +3806,13 @@ function generateCommentDetailsHTML(commentCount) {
 function markFormChanged() {
     formChanged = true;
     console.log('📝 Form değişiklik tespit edildi');
-    
+
     // Form içindeki yorum sayısını bul
     const form = document.getElementById('commentDetailsForm');
     if (form) {
         const commentCards = form.querySelectorAll('.comment-detail-card');
         const commentCount = commentCards.length;
-        
+
         // Validation'ı hemen çağır
         validateCommentForm(commentCount);
     }
@@ -3806,21 +3823,21 @@ function validateCommentForm(commentCount) {
     let isValid = true; // Varsayılan olarak true yap
     let hasOrderNumber = false;
     let hasAnyContent = false;
-    
+
     for (let i = 1; i <= commentCount; i++) {
         const orderNumber = document.getElementById(`orderNumber_${i}`);
         const trackingNumber = document.getElementById(`trackingNumber_${i}`);
-        
+
         if (orderNumber && orderNumber.value.trim()) {
             hasOrderNumber = true;
             hasAnyContent = true;
         }
-        
+
         if (trackingNumber && trackingNumber.value.trim()) {
             hasAnyContent = true;
         }
     }
-    
+
     const saveButton = document.querySelector('#commentDetailsForm button[type="submit"]');
     if (saveButton) {
         // Form değişti ve en az bir alan dolduysa kaydet butonunu aktif et
@@ -3844,7 +3861,7 @@ function validateCommentForm(commentCount) {
             saveButton.style.background = 'rgba(220, 53, 69, 0.3)';
         }
     }
-    
+
     return isValid;
 }
 
@@ -3918,7 +3935,7 @@ function saveCommentDetails(orderId, commentCount) {
     .catch(error => {
         console.error('❌ Yorum detayları kaydetme hatası:', error);
         showAlert('Yorum detayları kaydedilirken hata oluştu: ' + error.message, 'error');
-        
+
         // Hata durumunda butonu eski haline getir
         if (saveButton) {
             saveButton.disabled = false;
@@ -4069,7 +4086,7 @@ function showOrderDetailsModal(order) {
 
                                         <div>
                                             <strong style="color: var(--text-secondary);">Tutar:</strong>
-                                            <div style="color: var(--primary-color); font-size: 1.2rem; font-weight: 700;">$${order.total_price || 0}</div>
+                                            <div style="color: var(--primary-color); font-size: 1.2rem; font-weight: 700;">$${order.total_price || order.totalPrice}</div>
                                         </div>
                                     </div>
 
@@ -4166,7 +4183,6 @@ function showOrderDetailsModal(order) {
                             const commentCount = order.comment_count || 0;
                             let manualInfoHTML = '';
                             let hasAnyInfo = false;
-                            const commentDetails = []; // For saving
 
                             if (commentCount === 0) {
                                 return `
@@ -4195,7 +4211,7 @@ function showOrderDetailsModal(order) {
 
                                 const hasData = currentOrderNumber || currentTrackingNumber;
                                 const borderColor = hasData ? 'rgba(0, 212, 170, 0.4)' : 'rgba(51, 51, 68, 0.4)';
-                                const bgColor = hasData ? 'rgba(0, 212, 170, 0.05)' : 'rgba(51, 51, 68, 0.15)';
+                                const bgColor = hasData ? 'rgba(0, 212, 170, 0.05)' : 'rgba(51, 51, 68, 0.08)';
 
                                 manualInfoHTML += `
                                 <div class="comment-manual-info" style="background: linear-gradient(135deg, ${bgColor}, rgba(51, 51, 68, 0.08)); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border: 2px solid ${borderColor}; position: relative; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">
@@ -4285,7 +4301,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #a0a0a0; font-size: 0.8rem; opacity: 0.7; font-weight: 400;">(Opsiyonel)</span>
                                                 </div>
                                             </label>
-                                            <textarea id="manualShippingNotes_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
+                                            <textarea id="manualShippingNotes_${order.id}_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili notlar..."></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -4390,7 +4406,7 @@ function saveManualOrderInfo(orderId) {
     // Form verilerini topla
     const commentDetails = [];
     const commentCards = document.querySelectorAll('.comment-manual-info');
-    
+
     if (commentCards.length === 0) {
         showAlert('Kaydedilecek yorum bilgisi bulunamadı!', 'error');
         return;
@@ -4462,7 +4478,7 @@ function saveManualOrderInfo(orderId) {
     .catch(error => {
         console.error('❌ Manuel sipariş bilgileri kaydetme hatası:', error);
         showAlert('Manuel bilgiler kaydedilirken hata oluştu: ' + error.message, 'error');
-        
+
         // Hata durumunda butonu eski haline getir
         if (saveButton) {
             saveButton.disabled = false;
@@ -4542,3 +4558,4 @@ if (typeof module !== 'undefined' && module.exports) {
         showAlert
     };
 }
+</replit_final_file>
