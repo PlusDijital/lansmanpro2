@@ -896,9 +896,9 @@ function updatePrice() {
         if (!selectedPackage) {
             // Default to 15 comments if nothing selected
             commentCount = 15;
-            packagePrice = 114;
-            originalPrice = 120;
-            discountPercent = 5;
+            packagePrice = 225;
+            originalPrice = null;
+            discountPercent = 0;
             
             // Set default package data
             window.selectedPackageData = {
@@ -1947,7 +1947,7 @@ function setupPackageDropdown() {
     });
 
     // Set default selection (15 comments)
-    selectPackage(15, 114, 'Önerilen - %5 İndirim', 'fas fa-star', 120, 5);
+    selectPackage(15, 225, 'Önerilen', 'fas fa-star');
 }
 
 function togglePackageDropdown() {
