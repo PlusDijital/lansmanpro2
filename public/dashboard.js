@@ -1548,6 +1548,11 @@ function updateOrdersDisplay() {
             const orderUser = order.user || order.userEmail?.split('@')[0] || userData.name || 'Kullanıcı';
             const orderUserEmail = order.userEmail || order.email || userData.email || 'Email bulunamadı';
 
+            // Yorum detayları dinamik hesaplama
+            const commentCount = order.commentCount || order.comment_count || 0;
+            const enteredComments = order.comment_details_count || 0;
+            const commentDetailsText = `${enteredComments}/${commentCount}`;
+
             ordersHTML += `
                 <div class="order-card" data-order-id="${orderId}">
                     <div class="order-header">
@@ -1581,8 +1586,15 @@ function updateOrdersDisplay() {
                             <span class="detail-value">${order.productUrl}</span>
                         </div>
                         <div class="order-detail-row">
-                            <span class="detail-label">Yorum Sayısı:</span>
-                            <span class="detail-value">${order.commentCount || order.comment_count || 0} yorum</span>
+                            <span class="detail-label">Yorum Detayları:</span>
+                            <span class="detail-value" style="color: ${enteredComments === commentCount ? '#28a745' : enteredComments > 0 ? '#ffc107' : '#6c757d'};">
+                                ${commentDetailsText} 
+                                ${enteredComments === commentCount ? '✓' : enteredComments > 0 ? '⏳' : '○'}
+                            </span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="detail-label">Toplam Yorum:</span>
+                            <span class="detail-value">${commentCount} yorum</span>
                         </div>
                         <div class="order-detail-row">
                             <span class="detail-label">Rating:</span>
